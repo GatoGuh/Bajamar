@@ -62,7 +62,7 @@ export const DECO2 = {
   // ---- pueblos ----
   casa1: g => casa(g, 3.6, 2.8, 2.5, { t: 1.5 }), casa2: g => casa(g, 3.0, 2.6, 2.9, { t: 1.7, paja: '#6b5a48', musgo: '#4d5236', enc: '#a8987e', vig: '#352519' }),
   barraca: g => { casa(g, 3.1, 2.4, 1.9, { t: 1.1, paja: '#b59a5a', musgo: '#8a7a48', enc: '#8a9aa0', vig: '#6b563f', chim: 0 }); for (const f of [1, 0]) g.mat('#b8a888', 0, .95, 0, HAI).grid(16, 8, (u, v) => { const x = -1.5 + u * 1.5; return [x, 1.75 - v * 1.1 - .1 * Math.sin(u * PI), 1.36 + .12 * v]; }, { flip: f, cf: (X, Y, Z, u, v, q) => Math.abs((u * 12) % 1 - .5) < .3 && Math.abs((v * 8) % 1 - .5) < .3 ? [q[0] * .25, q[1] * .22, q[2] * .18] : q }); },
-  pozo: g => { for (let j = 0; j < 3; j++) for (let i = 0; i < 12; i++) { const a = (i + (j & 1) * .5) / 12 * TAU; g.mat(R(i, j) > .5 ? '#8d8576' : '#746d60', 0, .9, 0, RUS).at(Math.cos(a) * .78, .16 + j * .27, Math.sin(a) * .78, 0, -a, 0, k => k.slab(0, 0, 0, .3, .27, .4, 6)); } g.mat('#0a0d10', 0, .2).ball(0, .5, 0, .66, .02, .66, { seg: 14 }); for (const s of [1, -1]) beam(g, [s * .8, 0, 0], [s * .8, 2.1, 0], .14); beam(g, [-.95, 1.75, 0], [.95, 1.75, 0], .1); teja(g, 2.3, .85, .6, 2.0, '#6b5a48', '#4d5236', .05); rope(g, [[.1, 1.75, .06], [.1, 1.05, .06]]); g.at(.1, .8, .06, 0, 0, .1, k => k.mat('#5b4633', 0, .85, 0, WOO).loft([{ y: 0, x: .13, z: .13 }, { y: .26, x: .16, z: .16 }], { seg: 10, th: .02 })); },
+  pozo: g => { for (let j = 0; j < 3; j++) for (let i = 0; i < 12; i++) { const a = (i + (j & 1) * .5) / 12 * TAU; g.mat(R(i, j) > .5 ? '#8d8576' : '#746d60', 0, .9, 0, RUS).at(Math.cos(a) * .78, .16 + j * .27, Math.sin(a) * .78, 0, -a, 0, k => k.slab(0, 0, 0, .3, .27, .4, 6)); } g.mat('#0a0d10', 0, .2).ball(0, .5, 0, .66, .02, .66, { seg: 14 }); for (const s of [1, -1]) beam(g, [s * .8, 0, 0], [s * .8, 2.1, 0], .14); beam(g, [-.95, 1.75, 0], [.95, 1.75, 0], .1); teja(g, 2.2, .9, .85, 1.85, '#5b4030', '#4d5236', .05); rope(g, [[.1, 1.75, .06], [.1, 1.05, .06]]); g.at(.1, .8, .06, 0, 0, .1, k => k.mat('#5b4633', 0, .85, 0, WOO).loft([{ y: 0, x: .13, z: .13 }, { y: .26, x: .16, z: .16 }], { seg: 10, th: .02 })); },
   horcaviena: g => { // el roble de los colgados: emblema de Horca Vieja
     seco(g, 0, -.2, 0, .05, 1, .06, 2.6, .62, 4, 2.7, '#4a3b30'); raices(g, 2.1, .55, 7, .3, '#4a3b30'); for (let i = 0; i < 7; i++) { const a = i * .9 + .2, r = 1.5 + 1.1 * R(i, 3), y = 3.4 + 1.1 * R(i, 9), x = Math.cos(a) * r, z = Math.abs(Math.sin(a)) * r * .8 + .3, l = 1.1 + .8 * R(i); rope(g, [[x * .8, y, z * .8], [x, y - .1, z], [x, y - l, z]]); if (i % 2) paper(g, x, y - l - .2, z, .32, .44, i); else g.mat('#a58c5e', 0, .95, 0, HAI).grid(14, 4, (u, v) => { const q = u * TAU, b = v * TAU; return [x + Math.cos(q) * (.13 + Math.cos(b) * .02), y - l - .16 + Math.sin(q) * (.17 + Math.cos(b) * .02), z + Math.sin(b) * .02]; }, { close: 1 }); } },
   bandera: g => { beam(g, [0, -.1, 0], [.02, 3.2, 0], .1); for (const f of [1, 0]) g.mat('#7a1c16', 0, .9, 0, CLO).grid(10, 12, (u, v) => [.06 + u * .75, 3.05 - v * (1.5 - .25 * noise(u * 7, 1, 1)), .12 * Math.sin(v * 3 + u * 2)], { flip: f, cf: (X, Y, Z, u, v, q) => { const n = (f ? 1 : .6) * (.65 + .5 * noise(u * 5, v * 6, 2)), r = Math.hypot(u - .5, (v - .4) * 1.8); return r < .26 && r > .19 || (r < .13) ? [.75 * n, .6 * n, .35 * n] : [q[0] * n, q[1] * n, q[2] * n]; } }); },
@@ -90,6 +90,27 @@ export const DECO2 = {
 export const DECO2_SMALL = ['brezo', 'aulaga', 'pasto', 'trigo', 'rastrojo', 'velas', 'cuervo', 'rueda', 'lapida', 'cruz'], DECO2_TALL = ['seco', 'seco2', 'menhir', 'horca0', 'espanta', 'almiar', 'cipres', 'panteon', 'reja', 'carro'], DECO2_BIG = ['seco', 'panteon', 'horca0', 'almiar', 'carro', 'cipres'];
 
 // ---------- trazado de los pueblos ---------- [pieza, x, z, escala, giro, luz]
+// composiciones que se colocan al fondo de cada sala: [pieza, x, z, escala, giro, luz]
+export const SCENES = {
+  paramo: [
+    [['horcaviena', 0, -2.6, 1.05, .3], ['tapia', -3.4, -.6, 1, .15], ['tapia', 3.2, -.7, 1, -.2], ['cuervo', 2.4, .4, 1, 0], ['velas', -1.4, .5, .8, 0, 1]],
+    [['menhir', -2.6, -.9, 1.5, .3], ['menhir', 0, -2, 1.9, 0], ['menhir', 2.5, -.8, 1.4, -.4], ['velas', 0, .1, .9, 1, 1], ['brezo', 1.4, .2, 1.2, 0], ['brezo', -1.5, .1, 1.1, 2]],
+    [['casa2', .3, -3, 1, .15, 1], ['valla', -3.3, -.5, 1, .1], ['carro', 3.6, -.6, .9, 2.6], ['pasto', -1.6, .2, 1.3, 0]],
+    [['horca0', -2.2, -.9, 1.15, .4], ['horca0', 1.6, -1.6, 1.25, -.2], ['cuervo', -.3, 0, 1.1, 1], ['rueda', 3.2, -.2, 1, .4], ['tapia', 4.6, -.9, 1, -.3]],
+  ],
+  barbecho: [
+    [['casa1', 0, -3.2, 1.05, .1, 1], ['almiar', 3.8, -1, 1.1, 0], ['valla', -3.4, -.5, 1, .1], ['rueda', -1.6, 0, .9, .3]],
+    [['almiar', -2.5, -1.2, 1.2, 0], ['almiar', .4, -2.1, 1.45, 1], ['almiar', 2.9, -.9, 1.05, 2], ['trigo', -.8, .1, 1.3, 0], ['trigo', 1.5, 0, 1.2, 1]],
+    [['espanta', -2.8, -.7, 1.15, .3], ['espanta', 0, -1.5, 1.35, 0], ['espanta', 2.8, -.7, 1.15, -.3], ['cuervo', 1.3, .2, 1.1, 0], ['valla', -4.8, -.9, 1, 0], ['valla', 4.8, -.9, 1, 0]],
+    [['seco', -2.6, -1.5, 1.4, 0], ['carro', .6, -1, 1, .3], ['valla', 3.6, -.7, 1, -.1], ['trigo', -1, .2, 1.3, 2], ['cuervo', 2, .2, 1, 0]],
+  ],
+  camposanto: [
+    [['panteon', 0, -2.6, 1.2, 0], ['reja', -3.6, -1, 1.1, 0], ['reja', 3.6, -1, 1.1, 0], ['velas', -1.3, .1, 1, 0, 1], ['velas', 1.4, .1, .9, 1], ['cipres', -5.6, -1.8, 1.2, 0], ['cipres', 5.6, -1.8, 1.25, 1]],
+    [['cipres', -3, -1.7, 1.25, 0], ['cipres', 0, -2.4, 1.45, 1], ['cipres', 3, -1.7, 1.2, 2], ['lapida', -2.2, .1, 1.2, .1], ['lapida', -.7, .1, 1.1, 0], ['cruz', .8, .1, 1.3, 0], ['lapida', 2.3, .1, 1.2, -.1]],
+    [['q_estatua_', 0, -1.3, 1.35, 0, 1], ['reja', -3, -.9, 1.1, 0], ['reja', 3, -.9, 1.1, 0], ['velas', 0, .5, 1.1, 0, 1], ['cruz', -1.8, .2, 1.2, .2], ['cruz', 1.8, .2, 1.2, -.2]],
+    [['horcaviena', 0, -2.8, .95, 1.2], ['lapida', -2.4, -.2, 1.3, .3], ['cruz', 2.3, -.1, 1.4, -.2], ['velas', .5, .3, 1, 0, 1], ['reja', 4, -1, 1.1, -.1]],
+  ],
+};
 export const TOWNS = {
   1: [['horcaviena', -7.4, -12.2, 1.25, .3], ['casa1', -13.4, -8.2, 1.15, .75, 1], ['casa2', 7.6, -11.6, 1.2, -.3, 1], ['casa1', 14.6, -7.8, 1.1, -.85, 1], ['casa2', -17.8, -1.8, 1.05, 1.25, 1], ['casa2', 18, 0, 1.05, -1.3, 1], ['pozo', 4.6, .6, 1, .4], ['bandera', 3.2, -10.2, 1, 0], ['tapia', -4.6, -10.2, 1, .2], ['valla', 11.6, 6.4, 1, .3], ['tapia', -12.4, 7, 1, -.3], ['carro', 12.4, 3.4, .85, 2.4], ['velas', -4.2, -4.6, .9, 0, 1], ['velas', 6.8, -4.6, 1, 1, 1], ['rueda', -6, -6.2, .9, .6], ['barrel', -9.6, -4.2, 1, .4], ['crate', 9.9, -4.6, 1, .2], ['horca0', 9.5, 7.4, .85, 2.8]],
   2: [['barraca', -13, -8, 1.15, .7, 1], ['barraca', 8, -11.4, 1.1, -.2, 1], ['barraca', 15, -6.6, 1.1, -.9, 1], ['boat', -7.6, -10.6, 1.4, .8], ['boat', 12, 5.6, 1.2, 2.2], ['palm', -4.4, -11, 1.3, 0], ['palm', 4.6, -11.8, 1.2, 2], ['palm', 17, -1, 1.3, 1], ['palm', -16.4, -2, 1.3, 3], ['barrel', -9.4, -4.4, 1, .4], ['crate', 9.8, -4.8, 1, .2], ['lampost', -4.8, -6.2, 1.1, 0, 1], ['lampost', 7, -5, 1.1, 2, 1], ['pozo', 4.6, .6, 1, .4], ['hibis', -5.6, -8.6, 1.2, 0], ['hibis', 5.9, -8.4, 1.2, 1], ['chain', 10.6, 2.6, 1, 1]],
