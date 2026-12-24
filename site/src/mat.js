@@ -38,10 +38,16 @@ else if(k<6.5&&k>5.5){float l=length(q);q.x+=sin(uT*2.6+sd+l*3.2)*l*.22;q.z+=cos
 else if(k<7.5&&k>6.5){float a=w*.75+.06*sin(uT*3.+sd);rX(q,a);rX(n,a);}
 else if(k<9.5&&k>7.5){float g=k<8.5?1.:-1.;float a=sin(ph*1.6+aL.z*6.+(g>0.?0.:3.1))*.38*mv;rY(q,a);q.y+=max(0.,cos(ph*1.6+aL.z*6.+(g>0.?0.:3.1)))*.14*mv;}
 else if(k<10.5&&k>9.5){float a=-w*.9+hit*.5+sin(uT*2.+sd)*.08;rX(q,a);rX(n,a);}
-else if(k<11.5&&k>10.5){q.x+=sin(uT*(3.+mv*6.)+sd+aL.z*0.+q.z*2.4)*.26*(.3+smoothstep(-.2,-2.5,q.z)*1.2);}
+else if(k<11.5&&k>10.5){q.x+=sin(uT*3.+ph*1.5+sd+q.z*2.4)*.26*(.3+smoothstep(-.2,-2.5,q.z)*1.2);}
+else if(k>14.5&&k<16.5){ // víbora: 15 cuerpo, 16 tapa de la cabeza (abre la boca y sigue al cuerpo). La onda va con la distancia recorrida, así el cuerpo pasa por donde pasó la cabeza
+float de=max(0.,-at),vi=1.-de; if(k>15.5){float a=-(w*.55+hit*.35);vec3 j=vec3(0.,.33,.2);q-=j;rX(q,a);rX(n,a);q+=j;}
+float z=q.z,cu=smoothstep(.55,-.75,z),K=3.5+w*1.6-hit*1.6,f=K*z+ph*1.67+sd,A=(.09+.17*cu)*(1.+w*.75-hit*.75),cz=1.-w*.22+hit*.1;
+float dx=A*sin(f)+.035*cu*sin(uT*1.1+sd+z*1.7)*vi, sl=A*K*cos(f); q.x+=dx; q.z=(z+.5)*cz-.5-w*.16+hit*.22;
+float cue=exp(-pow((z-.32)/.34,2.)); q.y+=cue*(w*.20-hit*.12+.018*sin(uT*1.6+sd)*vi)-de*.27*exp(-pow((z-.318)/.24,2.));
+float an=atan(sl)*.8,ca=cos(an),sa=sin(an); n=vec3(n.x*ca+n.z*sa,n.y,-n.x*sa+n.z*ca); }
 else if(k<12.5&&k>11.5){q*=1.+.1*sin(uT*2.4+sd);}
 else if(k>12.5&&k<14.5){float g=k<13.5?1.:-1.,a=g*(.35+.75*sin(uT*13.+sd*3.)),c=cos(a),s=sin(a);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);}
-p=q+aL.xyz; if(k<.5||k>2.5){float b=w*.22-hit*.3; p.z-=b*p.y*.5;} p.y+=abs(sin(ph))*.05*mv; }` : ''}`)
+p=q+aL.xyz; if(k>14.5)return; if(k<.5||k>2.5){float b=w*.22-hit*.3; p.z-=b*p.y*.5;} p.y+=abs(sin(ph))*.05*mv; }` : ''}`)
       .replace('#include <beginnormal_vertex>', inst ? 'vec3 objectNormal=normal; vec3 aP=position; anim(aP,objectNormal);' : '#include <beginnormal_vertex>')
       .replace('#include <begin_vertex>', (skel ? 'vec3 transformed=aP; transformed.y-=smoothstep(.5,1.,iB.z)*.35;' : inst ? 'vec3 transformed=aP; float dd=iB.z; if(dd>0.){transformed.y*=1.-dd*.75;transformed.xz*=1.+dd*.35;}' : '#include <begin_vertex>') + `
 vM=aM.xyz; vI=aM.w; vU=uv; vO=position; ${inst ? 'vF=vec4(iB.x,iB.y,iB.z,iB.w);' : 'vF=vec4(0.);'} ${sway ? 'vec4 wp0=instanceMatrix*vec4(0.,0.,0.,1.); float sw=max(0.,position.y-.2); transformed.x+=sin(uT*1.1+wp0.x*.7+wp0.z*.4)*sw*sw*' + sway + ';' : ''}
