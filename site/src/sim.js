@@ -112,8 +112,8 @@ export class World {
   hacia(dr, r, skip) { const p = this.p; if (dr == null) return this.near(p.x, p.z, r, skip); let b = null, bd = 1e9; for (const m of this.mobs) { if (m.dead || m.hid || skip?.has(m.id)) continue; const d = D(m, p) - m.r, g = Math.abs(angd(Math.atan2(m.z - p.z, m.x - p.x), dr)); if (d > r || g > 1.15) continue; const v = d + g * 3.5; if (v < bd) { bd = v; b = m; } } return b; }
   // zancada libre si no hay ningún enemigo a tiro, o si arrastras el botón hacia donde no hay nadie: hasta 5,5 m, sin atravesar paredes ni huecos
   zancada(dr) { if (dr == null) return null; const p = this.p, T = this.ter, c = Math.cos(dr), s = Math.sin(dr), e = { x: p.x, z: p.z }; let n = 0; for (; n < 22; n++) { const q = { x: e.x + c * .25, z: e.z + s * .25 }; if (T.sdf(q.x, q.z) < .55) break; T.push(q, .55); e.x = q.x; e.z = q.z; } return Math.hypot(e.x - p.x, e.z - p.z) > 1.2 ? e : null; }
-  // fin de la ráfaga: pausa quieto, sin protección. Solo la esquiva la corta. Colmillo del Prestamista paga un 5 % de vida para dejarla a la mitad
-  pausa(q) { const p = this.p, C = this.C; q.rec = q.pau; if (C.F.has('fangStep') && (C.life > 1 ? p.life > C.life * .15 : p.sh > C.shield * .15)) { this.lose(Math.max(C.life, C.shield) * .05, 1); q.rec *= .5; if (p.dead) return; } this.emit('flickEnd', { x: p.x, z: p.z, d: q.rec }); }
+  // fin de la ráfaga: pausa quieto, sin protección. Solo la esquiva la corta. Colmillo del Prestamista la acorta un 20 % y cobra un 15 % de la vida que te quede (directo a la vida, no puede matar)
+  pausa(q) { const p = this.p, C = this.C; q.rec = q.pau; if (C.F.has('fangStep')) { if (C.life > 1) p.life *= .85; else p.sh *= .85; q.rec = q.pau *= .8; } this.emit('flickEnd', { x: p.x, z: p.z, d: q.rec }); }
   // Los saltos no dan invulnerabilidad, pero moviéndote tanto pocos golpes sueltos te alcanzan: para eso está la pausa del final
   flick(dt) {
     const p = this.p, C = this.C, q = p.flk; p.presT = 2.4; if (q.rec > 0) { if ((q.rec -= dt) <= 0) p.flk = null; return; } q.t -= dt; if (q.t > 0) return; if (q.i >= q.n) return this.pausa(q); q.t = q.dt; const dr = p.dir ?? (q.i ? null : q.dr), R = q.sk.s.range;

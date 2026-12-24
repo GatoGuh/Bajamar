@@ -106,7 +106,7 @@ export const VEST = {
 const U = (id, n, base, lv, w, m, f, d, fl, o = {}) => ({ id, n, base, lv, w, m, f, d, fl, ...o });
 export const UNIQ = [
   U('quilla', 'Portazgo', 'weapon_anchor1', 10, 10, { wepP: [70, 100], areaR: [10, 20] }, 'waveMelee', 'Tus golpes cuerpo a cuerpo lanzan una onda que avanza 8 m con el 55% del daño', 'Nadie cruza sin pagar.'),
-  U('colmillo', 'Colmillo del Prestamista', 'weapon_blade2', 24, 2, { wepP: [90, 130], critP: [30, 45], leech: [1.5, 2.5] }, 'fangStep', 'Paso Hondo da 2 saltos más por ráfaga. Al acabar gasta un 5% de tu vida y su pausa dura la mitad', 'No muerde. Te lleva hasta donde quiere morder.', { boss: 'leviatan' }),
+  U('colmillo', 'Colmillo del Prestamista', 'weapon_blade2', 24, 2, { wepP: [90, 130], critP: [30, 45], leech: [1.5, 2.5] }, 'fangStep', 'Paso Hondo da 2 saltos más por ráfaga y su pausa dura un 20% menos, pero hace un 10% menos de daño y cada ráfaga te cuesta un 15% de tu vida actual', 'No muerde. Te lleva hasta donde quiere morder.', { boss: 'leviatan' }),
   U('aguja', 'Dedo Acusador', 'weapon_harpoon1', 10, 10, { wepP: [60, 90], speedP: [8, 14] }, 'homing', 'Tus proyectiles persiguen al enemigo y encadenan 2 veces más, pero vuelan un 35% más lento', 'Siempre señala lo que huye.'),
   U('faro', 'Candil Ciego', 'weapon_lantern1', 12, 10, { wepP: [60, 90], spellP: [20, 35] }, 'closeRange', 'Haces hasta un 80% más de daño cuanto más cerca esté el enemigo; un 20% menos a más de 8 m', 'Alumbraba hacia dentro.'),
   U('temporal', 'Temporal', 'body_scale2', 30, .7, { evasionP: [60, 90], moveP: [8, 12], life: [40, 60] }, 'freeDash', 'La esquiva no tiene enfriamiento, pero cada una cuesta un 9% de tu vida', 'Quien la viste ya no camina: ocurre.', { boss: 'leviatan' }),
