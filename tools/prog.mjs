@@ -1,0 +1,8 @@
+// Progresión real: empieza de cero, usa solo lo que cae, y sube mapas.
+import { play, treeFor } from './bot.mjs';import * as D from '../site/src/data.js';import { newHero, compute, sockets } from '../site/src/stats.js';import { makeItem, drop } from '../site/src/items.js';
+const K={rompe:['tajo','area','critico','brutal','veloz'],arpon:['arpon','perfora','multi','critico','brutal'],farera:['haz','rayo','cadena','critico','eco']},F={rompe:'anchor',arpon:'harpoon',farera:'lantern'};
+const sc=(h)=>{const C=compute(h);return Math.log(C.sk[0].dps+1)+.8*Math.log((C.life+C.shield)*(1+C.armor/(C.armor+300))/(1-C.evaCh*.8)*(1+(C.res.f+C.res.c+C.res.l)/250))};
+for(const c in K){const h=newHero(c);h.eq.weapon=makeItem({base:D.CLASSES[c].kit[0]});h.eq.body=makeItem({base:D.CLASSES[c].kit[1]});const upd=()=>{h.bar[0]={s:K[c][0],sup:K[c].slice(1,1+sockets(h.lv))};for(const it of h.bag||[]){const b=D.BASE[it.b];if(b.slot=='weapon'&&b.fam!=F[c])continue;for(const s of b.slot=='ring'?['ring1','ring2']:[b.slot]){const o=h.eq[s],v=sc(h);h.eq[s]=it;if(sc(h)>v)break;h.eq[s]=o}}h.bag=[];if(h.pts>0){const n=h.tree.length;const t=[...h.tree];treeFor(h,h.lv-1)}};
+let T=0,out=[];const run=(z,n)=>{upd();for(let i=0;i<4;i++){const r=play(h,z,420,1);T+=r.t;h.bag=(h.bag||[]).concat(h.got||[]);h.got=[];out.push(`${n} lv${h.lv} ${r.ok?'ok':'NO'} ${r.t.toFixed(0)}s d${r.deaths} life${r.C.life+r.C.shield} dps${r.C.sk[0].dps.toFixed(0)} rar${Object.values(h.eq).map(e=>e?e.r:0).join('')}`);upd();if(r.ok)return 1}return 0};
+for(const z of D.ACT)run({...z},z.id);let t=1;for(let i=0;i<40;i++){const ok=run({b:'coral',lv:D.tierLv(t),size:7,tier:t},'T'+t);if(ok&&i%3==2)t=Math.min(13,t+1)}
+console.log(c,(T/60).toFixed(0)+'min\n '+out.filter((_,i)=>i<8||i%4==0).join('\n '))}

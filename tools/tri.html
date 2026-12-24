@@ -1,0 +1,5 @@
+<script type=module>
+import {decoGeo,LOOK} from '../site/src/env.js';
+const o={};for(const b in LOOK)for(const k of [...Object.keys(LOOK[b].p),'islet'])try{o[k]??=decoGeo(k,LOOK[b],'z').index.count/3|0}catch(e){}
+console.log(JSON.stringify(Object.entries(o).sort((a,b)=>b[1]-a[1])));window.done=1
+</script>

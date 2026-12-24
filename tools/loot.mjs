@@ -1,0 +1,3 @@
+import { World } from '../site/src/sim.js';import * as D from '../site/src/data.js';import {newHero} from '../site/src/stats.js';import {makeItem} from '../site/src/items.js';
+const h0=newHero('rompe');h0.eq.weapon=makeItem({base:'weapon_anchor0'});
+for(const z of [...D.ACT,{id:'T1',b:'pecios',lv:22,size:7,tier:1}]){const c={n:0,m:0,r:0,u:0,sal:0,gem:0};for(let i=0;i<40;i++){const h=structuredClone(h0),w=new World(h,{...z});for(const m of w.mobs)w.drops(m);for(const o of w.obj)if(o.k=='chest')w.drops({x:0,z:0,el:2},1.5);for(const l of w.loot){if(l.it)c['nmru'[l.it.r]]++;if(l.salt)c.sal++;if(l.gem)c.gem++}}console.log(z.id,Object.entries(c).map(([k,v])=>k+' '+(v/40).toFixed(1)).join('  '))}

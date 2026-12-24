@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bajamar</title>
+<meta name="claude:search" content="Bajamar es un juego de rol de acción (ARPG) isométrico en 3D para móvil, en horizontal y con controles táctiles. Se elige clase, se combinan habilidades con gemas de apoyo, se reparten puntos en un árbol, se buscan armaduras con variantes visuales y objetos únicos, y al final se dibuja una carta náutica por casillas. Mundos muy distintos: playa tropical, jardines flotantes, mar de lava, espacio, salinas y fondo marino; interfaz de bronce corroído; menú con los personajes alrededor de un fuego en la cala. En la línea de Path of Exile y Diablo 2.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root">
+  <canvas id="gl"></canvas><canvas id="ov"></canvas>
+  <div id="hud" hidden>
+    <div id="stick"><i></i></div>
+    <div id="cl"><div class="orb" id="ol"><canvas width="132" height="132"></canvas><span></span></div><div class="orb" id="ob"><canvas width="132" height="132"></canvas><span></span></div><div id="mid"><div id="pips"></div><button id="lv">1</button><div id="xp"><i></i></div></div></div>
+    <div id="boss" hidden><p></p><small></small><div class="bar"><b></b><i></i></div><div class="st"><i></i></div></div>
+    <div id="swell"></div>
+    <div id="top"><button id="bmem" hidden>Memoria</button><button id="bmenu" class="r" aria-label="Personaje"><svg viewBox="0 0 24 24"><path d="M7 9V7a5 5 0 0 1 10 0v2h2l1 12H4L5 9zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><em></em></button><button id="bopt" class="r" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 6h16v2.4H4zm0 5h16v2.4H4zm0 5h16v2.4H4z"/></svg></button></div>
+    <div id="mini0"><canvas id="mini" width="180" height="180"></canvas></div>
+    <div id="skills"></div><div id="act"></div>
+  </div>
+  <div id="toast"></div><div id="big"></div>
+  <div id="panel" hidden></div><div id="modal" hidden></div>
+  <div id="load"><img src="ui/logo.webp" alt="Bajamar"><div class="bar"><i></i></div><small>Preparando…</small></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

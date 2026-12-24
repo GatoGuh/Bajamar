@@ -1,0 +1,23 @@
+// Sonido: banco de grabaciones CC0 mezcladas por capas, con reverberación, paneo y voces limitadas; música y ambiente en streaming.
+let A, M, SB, MB, AB, buf, J, on = true, mus = true, last = {}, lv = {}, voices = 0, want = null, cur = {}, base = 'data/';
+export const setSound = (v, m = v) => { on = v; mus = m; if (!A) return; const t = A.currentTime; SB.gain.setTargetAtTime(v ? 1 : 0, t, .05); AB.gain.setTargetAtTime(v ? .8 : 0, t, .2); MB.gain.setTargetAtTime(m ? .5 : 0, t, .3); };
+export function initAudio() {
+  if (A) { A.resume?.(); return; } try { A = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: /Android/.test(navigator.userAgent) ? .045 : 'interactive' }); } catch { A = null; return; }
+  const c = A.createDynamicsCompressor(); c.threshold.value = -14; c.knee.value = 8; c.ratio.value = 5; c.attack.value = .004; c.release.value = .16; M = A.createGain(); M.gain.value = .95; M.connect(c); c.connect(A.destination); SB = A.createGain(); MB = A.createGain(); AB = A.createGain(); for (const b of [SB, MB, AB]) { b.gain.value = 0; b.connect(M); }
+  // sala: respuesta corta y oscura para que todo suene en el mismo sitio
+  const n = A.sampleRate * .7 | 0, ir = A.createBuffer(1, n, A.sampleRate); for (let k = 0; k < 1; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, 3.2); lp += ((Math.random() * 2 - 1) - lp) * .3; d[i] = lp * e; } } const cv = A.createConvolver(); cv.buffer = ir; const wet = A.createGain(); wet.gain.value = .16; SB.connect(cv); cv.connect(wet); wet.connect(M);
+  setSound(on, mus); Promise.all([fetch(base + 'sfx.mp3').then(r => r.arrayBuffer()), fetch(base + 'sfx.json').then(r => r.json())]).then(async ([b, j]) => { buf = await A.decodeAudioData(b); J = j; }).catch(e => console.warn('sonido', e)); if (want) scene(...want);
+}
+// v volumen, p tono, pan -1..1, dl retardo, gap ms mínimos entre repeticiones
+export const state = () => ({ ctx: A?.state, banco: !!buf, dur: buf?.duration, voces: voices, pistas: Object.fromEntries(Object.entries(EL).map(([k, e]) => [k, [e.a.paused, e.a.error?.message, e.a.duration]])) });
+export function sfx(k, { v = 1, p = 1, pan = 0, dl = 0, gap = 40, j = .06 } = {}) {
+  if (!A || !on || !buf || A.state !== 'running' || v < .02) return; const L = J[k]; if (!L) return; const now = performance.now(); if (now - (last[k] || 0) < gap || voices > 18) return; last[k] = now; let i = Math.random() * L.length | 0; if (i === lv[k] && L.length > 1) i = (i + 1) % L.length; lv[k] = i; const [o, d] = L[i], t = A.currentTime + Math.max(0, dl - Math.min(.25, A.outputLatency || 0)), s = A.createBufferSource(), g = A.createGain(), r = p * (1 + (Math.random() * 2 - 1) * j); s.buffer = buf; s.playbackRate.value = r; g.gain.value = v * (.9 + Math.random() * .2); s.connect(g); if (pan && A.createStereoPanner) { const q = A.createStereoPanner(); q.pan.value = Math.max(-.8, Math.min(.8, pan)); g.connect(q); q.connect(SB); } else g.connect(SB); s.start(t, o, d); voices++; s.onended = () => voices--;
+}
+// golpes grandes: la música se aparta un instante
+export function duck(a = .5, d = .5) { if (!A || !mus) return; const t = A.currentTime; MB.gain.cancelScheduledValues(t); MB.gain.setTargetAtTime(.5 * a, t, .02); MB.gain.setTargetAtTime(.5, t + d * .4, d); }
+// nombres sencillos para la interfaz
+const AL = { swing: ['swL', .7], item: ['item', .9], unique: ['uniq', 1], dash: ['roll', .9], shoot: ['throw', .9], hit: ['hitF', .6] };
+export function play(k, gap = 45) { const a = AL[k]; sfx(a ? a[0] : k, { v: a ? a[1] : 1, gap }); }
+const EL = {}; const el = n => EL[n] ||= (() => { const a = new Audio(base + n + '.mp3'); a.loop = true; a.preload = 'auto'; const s = A.createMediaElementSource(a), g = A.createGain(); g.gain.value = 0; s.connect(g); g.connect(n.startsWith('mus') ? MB : AB); return { a, g }; })();
+export function scene(amb, music) { want = [amb ?? want?.[0], music]; if (!A) return; for (const [s, n] of [['amb', amb], ['mus', music]]) { if (n === undefined || cur[s] === n) continue; const t = A.currentTime, o = cur[s]; cur[s] = n; try { if (o) { const e = EL[o]; e.g.gain.setTargetAtTime(0, t, .8); setTimeout(() => cur[s] !== o && e.a.pause(), 4000); } if (n) { const e = el(n); e.g.gain.setTargetAtTime(1, t, 1.2); if (n === 'musB') e.a.currentTime = 0; e.a.play().catch(() => { }); } } catch (e) { console.warn('música', e); } } }
+addEventListener('visibilitychange', () => { if (!A) return; if (document.hidden) { A.suspend(); for (const k in EL) EL[k].a.pause(); } else { A.resume(); for (const s in cur) if (cur[s]) EL[cur[s]]?.a.play().catch(() => { }); } });

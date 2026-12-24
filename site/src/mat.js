@@ -1,0 +1,63 @@
+// Materiales: un estándar ampliado con metal/rugosidad/brillo por vértice, desgaste, borde de luz, vestigios y animación por instancia.
+import * as T from '../lib/three.module.js';
+export const U = { time: { value: 0 }, tex: { value: null }, arr: { value: null }, bones: { value: null }, gt: { value: null }, gb: { value: 1 }, gc: { value: new T.Vector3(1e5, 1e5, 1 / 36) }, rim: { value: new T.Color('#8fd0e8') }, env: null };
+export function detailTex() { const n = 128, d = new Uint8Array(n * n * 4), P = [8, 16, 32, 64], h = {}, H = (i, j, p) => h[p + ':' + ((i + p) % p) + ':' + ((j + p) % p)] ??= Math.random(), sm = t => t * t * (3 - 2 * t), V = (x, y, p) => { const a = x * p, b = y * p, i = a | 0, j = b | 0, u = sm(a - i), v = sm(b - j); return (H(i, j, p) * (1 - u) + H(i + 1, j, p) * u) * (1 - v) + (H(i, j + 1, p) * (1 - u) + H(i + 1, j + 1, p) * u) * v; }; const cells = [...Array(26)].map(() => [Math.random(), Math.random()]);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i / n, y = j / n; let f = 0, a = .5; for (const p of P) { f += V(x, y, p) * a; a *= .5; } let d1 = 9, d2 = 9; for (const c of cells) { let dx = Math.abs(x - c[0]), dy = Math.abs(y - c[1]); dx = Math.min(dx, 1 - dx); dy = Math.min(dy, 1 - dy); const q = Math.hypot(dx, dy) + (f - .47) * .06; if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; } const k = (j * n + i) * 4; d[k] = f * 270; d[k + 1] = Math.max(0, 255 - (d2 - d1) * 5200); d[k + 2] = V(x, y, 4) * 255; d[k + 3] = 255; }
+  const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return U.tex.value = t; }
+const VEST = {
+  brasa: 'float k=smoothstep(.55,1.,dt.g)*(.7+.5*sin(uT*2.+vO.y*9.))*smoothstep(.36,.56,dt2.r); diffuseColor.rgb*=mix(.62,.3,k); gl+=vec3(1.,.3,.06)*k*3.;',
+  coral: 'float k=smoothstep(.42,.6,dt2.r); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.06,.08)*(.35+mp.b*1.1),k*.6); mt*=1.-k*.9; rg=mix(rg,.75,k);',
+  nacar: 'float f=dot(normalize(vNormal),normalize(vViewPosition)); vec3 ir=.55+.45*cos(6.28*(f*1.3+dt2.b*.5+vec3(0.,.33,.62))); diffuseColor.rgb=mix(diffuseColor.rgb,ir*.75+.12,.72); mt=mix(mt,.35,.7); rg=.22;',
+  escarcha: 'float k=smoothstep(.25,.75,vWN.y*.6+dt.r*.75); diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.65,.85,1.05),vec3(.62,.86,1.),k); rg=mix(rg,.28,k); gl+=vec3(.12,.38,.6)*smoothstep(.6,1.,dt.g)*1.1;',
+  tormenta: 'float k=smoothstep(.36,.58,dt2.r)*smoothstep(.72,1.,dt.g)*step(.35,fract(sin(floor(uT*7.)*12.9+floor(vO.y*3.))*43.)); diffuseColor.rgb*=vec3(.62,.66,.85); gl+=vec3(1.,.86,.3)*k*3.2+vec3(.1,.16,.5)*smoothstep(.55,1.,dt.g)*smoothstep(.36,.58,dt2.r);',
+  abisal: 'float k=smoothstep(.36,.58,dt2.r)*smoothstep(.6,1.,dt.g)*(.55+.45*sin(uT*1.4+vO.y*6.+vO.x*4.)); diffuseColor.rgb*=vec3(.26,.42,.42); rg=mix(rg,.3,.6); gl+=vec3(.08,1.,.62)*k*1.5;',
+  dorado: 'float k=smoothstep(.3,.62,dt2.r+dt.g*.25); diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(1.,.6,.17)*(.35+mp.b*.9),k*.85); mt=mix(mt,1.,k); rg=mix(rg,.26,k);',
+};
+// atlas de 14 materiales: normal, albedo y rugosidad
+export async function loadAtlas(base, size = 512, onp) {
+  const n = 21, d = new Uint8Array(size * size * 4 * n), cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const x = cv.getContext('2d', { willReadFrequently: true });
+  for (let k = 0; k < n; k++) { const im = new Image(); im.src = base + 'm' + k + '.webp'; await im.decode(); x.drawImage(im, 0, 0, size * 2, size * 2); const p = x.getImageData(0, 0, size * 2, size * 2).data, W = size * 2; for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const o = (k * size * size + j * size + i) * 4, a = (j * W + i) * 4, b = ((j + size) * W + i) * 4; d[o] = p[a]; d[o + 1] = p[a + size * 4]; d[o + 2] = p[b]; d[o + 3] = p[b + size * 4]; } onp?.((k + 1) / n); }
+  const t = new T.DataArrayTexture(d, size, size, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return U.arr.value = t;
+}
+const TILE = 'float tl(int i){return i==0?.34:i==1?.16:i==2?.13:i==3?.15:i==4?.26:i==5?.22:i==6?.3:i==7?.1:i==8?.15:i==9?.32:i==10?.2:i==11?.12:i==12?.11:.34;}';
+export function paint({ inst, vest, sway, glowK = 1, skel } = {}) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, envMap: U.env, envMapIntensity: .9 });
+  m.onBeforeCompile = s => {
+    s.uniforms.uT = U.time; s.uniforms.uD = U.tex; s.uniforms.uA = U.arr; s.uniforms.uRim = U.rim; if (skel) s.uniforms.uB = U.bones;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+attribute vec4 aM; varying vec2 vU; flat varying float vI; varying vec3 vM; varying vec3 vO; varying vec3 vWN; varying vec4 vF; uniform float uT;
+${skel ? `attribute vec4 aL; attribute vec4 iA; attribute vec4 iB; precision highp sampler2D; uniform highp sampler2D uB;
+mat4 bn(int b,int f){ return transpose(mat4(texelFetch(uB,ivec2(b*3,f),0),texelFetch(uB,ivec2(b*3+1,f),0),texelFetch(uB,ivec2(b*3+2,f),0),vec4(0.,0.,0.,1.))); }
+void anim(inout vec3 p,inout vec3 n){ int a=int(aL.x+.5),b=int(aL.y+.5),f0=int(iA.x+.5),f1=int(iA.y+.5); mat4 m=bn(a,f0)*(1.-iA.z)+bn(a,f1)*iA.z; if(aL.z>.01) m=m*(1.-aL.z)+(bn(b,f0)*(1.-iA.z)+bn(b,f1)*iA.z)*aL.z; p=(m*vec4(p,1.)).xyz; n=normalize(mat3(m)*n); }` : inst ? `attribute vec4 aL; attribute vec4 iA; attribute vec4 iB;
+void rX(inout vec3 p,float a){float c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);} void rY(inout vec3 p,float a){float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);} void rZ(inout vec3 p,float a){float c=cos(a),s=sin(a);p.xy=vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+void anim(inout vec3 p,inout vec3 n){ float k=aL.w,ph=iA.x,mv=iA.y,at=iA.z,sd=iA.w; vec3 q=p-aL.xyz; float w=at>0.?smoothstep(0.,.75,at)*(1.-smoothstep(.78,1.,at)):0., hit=smoothstep(.75,.9,at)*(1.-smoothstep(.95,1.2,at));
+if(k>.5&&k<1.5){float a=sin(ph)*.75*mv;rX(q,a);rX(n,a);} else if(k<2.5&&k>1.5){float a=-sin(ph)*.75*mv;rX(q,a);rX(n,a);}
+else if(k<3.5&&k>2.5){float a=-sin(ph)*.5*mv-w*2.3+hit*.9;rX(q,a);rX(n,a);} else if(k<4.5&&k>3.5){float a=sin(ph)*.45*mv-w*.7;rX(q,a);rX(n,a);}
+else if(k<5.5&&k>4.5){float a=sin(ph*.5+sd)*.12-w*.35+hit*.3;rX(q,a);rX(n,a);rY(q,sin(uT*1.3+sd)*.12);}
+else if(k<6.5&&k>5.5){float l=length(q);q.x+=sin(uT*2.6+sd+l*3.2)*l*.22;q.z+=cos(uT*2.1+sd+l*2.7)*l*.2;}
+else if(k<7.5&&k>6.5){float a=w*.75+.06*sin(uT*3.+sd);rX(q,a);rX(n,a);}
+else if(k<9.5&&k>7.5){float g=k<8.5?1.:-1.;float a=sin(ph*1.6+aL.z*6.+(g>0.?0.:3.1))*.38*mv;rY(q,a);q.y+=max(0.,cos(ph*1.6+aL.z*6.+(g>0.?0.:3.1)))*.14*mv;}
+else if(k<10.5&&k>9.5){float a=-w*.9+hit*.5+sin(uT*2.+sd)*.08;rX(q,a);rX(n,a);}
+else if(k<11.5&&k>10.5){q.x+=sin(uT*(3.+mv*6.)+sd+aL.z*0.+q.z*2.4)*.26*(.3+smoothstep(-.2,-2.5,q.z)*1.2);}
+else if(k<12.5&&k>11.5){q*=1.+.1*sin(uT*2.4+sd);}
+else if(k>12.5&&k<14.5){float g=k<13.5?1.:-1.,a=g*(.35+.75*sin(uT*13.+sd*3.)),c=cos(a),s=sin(a);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);}
+p=q+aL.xyz; if(k<.5||k>2.5){float b=w*.22-hit*.3; p.z-=b*p.y*.5;} p.y+=abs(sin(ph))*.05*mv; }` : ''}`)
+      .replace('#include <beginnormal_vertex>', inst ? 'vec3 objectNormal=normal; vec3 aP=position; anim(aP,objectNormal);' : '#include <beginnormal_vertex>')
+      .replace('#include <begin_vertex>', (skel ? 'vec3 transformed=aP; transformed.y-=smoothstep(.5,1.,iB.z)*.35;' : inst ? 'vec3 transformed=aP; float dd=iB.z; if(dd>0.){transformed.y*=1.-dd*.75;transformed.xz*=1.+dd*.35;}' : '#include <begin_vertex>') + `
+vM=aM.xyz; vI=aM.w; vU=uv; vO=position; ${inst ? 'vF=vec4(iB.x,iB.y,iB.z,iB.w);' : 'vF=vec4(0.);'} ${sway ? 'vec4 wp0=instanceMatrix*vec4(0.,0.,0.,1.); float sw=max(0.,position.y-.2); transformed.x+=sin(uT*1.1+wp0.x*.7+wp0.z*.4)*sw*sw*' + sway + ';' : ''}
+mat3 wm=mat3(modelMatrix)${inst || sway !== undefined ? '*mat3(instanceMatrix)' : ''}; vWN=normalize(wm*objectNormal);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', 'precision mediump sampler2DArray;\n#include <common>\nvarying vec2 vU; flat varying float vI; uniform sampler2DArray uA; vec4 mp; ' + TILE + '\nvarying vec3 vM; varying vec3 vO; varying vec3 vWN; varying vec4 vF; uniform float uT; uniform sampler2D uD; uniform vec3 uRim; float mt,rg; vec3 gl;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+vec3 an=abs(vWN); vec2 uv0=an.y>max(an.x,an.z)?vO.xz:an.x>an.z?vO.zy:vO.xy; vec4 dt=texture2D(uD,uv0*2.5+vO.y*.1), dt2=texture2D(uD,uv0*.5+.3);
+int mi=int(vI+.5); vec2 mu=vU/tl(mi); if(mi==12) mu=mu.yx; mp=texture(uA,vec3(mu,float(mi))); mt=vM.x; rg=clamp(vM.y+(mp.a-.5)*.75,.14,1.); float gz=max(vM.z,0.); gl=diffuseColor.rgb*gz*${(2.2 * glowK).toFixed(2)}; diffuseColor.rgb*=mp.b*mp.b*1.75*(.78+dt.r*.44); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.62,.55),(1.-smoothstep(.25,.5,dt2.b))*.35*(1.-gz));
+if(vM.z<-.5){ vec4 ck=texture2D(uD,uv0*1.15+vO.y*.07); float c0=ck.g*smoothstep(.34,.52,dt2.r); if(vM.z>-1.5){ float h=smoothstep(.62,1.,c0),w0=smoothstep(0.,.75,ck.g)*smoothstep(.3,.55,dt2.r); gl=vec3(1.,.2,.02)*w0*.5+mix(vec3(1.3,.32,.03),vec3(1.9,1.1,.35),h)*h*(1.5+.5*sin(uT*1.8+vO.y*5.)); } else if(vM.z>-2.5){ float st=smoothstep(.74,.86,texture2D(uD,uv0*3.7).r)*(.6+.6*sin(uT*2.+vO.y*30.+vO.x*17.)); gl=vec3(.75,.88,1.)*max(st,0.)*2.4+mix(vec3(.16,.05,.42),vec3(.05,.22,.5),dt2.b)*smoothstep(.4,.62,dt2.r)*.55+vec3(.4,.3,1.)*smoothstep(.8,1.,c0)*.9; } else { float h=smoothstep(.7,.95,c0); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.58,.16),h); mt=mix(mt,.9,h); rg=mix(rg,.25,h); gl=vec3(.9,.5,.12)*h*.35; } }
+${vest ? VEST[vest] : ''}
+if(vF.y>0.){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.82,1.),.7*vF.y);rg=mix(rg,.2,vF.y);gl+=vec3(.05,.16,.25)*vF.y;}`)
+      .replace('#include <normal_fragment_maps>', `{ vec2 nn=(mp.xy*2.-1.)*1.25; vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vU),s1=dFdy(vU); vec3 N=normal, q1p=cross(q1,N), q0p=cross(N,q0); vec3 Tt=q1p*s0.x+q0p*s1.x, Bb=q1p*s0.y+q0p*s1.y; float dd=max(dot(Tt,Tt),dot(Bb,Bb)); float k=dd==0.?0.:inversesqrt(dd); normal=normalize(Tt*(nn.x*k)+Bb*(nn.y*k)+N*sqrt(max(.1,1.-dot(nn,nn)*.6))); }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+float fr=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=gl+uRim*fr*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
+${inst ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1,.7,.7)*smoothstep(.14,0.,dt.r-vF.z)*1.6; } if(vF.w>0.){ vec3 ec=vF.w<1.5?vec3(.25,.5,1.):vec3(1.,.72,.15); totalEmissiveRadiance+=ec*fr*1.6; }' : ''}`);
+  };
+  m.customProgramCacheKey = () => ['p', inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0].join(); return m;
+}

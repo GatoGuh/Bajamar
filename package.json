@@ -1,0 +1,1 @@
+{"type":"module","name":"bajamar","private":true,"dependencies":{"@fontsource/grenze":"^5.3.1","@fontsource/grenze-gotisch":"^5.3.1","esbuild":"*","three":"*"}}

@@ -1,0 +1,3 @@
+<!DOCTYPE html><body style="margin:0;background:#000"><canvas id=c></canvas><script type=module>
+import {icon} from '../site/src/icons.js';const K=['cleave','slam','spin','flicker','leap','harpoon','fan','rain','mine','arc','fire','nova','orb','ink','fish','turret','cry','dash','pot'];c.width=K.length*256;c.height=256;const x=c.getContext('2d');for(const [i,k] of K.entries()){const m=new Image();m.src='data:image/svg+xml;base64,'+btoa(icon(k,'#ffffff').replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"'));await m.decode();x.drawImage(m,i*256+40,40,176,176)}window.done=1;console.log(K.join());
+</script>

@@ -1,0 +1,9 @@
+// Guardado: siempre en el dispositivo; además en la cuenta del jugador si la página lo permite.
+const K = 'bajamar.v1'; let db = null, path = null, dirty = false, lastDb = 0, ready = false, cache = null; export let cloud = false;
+export const blank = () => ({ v: 1, t: 0, heroes: [], cur: -1, opt: { q: 'auto', snd: 1, filt: 0, num: 1, auto: 1 } });
+export function loadLocal() { try { const s = JSON.parse(localStorage.getItem(K)); if (s?.heroes) return cache = s; } catch { } return cache = blank(); }
+export async function initCloud(onNewer) { try { if (!window.claude?.use) return; const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]); if (!d || !u) return; const id = await u.id(); if (!id) return; path = 'data/users/' + id + '/partida'; const s = await d.doc(path).get().catch(() => null); if (!s || s.metadata?.fromCache) return; db = d; cloud = ready = true; if (s.exists) { const x = JSON.parse(s.data().s || 'null'); if (x?.heroes && (!cache.heroes.length || x.t > (cache.t || 0) + 2000)) onNewer(x); } } catch { } }
+export function save(st, now) { st.t = Date.now(); cache = st; try { localStorage.setItem(K, JSON.stringify(st)); } catch { } dirty = true; flush(now); }
+let busy = false; async function flush(now) { if (!ready || !dirty || busy || (!now && Date.now() - lastDb < 45000)) return; busy = true; dirty = false; lastDb = Date.now(); try { await db.doc(path).set({ s: JSON.stringify(cache), t: cache.t }); } catch { dirty = true; } busy = false; }
+setInterval(() => flush(), 20000);
+export const exportCode = st => btoa(unescape(encodeURIComponent(JSON.stringify(st)))); export const importCode = c => { const s = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!s?.heroes) throw 0; return s; };

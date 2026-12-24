@@ -1,0 +1,25 @@
+import sys;sys.path.insert(0,'/home/claude/bajamar/tools')
+import shot,play2
+def js(pg):
+    pg.wait_for_function("window.__g&&__g.w&&__g.R.icons",timeout=90000);pg.evaluate(play2.SETUP)
+    print(pg.evaluate("getComputedStyle(document.querySelector('#root')).transform.slice(0,40)+' '+__g.rot+' '+__g.W+'x'+__g.H"))
+    pg.evaluate("__g.R.fade=1;__g.step(.02)");pg.screenshot(path='/tmp/p1.png')
+    pg.tap('#new');pg.tap('[data-c=rompe]');pg.tap('[data-c=go]')
+    FAST=1
+    # bot de campaña dentro del navegador
+    pg.evaluate("""()=>{window.bot=(max)=>{const g=__g,w0=g.w;let n=0;const fr=g.R.frame;g.R.frame=()=>{};let pi=1,st=0;while(g.w===w0&&!g.fin&&n++<max){const w=g.w,p=w.p,I=g.inp;if(!document.querySelector('#modal').hidden){const b=document.querySelector('#modal [data-a=fn].pri, #modal [data-a=mem]');if(b)b.click()}if(p.dead){g.step(.033);if(n%60==0&&w.p.dead)g.died();continue}const m=w.near(p.x,p.z,12),R=w.ter.rooms.filter(r=>!r.side);let tx,tz;I.held.fill(0);const por=w.obj.find(o=>o.k=='portal');if(m&&!por){const d=Math.hypot(m.x-p.x,m.z-p.z)-m.r;tx=m.x;tz=m.z;if(d<2.6){I.held[0]=1;tx=null}}else{const r=por||R[Math.min(pi,R.length-1)];tx=r.x;tz=r.z;if(!por&&Math.hypot(tx-p.x,tz-p.z)<4&&pi<R.length-1)pi++}if(tx!=null){if(n%12==1||!w._n){w._n=Object.create(w.ter);w._n.flow=new Uint16Array(88*88);w._n.q=new Uint32Array(88*88);w._n.calcFlow(tx,tz,400)}const f=w._n.dir(p.x,p.z),dd=Math.hypot(tx-p.x,tz-p.z);if(f&&dd>3){I.mx=f[0];I.mz=f[1]}else{I.mx=(tx-p.x)/dd;I.mz=(tz-p.z)/dd}}else I.mx=I.mz=0;for(const a of w.ar)if(a.k=='tele'&&w.inTele(a,p)&&a.t>.3){I.dash=.1;const b=Math.atan2(p.z-a.z,p.x-a.x)+.4;I.mx=Math.cos(b);I.mz=Math.sin(b)}if(p.life<w.C.life*.5)I.pot=1;g.step(.033)}g.R.frame=fr;return n}}""")
+    for z in range(12):
+        if z==1: pg.evaluate('()=>{const h=__g.h;h.zone=5;D.ACT.slice(0,5).forEach(q=>h.done[q.id]=1);h.lv=30;h.pts=20;h.sup=D.SUPS.map(x=>x.id);h.bar[0].sup=["brutal","area","sangui","critico"];for(const s of D.EQ){const sl=s.startsWith("ring")?"ring":s;h.eq[s]=I.makeItem({lv:30,r:2,base:sl=="weapon"?"weapon_anchor2":["ring","amulet"].includes(sl)?sl+"_c":sl+"_plate2"})}h.inv.length=0;__g.hub()}')
+        if pg.evaluate('__g.h.zone')>=6: break
+        r=pg.evaluate("""async(i)=>{const g=__g;if(i&&!g.w.z.hub)g.hub();if(i){const h=g.h;i=h.zone;while(h.pts>0){let b=null;for(const n of D.TREE){if(n.k!=1&&n.k!=0)continue;const p=g.ui.path(n.i);if(p&&p.length&&p.length<=h.pts&&(!b||(n.k*3/p.length>b[1])))b=[p,n.k*3/p.length+.01,n.i]}if(!b)break;g.ui.ts=b[2];h.tree.push(...b[0].reverse());h.pts-=b[0].length}if(h.done.z3&&!h.asc)h.asc='ancla';/* equipa lo mejor */for(let k=0;k<3;k++)for(const it of h.inv.slice()){if(it.sonda)continue;const c=g.ui.cmp(it);if(c.score>.02&&(D.BASE[it.b].slot!='weapon'||D.BASE[it.b].fam=='anchor')){const o=h.eq[c.k];h.inv.splice(h.inv.indexOf(it),1);if(o)h.inv.push(o);h.eq[c.k]=it}}while(h.pend.length){g.ui.memory();const b=document.querySelector('#modal [data-a=mem]');if(!b)break;b.click()}g.changed(1);g.ui.open('ca','carta');document.querySelector(`[data-a=zone][data-v="${i}"]`).click()}const n=g.w.z.id,k0=g.h.kills,k=bot(9000);await new Promise(r=>setTimeout(r,150));return [n,'seg',(k*.033).toFixed(0),'->',g.w.z.id,'lv',g.h.lv,'muertes',g.h.deaths,'kills',g.h.kills-k0,'inv',g.h.inv.length,'pts',g.h.pts,'sk',g.h.sk.length,g.h.sup.length,'zona',g.h.zone,JSON.stringify(g.h.salts)].join(' ')}""",z);print(r)
+        if z==1: pg.evaluate("run(3)");pg.screenshot(path='/tmp/p2.png')
+    pg.wait_for_timeout(1500);pg.evaluate("run(2)");pg.screenshot(path='/tmp/p3.png')
+    b=None;pg.evaluate("()=>{const b=document.querySelector('#modal [data-a=fn].pri');b&&b.click()}")
+    if b:b.click()
+    pg.wait_for_timeout(300);pg.evaluate("()=>{__g.ui.hx='1,0';__g.ui.hs=0;__g.ui.draw();document.querySelector('[data-a=hexgo]').click()}")
+    print(pg.evaluate("async()=>{const g=__g,k=bot(9000);await new Promise(r=>setTimeout(r,150));return g.w.z.id+' '+JSON.stringify(g.h.chart)+' sondas '+g.h.sondas.length+' lv '+g.h.lv}"))
+    print(pg.evaluate("async()=>{const g=__g;g.h.chart.frag={almirante:1,cangreja:1,rape:1};g.ui.hx='5,-5';g.hub();g.ui.goHex();const m=g.w.bossM;for(let i=0;i<40;i++)g.step(.03);m.hp=1;m.awake=1;g.w.kill(m,null);for(let i=0;i<90;i++)g.step(.03);const p=g.w.obj.find(o=>o.k=='portal');g.w.p.x=p.x;g.w.p.z=p.z;for(let i=0;i<300&&!g.fin;i++)g.step(.03);await new Promise(r=>setTimeout(r,1300));const s=document.querySelector('#modal').innerText.slice(0,60);document.querySelector('[data-a=star]').click();return s+' '+JSON.stringify(g.h.stars)+JSON.stringify(g.h.chart)+' únicos '+g.h.inv.filter(i=>i.r==3).map(i=>i.q)}"))
+    print('guardado',pg.evaluate("JSON.parse(localStorage.getItem('bajamar.v1')).heroes[0].lv"))
+    print(pg.evaluate("()=>{const g=__g;g.go({id:'x',n:'C',b:'coral',lv:20,size:7,tier:1});const w=g.w,m=w.mobs[10];w.p.x=m.x;w.p.z=m.z;run(6);const i=g.R.R.info;i.autoReset=false;i.reset();g.step(.02);return 'draw '+i.render.calls+' tris '+i.render.triangles}"))
+    pg.evaluate("run(1)");pg.screenshot(path='/tmp/p4.png')
+if __name__=='__main__': shot.run('site/index.html',None,390,844,js,1000,touch=True)

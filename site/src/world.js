@@ -1,0 +1,32 @@
+// Mapa: terreno orgánico hecho de salas y pasos, con campo de distancias para chocar y buscar camino.
+import { rnd, ri, pick, clamp } from './rng.js';
+export const CS = 2, GN = 88, HALF = GN * CS / 2;
+export class Terrain {
+  constructor(size, arena, opt = {}) {
+    this.rooms = []; const R = this.rooms; let x = 0, z = 0, a = rnd(6.28);
+    if (opt.hub) R.push({ x: 0, z: 0, r: 13 }); else if (size === 0) { R.push({ x: 0, z: 14, r: 6 }, { x: 0, z: -4, r: 15.5, last: 1 }); }
+    else { R.push({ x, z, r: 8 }); for (let i = 1; i < size; i++) { let ok = 0; for (let k = 0; k < 40 && !ok; k++) { const na = a + rnd(-1.25, 1.25), L = rnd(17, 24), nx = x + Math.cos(na) * L, nz = z + Math.sin(na) * L; if (Math.abs(nx) > HALF * 1.6) continue; if (R.some((q, j) => j < R.length - 1 && Math.hypot(q.x - nx, q.z - nz) < 21)) { a += rnd(-1, 1); continue; } ok = 1; a = na; x = nx; z = nz; } if (!ok) break; R.push({ x, z, r: rnd(7.5, 11) }); }
+      const L = R[R.length - 1]; if (arena) L.r = 14.5; L.last = 1; for (let i = 1, e = R.length - 1; i < e; i++) if (rnd() < .5) { const s = R[i], b = rnd(6.28); for (let k = 0; k < 8; k++) { const q = b + k * .8, nx = s.x + Math.cos(q) * 17, nz = s.z + Math.sin(q) * 17; if (!R.some(o => o !== s && Math.hypot(o.x - nx, o.z - nz) < 19)) { R.push({ x: nx, z: nz, r: rnd(5.5, 7), side: 1, from: i }); break; } } } }
+    const mnx = Math.min(...R.map(r => r.x - r.r)), mxx = Math.max(...R.map(r => r.x + r.r)), mnz = Math.min(...R.map(r => r.z - r.r)), mxz = Math.max(...R.map(r => r.z + r.r)), ox = (mnx + mxx) / 2, oz = (mnz + mxz) / 2;
+    const sc = Math.min(1, (HALF * 2 - 14) / Math.max(mxx - mnx, mxz - mnz)); for (const r of R) { r.x = (r.x - ox) * sc; r.z = (r.z - oz) * sc; }
+    const holes = opt.holes ? R.filter(r => r !== R[0] && !r.last && r.r > 7.4 && rnd() < .75).map(r => { const a = rnd(6.28), o = r.r * .42; return { x: r.x + Math.cos(a) * o, z: r.z + Math.sin(a) * o, r: rnd(2.1, 2.9), k: rnd(.75, 1.2) }; }) : null; const seg = []; const main = R.filter(r => !r.side); for (let i = 1; i < main.length; i++) seg.push([main[i - 1], main[i], rnd(3.2, 4.4)]); for (const r of R) if (r.side) seg.push([main[r.from], r, 2.8]);
+    this.start = R[0]; this.end = main[main.length - 1]; const ph = [rnd(9), rnd(9), rnd(9)], g = this.g = new Float32Array(GN * GN); this.flow = new Uint16Array(GN * GN); this.q = new Uint32Array(GN * GN); this.seen = new Uint8Array(GN * GN);
+    for (let tr = 0; tr < 5; tr++) { const HO = tr < 1 ? holes : null, wx_ = tr > 1 ? (tr - 1) * 1.1 : 0, na = tr > 1 ? .5 : .8; // si alguna sala queda aislada: sin huecos y pasos más anchos
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const wx = (i + .5) * CS - HALF, wz = (j + .5) * CS - HALF; let d = -99; const n = Math.sin(wx * .31 + ph[0]) * 1 + Math.sin(wz * .27 + ph[1]) * 1 + Math.sin((wx + wz) * .53 + ph[2]) * .7;
+      for (const r of R) d = Math.max(d, r.r - Math.hypot(wx - r.x, wz - r.z)); for (const [p, q, w] of seg) { const dx = q.x - p.x, dz = q.z - p.z, t = clamp(((wx - p.x) * dx + (wz - p.z) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.max(d, w + wx_ - Math.hypot(wx - p.x - dx * t, wz - p.z - dz * t)); }
+      if (HO) for (const h of HO) d = Math.min(d, (Math.hypot((wx - h.x) * h.k, wz - h.z) - h.r) * .9);
+      g[j * GN + i] = (i < 2 || j < 2 || i > GN - 3 || j > GN - 3) ? -4 : d + n * (d > -6 ? na : 0); }
+    // distancia real hacia dentro para que los bordes sean suaves
+    const inn = new Float32Array(GN * GN); for (let k = 0; k < g.length; k++) inn[k] = g[k] > 0 ? 30 : 0; const rel = (k, o, c) => { if (inn[o] + c < inn[k]) inn[k] = inn[o] + c; };
+    for (let p = 0; p < 2; p++) { for (let j = 1; j < GN - 1; j++) for (let i = 1; i < GN - 1; i++) { const k = j * GN + i; rel(k, k - 1, 2); rel(k, k - GN, 2); rel(k, k - GN - 1, 2.83); rel(k, k - GN + 1, 2.83); } for (let j = GN - 2; j > 0; j--) for (let i = GN - 2; i > 0; i--) { const k = j * GN + i; rel(k, k + 1, 2); rel(k, k + GN, 2); rel(k, k + GN + 1, 2.83); rel(k, k + GN - 1, 2.83); } }
+    for (let k = 0; k < g.length; k++) if (g[k] > 0) g[k] = Math.min(g[k], inn[k]);
+    this.calcFlow(this.start.x, this.start.z, 9999); const at = (x, z) => this.flow[clamp((z + HALF) / CS | 0, 0, GN - 1) * GN + clamp((x + HALF) / CS | 0, 0, GN - 1)] < 65535; if (tr < 4 && !R.every(r => { for (let a = 0; a < 6.28; a += .52) if (at(r.x + Math.cos(a) * r.r * .45, r.z + Math.sin(a) * r.r * .45)) return true; return at(r.x, r.z); })) continue;
+    for (let k = 0; k < g.length; k++) if (g[k] > .3 && this.flow[k] === 65535) g[k] = -.8; break; }
+  }
+  sdf(x, z) { const fx = clamp((x + HALF) / CS - .5, 0, GN - 1.001), fz = clamp((z + HALF) / CS - .5, 0, GN - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, g = this.g, k = j * GN + i; return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + GN] * (1 - u) + g[k + GN + 1] * u) * v; }
+  push(o, r) { const d = this.sdf(o.x, o.z); if (d >= r) return false; const e = .6, gx = this.sdf(o.x + e, o.z) - this.sdf(o.x - e, o.z), gz = this.sdf(o.x, o.z + e) - this.sdf(o.x, o.z - e), l = Math.hypot(gx, gz) || 1; o.x += gx / l * Math.min(r - d, .6); o.z += gz / l * Math.min(r - d, .6); return true; }
+  los(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 1.4); for (let i = 1; i < n; i++) if (this.sdf(ax + (bx - ax) * i / n, az + (bz - az) * i / n) < .25) return false; return true; }
+  calcFlow(x, z, mxd = 26) { const f = this.flow, q = this.q, g = this.g; f.fill(65535); let h = 0, t = 0; const s = clamp((z + HALF) / CS | 0, 1, GN - 2) * GN + clamp((x + HALF) / CS | 0, 1, GN - 2); f[s] = 0; q[t++] = s; while (h < t) { const k = q[h++], d = f[k] + 1; if (d > mxd) continue; for (const o of [k - 1, k + 1, k - GN, k + GN]) if (f[o] === 65535 && g[o] > .3) { f[o] = d; q[t++] = o; } } }
+  dir(x, z) { const i = clamp((x + HALF) / CS | 0, 1, GN - 2), j = clamp((z + HALF) / CS | 0, 1, GN - 2); let b = this.flow[j * GN + i], bi = 0, bj = 0; if (b === 65535) return null; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const c = this.flow[(j + v) * GN + i + u]; if (c < b) { b = c; bi = u; bj = v; } } if (!bi && !bj) return null; const l = Math.hypot(bi, bj); return [bi / l, bj / l]; }
+  spot(r, pad = 1.5) { for (let i = 0; i < 30; i++) { const a = rnd(6.28), d = Math.sqrt(rnd()) * r.r, x = r.x + Math.cos(a) * d, z = r.z + Math.sin(a) * d; if (this.sdf(x, z) > pad) return { x, z }; } return { x: r.x, z: r.z }; }
+}
