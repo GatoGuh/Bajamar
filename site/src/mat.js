@@ -57,7 +57,7 @@ if(vF.y>0.){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.72,.95)*(.22+2.2*dot
       .replace('#include <normal_fragment_maps>', `{ vec2 nn=(mp.xy*2.-1.)*1.25; vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vU),s1=dFdy(vU); vec3 N=normal, q1p=cross(q1,N), q0p=cross(N,q0); vec3 Tt=q1p*s0.x+q0p*s1.x, Bb=q1p*s0.y+q0p*s1.y; float dd=max(dot(Tt,Tt),dot(Bb,Bb)); float k=dd==0.?0.:inversesqrt(dd); normal=normalize(Tt*(nn.x*k)+Bb*(nn.y*k)+N*sqrt(max(.1,1.-dot(nn,nn)*.6))); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-float fr=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=gl+uRim*fr*(mi>=14?.12:1.)*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
+float fr=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=gl+uRim*fr*(mi>=14?.12:mi==5?.4:1.)*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
 ${inst ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1,.7,.7)*smoothstep(.14,0.,dt.r-vF.z)*1.6; } if(vF.w>0.){ vec3 ec=vF.w<1.5?vec3(.25,.5,1.):vec3(1.,.72,.15); totalEmissiveRadiance+=ec*fr*1.6; }' : ''}`);
   };
   m.customProgramCacheKey = () => ['p', inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0].join(); return m;

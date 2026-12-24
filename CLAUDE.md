@@ -56,7 +56,8 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Bioma:** entrada en `LOOK` (env.js) y en `BIOMES` (data.js), símbolo y color en `BC` (ui.js) y en la lista de `makeSonda` (items.js).
 - **Enemigo:** `MOBS` (data.js), `MODEL` y, si es humanoide o gólem, `SKEL` (mobs.js); voz y sangre en render.js.
 - **Zona o misión:** `ACT` / `QUESTS` en `story.js`; pieza de misión en `deco.js` y su efecto en `useObj` (sim.js).
-- **Decorado de una zona:** `CIERRE` en `relieve.js`: `n` fondo y laterales, `s` lado de la cámara (piezas bajas), `b` segunda fila, `x` centros sobre los huecos, `m` cubierta del suelo. Míralas con `tools/piezas.py zona pieza,pieza salida.png`. Lo que tapa al héroe se vuelve translúcido solo (`U.hv` en `mat.js`).
+- **Decorado de una zona:** `CIERRE` en `relieve.js`: `n` fondo y laterales, `s` lado de la cámara (piezas bajas), `b` segunda fila, `x` centros sobre los huecos, `m` cubierta del suelo. Míralas con `tools/piezas.py zona pieza,pieza salida.png`. Lo que tapa al héroe se vuelve translúcido solo (`U.hv` en `mat.js`). `v` son las escenas bajas dentro de las salas (campamento, esqueleto, círculo de cera): se pisan y no estorban; van a más de 6 m de lo que se puede usar.
+- **Criterio de entorno (lo ha pedido Jan):** losas más pequeñas que el héroe, nada de hexágonos en el volcán y nada flotando sin explicación. El Osario es un recinto cerrado; solo jardín y firmamento dan al vacío, con islas de roca (`isla1`–`isla3`) y riscos colgantes bajo el borde.
 - **Composición de escenario:** `SCENES` en `deco.js`. `path` en `LOOK` dibuja el sendero entre salas.
 - **Efecto en el suelo:** `md: 1` con `y < .25` y ya sigue el relieve.
 

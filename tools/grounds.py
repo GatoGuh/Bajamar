@@ -17,22 +17,17 @@ def blades(n,seed,ln,wd,lo,hi):
 b=blades(9000,111,(9,24),2,.12,1.);add(g(b,.6)*7+fbm(2.6,1,16,s=112)*6,1,.3+.62*b+.1*fbm(2.2,2,40,s=113),.85)
 # 16 roca en lajas
 d1,d2,i=cells(34,s=121);wx=fbm(2.4,2,30,s=122);cr=sm(.004,.03,d2-d1+wx*.012);r=np.random.RandomState(5).rand(99)[i];n=fbm(2.1,2,200,s=123);st=np.floor((n*.5+r)*5)/5;pit=sm(.8,1.2,fbm(1,16,200,s=124));add(g(cr,1.5)*9+st*5+n*5-pit*2,1,.42+.3*cr+.16*n+.14*(r-.5)-.2*pit,.8+.1*n)
-# 17 basalto en columnas
-pts=[];k=9
-d1=np.full((N,N),9.);d2=d1.copy();idm=np.zeros((N,N),int);rr=np.random.RandomState(9);q=0
-for row in range(10):
-    for col in range(9):
-        a=((col+(.5 if row%2 else 0)+rr.normal()*.07)/9)%1;c=((row+rr.normal()*.07)/10)%1;dx=abs(x-a);dx=np.minimum(dx,1-dx);dy=abs(y-c);dy=np.minimum(dy,1-dy);d=np.hypot(dx,dy);m=d<d1;d2=np.where(m,d1,np.minimum(d2,d));d1=np.where(m,d,d1);idm=np.where(m,q,idm);q+=1
-n=fbm(2,2,200,s=131);e=sm(.002,.016,d2-d1+.004*fbm(1.8,6,60,s=132));r=rr.rand(q)[idm];add(g(e,1.2)*8+r*4+n*3.4,1,.3+.36*e+.2*(r-.5)+.16*n,.72+.1*n)
-# 18 losas
-H=np.zeros((N,N));ID=np.zeros((N,N));rr=np.random.RandomState(14);ys=[0,.17,.36,.5,.69,.84,1];wob=.0035*fbm(2,3,40,s=141);n=fbm(2,2,200,s=142)
+# 17 escoria volcánica: cascotes angulosos medio enterrados en ceniza, sin dibujo regular
+wx2=.02*fbm(2.2,2,24,s=131);d1,d2,i=cells(70,s=132);d3,d4,i2=cells(420,s=133);r=np.random.RandomState(9).rand(999);n=fbm(1.9,3,240,s=134);as_=sm(-.25,.55,fbm(2.5,1,14,s=135)+.25*n)
+big=sm(.002,.022,d2-d1+.006*n)*(.35+.65*r[i]);fac=np.floor((n*.6+r[i])*4)/4;sml=sm(.001,.009,d4-d3)*(.4+.6*r[i2%999]);h=big*(1-as_)*9+fac*(1-as_)*4+sml*(2.2-1.0*as_)+n*2.6;por=sm(.9,1.5,fbm(.9,20,256,s=136));add(g(h,.7)-por*1.2,1,(.20+.20*big+.14*(fac-.4)+.10*sml)*(1-as_)+(.30+.10*sml+.07*n)*as_-.10*por,.88+.08*n)
+# 18 losas pequeñas, gastadas y desiguales; alguna falta y deja ver la tierra
+H=np.zeros((N,N));ID=np.zeros((N,N));TX=np.zeros((N,N));TY=np.zeros((N,N));rr=np.random.RandomState(14);n=fbm(2,2,200,s=142);wx3=.0055*fbm(2.2,2,26,s=141);wy3=.0055*fbm(2.2,2,26,s=144);X0=(x+wx3)%1;Y0=(y+wy3)%1;K=10;ys=np.cumsum([0]+list(rr.uniform(.8,1.2,K)));ys=ys/ys[-1]
 for a,b in zip(ys,ys[1:]):
-    c=np.sort(rr.rand(1));xs=[0];
-    while xs[-1]<.8: xs.append(xs[-1]+rr.uniform(.16,.3))
-    xs[-1]=1;sh=rr.rand()
+    w=rr.uniform(.7,1.5,7);xs=np.concatenate([[0],np.cumsum(w)/w.sum()]);sh=rr.rand();X=(X0+sh)%1
     for u0,u1 in zip(xs,xs[1:]):
-        X=(x+sh)%1;d=np.minimum(np.minimum(X-u0,u1-X),np.minimum(y-a,b-y))+wob;m=(X>=u0)&(X<u1)&(y>=a)&(y<b);H=np.where(m,sm(.004,.013,d),H);ID=np.where(m,rr.rand(),ID)
-crk=1-sm(0,.05,np.abs(fbm(2.4,1,60,s=143)));crk*=sm(.55,.7,ID);add(g(H,1)*8+ID*2+n*1.6-crk*3,1,(.2+.62*H)*(1-.35*crk)+.12*(ID-.5)*H+.1*n,.5+.2*(1-H)+.12*n)
+        cx,cy=(u0+u1)/2,(a+b)/2;m=(X>=u0)&(X<u1)&(Y0>=a)&(Y0<b);dx=np.minimum(X-u0,u1-X);dy=np.minimum(Y0-a,b-Y0);R=.012;q=np.where((dx<R)&(dy<R),R-np.hypot(R-dx,R-dy),np.minimum(dx,dy));H=np.where(m,sm(.0022,.0085,q+.0022*n),H);v=rr.rand();ID=np.where(m,v,ID);TX=np.where(m,(X-cx)*rr.normal(),TX);TY=np.where(m,(Y0-cy)*rr.normal(),TY)
+falta=(ID>.972);H=np.where(falta,H*0,H);crk=1-sm(0,.035,np.abs(fbm(2.4,1,60,s=143)));crk*=sm(.62,.74,ID)*H;chip=sm(.75,1.2,fbm(1.6,6,90,s=145))*H;d3,d4,i2=cells(500,s=146);gv=sm(.001,.008,d4-d3)
+add(g(H,.8)*6.5+ID*1.6*H+(TX+TY)*26*H+n*1.3-crk*2.6-chip*2+(1-H)*gv*1.5,1,(.33+.05*n+.10*gv)*(1-H)+H*(.60+.20*(ID-.5)+.08*n-.22*crk-.12*chip),.62+.2*(1-H)+.10*n)
 # 19 guijarros
 d1,d2,i=cells(330,s=151);h=np.sqrt(np.clip(1-(d1*27)**2,0,1))*sm(0,.012,d2-d1);r=np.random.RandomState(6).rand(999)[i];add(g(h,.9)*8+fbm(1.6,5,200,s=152),1,.22+.5*h*(.7+.6*r)+.08*fbm(1.5,8,200,s=153),.7-.2*h)
 # 20 polvo lunar con cráteres
