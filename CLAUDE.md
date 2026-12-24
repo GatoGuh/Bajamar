@@ -29,7 +29,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Sin avisos en el suelo ni aros (lo pidió Jan, rompen la inmersión):** nada de círculos, conos o líneas para los ataques enemigos, ni aros en élites, misiones o héroe. El ataque se lee en el cuerpo: preparación rápida, pausa y golpe seco (`seq` en mobs.js) y un destello del arma. Lo que golpea lejos del enemigo tiene una causa visible (`presagio` en render.js: algo que cae con su sombra, tierra que se mueve, estática, escarcha). Las élites se reconocen por lo que le pasa a su cuerpo (`senas`). Un ataque nuevo necesita su señal en el mundo, no un dibujo.
 - **Pantalla discreta** por defecto (`opt.num` 0): sin números, nombres ni barras; el HUD se atenúa en calma (`#hud.calma`) y en pelea se quita lo que no sirve para pelear.
 - **Efectos de materia, no de geometría:** `fuego`, `hielo`, `rayo`, `tierra`, `dust` y `chunks` en fx.js. Evita anillos y formas limpias.
-- **Interfaz:** hojas de pergamino con tinta, capitulares rojas, lacre para lo principal y cuero cosido para lo secundario; HUD de hierro. Textos sobre pergamino siempre en tinta (`--ti`, `--ti2`, `--rub`), nunca en crema.
+- **Interfaz:** hojas de pergamino con tinta, capitulares rojas, lacre para lo principal y cuero cosido para lo secundario; HUD de hierro: vida y Voluntad son dos ampollas colgadas de una balanza, una agarrada por una mano de hueso y otra por un guantelete; se esculpen con el constructor del juego (`tools/consola.js`, se lanza con `consola.py`) y el líquido se dibuja en `orb` (main.js). Textos sobre pergamino siempre en tinta (`--ti`, `--ti2`, `--rub`), nunca en crema.
 
 ## Estructura
 `site/` es el juego completo, sin compilación (módulos ES). `tools/` son generadores y pruebas.
