@@ -1,12 +1,23 @@
-// Primero la red (con revalidación: lo que no ha cambiado no se vuelve a bajar); si no hay conexión, la última copia guardada.
-const C = 'bajamar';
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+// El juego se guarda entero en el dispositivo y se juega siempre desde ahí. La red solo se usa para bajar versiones nuevas.
+// V y F los escribe tools/pwa.mjs: no los edites a mano.
+const V = '6d32ac6f9b41';
+const F = {"data/ambA.mp3":"43c4ae5656d3","data/ambB.mp3":"5bca91dae834","data/anims.bin":"7c5e2cca4dbd","data/bodies.bin":"f5c7903ce38f","data/m0.webp":"d3e1049a017f","data/m1.webp":"c6ae4a624670","data/m10.webp":"c4797519542b","data/m11.webp":"5110820099ba","data/m12.webp":"4c6016afe5f1","data/m13.webp":"f3bdb5478cf7","data/m14.webp":"b2d7de8c5511","data/m15.webp":"96d5f9715ba3","data/m16.webp":"ce47aa766e13","data/m17.webp":"fff93afadabd","data/m18.webp":"8bed5bf3e253","data/m19.webp":"5f8e4965b28f","data/m2.webp":"1a7ae1d0e104","data/m20.webp":"0e8862f33eef","data/m3.webp":"73cbe49f7c06","data/m4.webp":"af8c904201de","data/m5.webp":"54d76e567cb5","data/m6.webp":"a4d2bf66d7c2","data/m7.webp":"bf7e785f9c18","data/m8.webp":"3c4eb711c5f0","data/m9.webp":"0ceb1bc8bdf2","data/musA.mp3":"835905b58f72","data/musB.mp3":"1450c4d344b0","data/sfx.json":"fbf0b8ac45ce","data/sfx.mp3":"45d90d6361ec","icon-192.png":"07fc72db364c","icon-512.png":"12e8cc621e1a","index.html":"6cbba2e6b4ad","lib/three.core.js":"f84ae785ebe5","lib/three.module.js":"a8894a2da424","manifest.webmanifest":"01fc94406d38","src/anim.js":"24b5c101e856","src/audio.js":"2b6ecac9f8f9","src/body.js":"33e81be128d3","src/data.js":"f011d3e14be0","src/env.js":"a722e276cc07","src/fx.js":"b0e347bb973f","src/geo.js":"9ed05366845d","src/hero.js":"4e59a3d2daac","src/icons.js":"4220221f20ec","src/items.js":"b2203a2e4cdb","src/main.js":"039e3dd45f56","src/mat.js":"2e27720bbe69","src/menu.js":"72fab076cd51","src/mobs.js":"c5dd4e699e8b","src/render.js":"9d97df3d62ed","src/rng.js":"d7a7b250e722","src/save.js":"45ebf0be4f7b","src/sim.js":"694a0d901296","src/stats.js":"4c4071c3c8e7","src/trail.js":"25e0a4e5a407","src/ui.js":"77662393caf5","src/world.js":"6350dced14ac","style.css":"3f396ea8bb7d","ui/bossb.webp":"9606186f3b49","ui/btn.webp":"ddd474d3e231","ui/btnp.webp":"823915e46715","ui/btnx.webp":"aa70cf6574ad","ui/cons.webp":"c3b73ab3e7a8","ui/div.webp":"6eca0c993a5c","ui/frame.webp":"20b0f77407d9","ui/g5.woff2":"575593087bbe","ui/g7.woff2":"389cf92f25e0","ui/gg.woff2":"e817800b464d","ui/ico.webp":"d1a8e2d102c5","ui/knob.webp":"ff5d0d41e625","ui/logo.webp":"689416551264","ui/mring.webp":"3887dc0e6d92","ui/orb.webp":"5fcc2f231ed4","ui/ring.webp":"ccea140a9d9e","ui/skin.webp":"55dc6e493aa3","ui/slot.webp":"1ef13406ee39"};
+const N = 'bajamar-' + V, U = p => new URL(p, self.registration.scope).href, LIST = U('__archivos');
+// baja solo lo que ha cambiado; si algo falla no se instala nada y sigue la versión anterior
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(N), old = (await caches.keys()).find(k => k.startsWith('bajamar-') && k !== N), o = old && await caches.open(old), of = o ? await (await o.match(LIST))?.json() || {} : {};
+  const L = Object.keys(F); let i = 0;
+  await Promise.all([...Array(6)].map(async () => { while (i < L.length) { const p = L[i++]; if (await c.match(U(p))) continue; let r = of[p] === F[p] ? await o.match(U(p)) : null; if (!r) { r = await fetch(U(p), { cache: 'no-cache' }); if (!r.ok) throw new Error(p); } if (r.redirected) r = new Response(await r.blob(), { headers: r.headers }); await c.put(U(p), r); } }));
+  await c.put(LIST, new Response(JSON.stringify(F)));
+})()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('bajamar') && k !== N) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('message', e => { if (e.data === 'ya') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
-  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return;
+  const r = e.request, u = new URL(r.url), S = self.registration.scope; if (r.method !== 'GET' || !r.url.startsWith(S)) return;
+  let p = u.href.slice(S.length).split(/[?#]/)[0]; if (r.mode === 'navigate' && p === '') p = 'index.html'; if (!F[p]) return;
   e.respondWith((async () => {
-    const c = await caches.open(C);
-    try { const x = await fetch(r.mode === 'navigate' ? r.url : r, { cache: 'no-cache' }); if (x.ok && x.status === 200) e.waitUntil(c.put(r.url, x.clone())); return x; }
-    catch (err) { const m = await c.match(r.url, { ignoreSearch: true }); if (m) return m; throw err; }
+    const m = await (await caches.open(N)).match(U(p)); if (!m) return fetch(r); const g = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range') || ''); if (!g) return m;
+    const b = await m.blob(), a = +g[1], z = Math.min(g[2] ? +g[2] : b.size - 1, b.size - 1); // música y ambiente se piden por trozos
+    return a > z ? new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${b.size}` } }) : new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Type': m.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${a}-${z}/${b.size}`, 'Content-Length': z - a + 1, 'Accept-Ranges': 'bytes' } });
   })());
 });

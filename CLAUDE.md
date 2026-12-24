@@ -34,7 +34,7 @@ ARPG 3D para móvil de Jan (GitHub: GatoGuh), inspirado en Path of Exile 1/2 y D
 | `fx.js`, `trail.js` | Partículas; `Ground` pinta grietas, sangre y avisos en una textura que lee el suelo |
 | `audio.js` | Banco de sonidos, ambiente y música |
 | `main.js`, `ui.js`, `menu.js`, `icons.js` | Bucle, controles, HUD, paneles y menú |
-| `save.js` | Partida en `localStorage`; se exporta e importa con un código en Ajustes |
+| `save.js` | Partida en `localStorage`; se guarda al subir de nivel, al terminar zona, al cambiar equipo, al salir y cada 15 s; se exporta e importa con un código en Ajustes |
 
 `data/`: `m0`–`m13` materiales (`tools/mats.py`), `m14`–`m20` suelos (`tools/grounds.py`), `bodies.bin`, `anims.bin` (`tools/anim.py`), `sfx.mp3/json` (`tools/sfx.py`).
 
@@ -51,7 +51,7 @@ Los generadores de cuerpos, animaciones y sonidos necesitan las fuentes en `/hom
 Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botella es la gráfica, no la lógica (menos de 1 ms). Evita más luces, más pasadas y animaciones CSS con `filter`.
 
 ## Despliegue
-Vercel publica `site/` con cada cambio en `main`. `sw.js` busca primero en la red, así que la aplicación instalada se actualiza al abrirla con conexión.
+Vercel publica `site/` con cada cambio en `main` y antes ejecuta `tools/pwa.mjs`, que apunta en `sw.js` la huella de cada archivo. Requisito de Jan: **jugar sin internet**; la red solo se usa para actualizar. El juego instalado se sirve siempre desde el dispositivo, baja en segundo plano solo lo que cambió y aplica la versión nueva al volver a abrirlo. No añadas recursos externos (CDN, fuentes web). Prueba: `tools/off.py`.
 
 ## Pendiente
 1. **Cambiar la ambientación de base (lo primero).** A Jan no le gusta la temática de buzo y quiere algo **más clásico del género** (ARPG de fantasía oscura al estilo de Diablo 2 y Path of Exile, pero original). Antes de rehacer modelos, proponle 2 o 3 direcciones cortas y que elija.

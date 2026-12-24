@@ -85,6 +85,12 @@ class Game {
   }
   on(e) { const u = this.ui; switch (e.t) { case 'level': u.big('Nivel ' + e.lv, 'Un punto de árbol' + (e.lv === 5 || e.lv === 12 || e.lv === 24 ? ' y un nuevo hueco de apoyo' : '')); this.skillHud(); this.store(); break; case 'dead': setTimeout(() => this.w.p.dead && this.died(), 1500); break; case 'boss': u.big(e.m.boss.n, e.m.boss.t); break; case 'cleared': u.toast(e.boss ? `${e.boss} ha caído. El arco te lleva de vuelta` : 'Zona despejada. Cruza el arco cuando quieras', '#7fe8d0'); this.store(1); break; case 'exit': this.fin || (this.fin = 1, setTimeout(() => this.finish(), 60)); break; case 'shrine': u.toast({ furia: 'Santuario de furia: 40% más de daño', prisa: 'Santuario de prisa: más velocidad', coraza: 'Santuario de coraza: 40% menos de daño recibido', marea: 'Santuario de marea: Espuma y aliento al máximo' }[e.bf], '#7fe8d0'); break; case 'well': u.toast('Pozo de marea: resiste cinco oleadas', '#7fe8d0'); break; } }
 }
-const G = window.__g = new Game(); G.boot();
-// fuera de Claude: instalable y jugable sin conexión
-if (location.protocol === 'https:' && !/claude|anthropic/.test(location.host)) { for (const [r, h] of [['manifest', 'manifest.webmanifest'], ['icon', 'icon-192.png'], ['apple-touch-icon', 'icon-192.png']]) { const l = document.createElement('link'); l.rel = r; l.href = h; document.head.append(l); } navigator.serviceWorker?.register('sw.js').catch(() => { }); }
+const G = window.__g = new Game(); G.boot(); setInterval(() => { if (G.h && G.w && !document.hidden) G.store(); }, 15000);
+// fuera de Claude: instalable, se juega sin conexión y las versiones nuevas se aplican al abrir el juego
+if ((location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.host)) {
+  for (const [r, h] of [['manifest', 'manifest.webmanifest'], ['icon', 'icon-192.png'], ['apple-touch-icon', 'icon-192.png']]) { const l = document.createElement('link'); l.rel = r; l.href = h; document.head.append(l); }
+  const W = navigator.serviceWorker; if (W) { const had = W.controller; let done = 0; navigator.storage?.persist?.().catch(() => { });
+    W.addEventListener('controllerchange', () => { if (had && !done && !G.w) { done = 1; location.reload(); } });
+    W.register('sw.js', { updateViaCache: 'none' }).then(r => { if (r.waiting && had) r.waiting.postMessage('ya'); let lu = 0; const up = () => { if (!document.hidden && Date.now() - lu > 60000) { lu = Date.now(); r.update().catch(() => { lu = 0; }); } }; up(); addEventListener('online', up); addEventListener('visibilitychange', up); r.addEventListener('updatefound', () => { const n = r.installing; n?.addEventListener('statechange', () => { if (n.state === 'installed' && W.controller) G.ui.toast('Versión nueva descargada: se aplicará al volver a abrir el juego', '#7fe8d0'); }); }); }).catch(() => { });
+    W.ready.then(() => { G.offline = 1; if (!had) G.ui.toast('Juego guardado: ya puedes jugar sin conexión', '#7fe8d0'); }); }
+}
