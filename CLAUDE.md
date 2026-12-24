@@ -8,6 +8,9 @@ ARPG 3D para móvil de Jan (GitHub: GatoGuh), fantasía oscura inspirada en Path
 - Sé honesto con lo que no puedas comprobar (cómo suena, la fluidez en su Oppo Reno 10).
 - Comprueba visualmente cada cambio gráfico con capturas antes de entregarlo.
 
+## Referencias visuales
+Capturas reales de Path of Exile 2, Diablo 2 Resurrected y Titan Quest 2, solo para composición (bordes con altura, suelo cubierto, obstáculos, luz por zonas). **Nunca imágenes generadas con IA** (Jan lo pidió).
+
 ## Premisa (elegida por Jan entre tres propuestas)
 Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Recaudadores cobran la deuda llevándose cosas enteras: el verano, el cielo, la noche. Por eso cada acto es un mundo distinto. Tono seco, de contrato y lacre: pergamino, cera roja, hierro y cuero. Nada marino salvo el acto 2.
 - **Clases:** Verdugo (mandoble), Montera (jabalinas), Bruja del Candil.
@@ -38,6 +41,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `render.js` | Escena, cámara, eventos a efectos y sonido, calidad automática |
 | `env.js` | Aspecto de cada bioma (`LOOK`), decorados (`DECO`), suelo, agua, lava, vacío |
 | `deco.js` | Decorados de tierra firme, piezas de misión (`q_x` y su versión usada `q_x_`), pueblos (`TOWNS`) y composiciones por sala (`SCENES`) |
+| `relieve.js` | Lo que cierra cada zona (riscos, verjas, trigo, cascos…), piezas de centro, cubierta del suelo y su reparto (`CIERRE`) |
 | `hero.js`, `anim.js`, `body.js` | Héroe, armaduras y armas; animación por clips |
 | `mobs.js`, `mobs2.js` | Modelos de enemigos, jefes y personajes (los de Diezmo, en `mobs2.js`); `SKEL` son los que usan esqueleto en GPU |
 | `mat.js`, `geo.js` | Material común y constructor de geometría. Brillo -1/-2/-3 = lava/estrellas/oro |
@@ -52,6 +56,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Bioma:** entrada en `LOOK` (env.js) y en `BIOMES` (data.js), símbolo y color en `BC` (ui.js) y en la lista de `makeSonda` (items.js).
 - **Enemigo:** `MOBS` (data.js), `MODEL` y, si es humanoide o gólem, `SKEL` (mobs.js); voz y sangre en render.js.
 - **Zona o misión:** `ACT` / `QUESTS` en `story.js`; pieza de misión en `deco.js` y su efecto en `useObj` (sim.js).
+- **Decorado de una zona:** `CIERRE` en `relieve.js`: `n` fondo y laterales, `s` lado de la cámara (piezas bajas), `b` segunda fila, `x` centros sobre los huecos, `m` cubierta del suelo. Míralas con `tools/piezas.py zona pieza,pieza salida.png`. Lo que tapa al héroe se vuelve translúcido solo (`U.hv` en `mat.js`).
 - **Composición de escenario:** `SCENES` en `deco.js`. `path` en `LOOK` dibuja el sendero entre salas.
 - **Efecto en el suelo:** `md: 1` con `y < .25` y ya sigue el relieve.
 
@@ -67,6 +72,6 @@ Vercel publica `site/` con cada cambio en `main` y antes ejecuta `tools/pwa.mjs`
 
 ## Pendiente
 1. **Lo que diga Jan de Diezmo** tras jugarlo: ritmo de la campaña por actos, dificultad, sonido y fluidez. El viento de tierra firme (`ambC.mp3`, `tools/viento.py`) es nuevo y nadie lo ha escuchado; la música y los golpes son los de antes.
-2. **Actos 2 a 4:** jugables y con pueblo y misiones, pero con menos detalle que el acto 1. Faltan composiciones (`SCENES`) y senderos propios, y más enemigos exclusivos.
+2. **Actos 2 a 4:** faltan enemigos exclusivos y composiciones propias (`SCENES`).
 3. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
 4. Más actividades de endgame y clases.
