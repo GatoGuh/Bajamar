@@ -76,8 +76,29 @@ Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botell
 ## Despliegue
 Vercel publica `site/` con cada cambio en `main` y antes ejecuta `tools/pwa.mjs`, que apunta en `sw.js` la huella de cada archivo. Requisito de Jan: **jugar sin internet**; la red solo se usa para actualizar. El juego instalado se sirve siempre desde el dispositivo, baja en segundo plano solo lo que cambió y aplica la versión nueva al volver a abrirlo. No añadas recursos externos (CDN, fuentes web). Prueba: `tools/off.py`.
 
-## Pendiente
-1. **Lo que diga Jan de Diezmo** tras jugarlo: ritmo de la campaña por actos, dificultad, sonido y fluidez. El viento de tierra firme (`ambC.mp3`, `tools/viento.py`) es nuevo y nadie lo ha escuchado; la música y los golpes son los de antes.
-2. **Actos 2 a 4:** faltan enemigos exclusivos y composiciones propias (`SCENES`).
-3. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
-4. Más actividades de endgame y clases.
+## Rama de trabajo
+Todo lo nuevo está en `diezmo`. **`main` no se toca ni se fusiona hasta que Jan diga que sí** (actualiza su juego instalado). A 24-12-2026 no lo ha dicho: a la pregunta «¿rehago el pelo de los héroes antes o lo paso ya?» contestó «Rehaz».
+
+## Pendiente (24-12-2026, tras jugar Jan la campaña entera y un mapa del endgame)
+Su resumen: «parece más una alpha de testing que un juego completo». Lo marcado como *pista* sale de mirar el código por encima, sin reproducirlo.
+
+**Fallos**
+1. **Catastro (mapa del endgame):** el sitio que tocas no es el que se selecciona. *Pista:* `a_ca` en `ui.js` usa las coordenadas de `pt` (`main.js`), que suma `offsetLeft/offsetTop` y no tiene en cuenta desplazamientos ni transformaciones CSS. Probar en horizontal, en vertical con la interfaz girada, y con el mapa movido y ampliado.
+2. **Fallo visual en la Escalinata Rota** (acto 3), captura en `notas/escalinata-fallo-visual.jpg`. Jan lo sitúa «en la isla flotante» y no detalla más. En la captura se ven dos cosas: hojas azules y blancas de borde dentado en el suelo junto a la heroína (origen sin identificar) y una rendija clara entre la hierba y la roca de la isla de la izquierda (`isla` en `relieve.js`). Revisar ambas. Dice que hay algún fallo visual más: repasar todas las zonas.
+
+**Jugabilidad**
+3. **Dificultad: «demasiado demasiado fácil».** No pudo apreciar ningún jefe después del acto 1 porque morían enseguida. Los enemigos le servían de paso para moverse más rápido con Paso Hondo, no eran una amenaza. Medir cuánto duran los jefes y cuánto daño recibe el héroe con una partida como la suya (Paso Hondo y buen botín), no solo con el bot; revisar vida y daño por acto, fases de jefe que no se puedan saltar y Paso Hondo como desplazamiento gratis.
+4. **Botín:** sale muchísimo y muy fácil. Reducirlo y añadir **filtro de botín**, que pide expresamente.
+5. **Misiones:** en los 4 actos son iguales (encontrar 3 cosas y matar al jefe). Quiere más variedad (`QUESTS` y objetivos de `ACT` en `story.js`).
+
+**Aspecto y sonido**
+6. **Pelo, cejas y barba de los tres héroes** (`hero.js`): flequillo en zigzag y barba de tubos. **Aprobado por Jan.** Usar el sistema de `gente.js` (`melena`, `barba`, cejas pintadas, iris y pupila propios); mirar los héroes sin casco y en el menú.
+7. **Efectos de las habilidades:** no se ven espectaculares, les falta trabajo. Sin volver a los avisos en el suelo ni a los aros.
+8. **Sonidos:** «bastante mejorables».
+
+**De antes, sin empezar**
+9. Actos 2 a 4: faltan enemigos exclusivos y composiciones propias (`SCENES`).
+10. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
+11. Más actividades de endgame y clases; paneles de inventario y habilidades sin rediseñar.
+
+Orden propuesto (Jan no lo ha confirmado): 1 y 2, luego 3 y 4 juntos, 5, 6, 7 y 8.
