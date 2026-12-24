@@ -14,7 +14,7 @@ ARPG 3D para móvil de Jan (GitHub: GatoGuh), inspirado en Path of Exile 1/2 y D
 - **Endgame denso** y ampliable a propósito: modificadores, casillas vecinas, estrellas y Carnada suben la cantidad.
 - **Botín escaso al principio:** en la zona 1, casi ningún raro y unas 3 sales; crece por zona (`rf`, `e0` en `sim.js drops`).
 - Únicos que cambian cómo se juega. Armaduras con variantes visibles. La build tipo Flicker Strike es «Paso Hondo» y necesita varias piezas.
-- Premisa: el mar se cuela por unas grietas que llevan a otros mundos y el héroe va detrás. Los entornos deben ser variados; el fondo marino es solo una parte.
+- Premisa actual (se va a revisar, ver Pendiente): el mar se cuela por unas grietas que llevan a otros mundos y el héroe va detrás. Los entornos deben ser variados; el fondo marino es solo una parte.
 - Campaña: cala, pecios, jardin (jefe serafin), salinas (cangreja), ceniza, cosmos (rape).
 
 ## Estructura
@@ -54,6 +54,10 @@ Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botell
 Vercel publica `site/` con cada cambio en `main`. `sw.js` busca primero en la red, así que la aplicación instalada se actualiza al abrirla con conexión.
 
 ## Pendiente
-1. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en mapas; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
-2. Más actividades de endgame, clases y actos.
-3. Pulir según lo que diga Jan de sonido, fluidez y dificultad.
+1. **Cambiar la ambientación de base (lo primero).** A Jan no le gusta la temática de buzo y quiere algo **más clásico del género** (ARPG de fantasía oscura al estilo de Diablo 2 y Path of Exile, pero original). Antes de rehacer modelos, proponle 2 o 3 direcciones cortas y que elija.
+   - **Se conserva:** combate, ritmo, balance, sistemas, animaciones y la variedad de mundos (playa, jardines flotantes, lava, espacio), que pidió él.
+   - **Hay que revisar:** aspecto de clases, armaduras, armas y únicos (`hero.js`); nombres y textos de clases, habilidades, objetos, vestigios, enemigos y jefes (`data.js`); vocabulario de sistemas: aliento, espuma, presión, sondas, brazas, sales, carta náutica y faro (`data.js`, `ui.js`, `main.js`); enemigos ahogados y marinos (`mobs.js`); menú, logo, iconos e interfaz (`menu.js`, `site/ui`, `tools/uiart.py`, `tools/icons.py`); premisa de la campaña y, si no encaja, el nombre Bajamar.
+   - Cambia los textos visibles, pero mantén los identificadores internos (`rompe`, `pecios`, `carnada`...) para no romper las partidas guardadas.
+2. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en mapas; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
+3. Más actividades de endgame, clases y actos.
+4. Pulir según lo que diga Jan de sonido, fluidez y dificultad.
