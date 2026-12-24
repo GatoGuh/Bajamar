@@ -9,7 +9,7 @@ export function compute(h) {
   add(c.m); for (const i of h.tree) { const n = TREE[i]; if (!n) continue; add(n.m || {}); n.f?.forEach(f => F.add(f)); }
   if (h.asc) { const a = c.asc.find(a => a.id === h.asc); (h.ascN || []).forEach(i => { const n = a.nodes[i]; add(n[2]); for (const f of n.slice(3)) F.add(f); }); }
   for (const s in h.stars || {}) { const st = STARS.find(x => x.id === s); if (st) for (let i = 0; i < h.stars[s]; i++) add(st.m); }
-  for (const q of QUESTS) if (h.qd?.[q.id] && q.m) add(q.m);
+  for (const q of QUESTS) if (h.qd?.[q.id]) { const R = q.ops?.[h.qd[q.id] - 1] || q; if (R.m) add(R.m); }
   let w = { d: wepDmg(1) * .5, aps: 1, crit: 5, fam: 'fist' }; const vc = {};
   for (const s in h.eq) {
     const it = h.eq[s]; if (!it) continue; let o = itemStats(it);

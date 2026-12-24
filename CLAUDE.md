@@ -19,9 +19,13 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 ## Decisiones de diseño
 - Horizontal, apuntado asistido. Gemas libres más árbol común, 3 clases con juramentos (ascendencias). Todo se consigue jugando, sin comercio.
 - **Sin elementos roguelike:** lo único aleatorio son el botín y los mapas. Habilidades y apoyos llegan por nivel en orden fijo (`LEARN`), por zona, de Urraca o del botín. Se muere sin límite; se vuelve a la entrada.
-- **Campaña (la 1.0 crece a 6 o 7 actos, ver `notas/plan-1.0.md`; hoy):** 4 actos × 3 zonas, cada acto con pueblo, dos misiones secundarias y jefe. Se camina de zona a zona; hito de viaje en cada una y portal al pueblo. Los enemigos vuelven al entrar de nuevo desde el pueblo, no al usar el portal.
-  - I Horca Vieja: páramo, barbechos, camposanto (El Alguacil). II Puerto Tregua: playa, quillas, salina (Reina Cangreja). III El Claustro: escalinata, osario, jardín alto (Serafín). IV La Fragua Fría: hornos, bóvedas, firmamento (El Acreedor).
+- **Campaña (la 1.0 será de 6 actos × 6 zonas, ver `notas/plan-1.0.md`; hoy):** el acto I ya tiene 6 zonas y los otros tres siguen con 3; cada acto con pueblo, secundarias y jefe. Se camina de zona a zona; hito de viaje en cada una y portal al pueblo. Los enemigos vuelven al entrar de nuevo desde el pueblo, no al usar el portal.
+  - I Horca Vieja: páramo `a1`, portazgo `n1`, barbechos `a2`, aldea `n2`, cerería `n3`, camposanto `a3` (El Alguacil). II Puerto Tregua: playa, quillas, salina (Reina Cangreja). III El Claustro: escalinata, osario, jardín alto (Serafín). IV La Fragua Fría: hornos, bóvedas, firmamento (El Acreedor).
 - **Misiones secundarias:** recompensa fija, permanente y visible antes de hacerlas (`QUESTS` en `story.js`).
+- **Misiones por fases (`mision.js`, 24-12-2026):** cada misión es una lista `f` de fases; `MAIN` (story.js) tiene la principal de cada zona, que es la que abre la salida, y `QUESTS` con `f` las secundarias. Tipos en `FASE`: `usar` (con `dur`, quedarse al lado; `trampa`), `matar` (`campana` levanta a los caídos, `hasta` huye), `guarda`, `buscar`, `cruzar`, `escoltar`, `aguantar` (con `luz` o `aliado`), `elegir`, `romper`, `velas`, `testigos`, `varios` (a la vez) y `jefe`. Las secundarias de los actos II a IV siguen con el sistema viejo (`use`/`kill`) hasta que se rehagan.
+  - **Solo se falla muriendo:** la misión empezada vuelve a su primera fase. Una fase `fija` (el jefe) no se pierde: contra el Alguacil solo se repite el Alguacil. Las personas no mueren, caen y se levantan quedándote a su lado.
+  - Personas en `w.gente`, rejas en `w.puertas` (se comprueban por el lado del que vienes), oscuridad en `w.luz` (`noche` en render.js, sin luces nuevas). `m.guia()` es el texto en pantalla y `m.meta()` adónde ir (lo usa el bot).
+  - Partidas viejas: con el jefe de un acto hecho, el acto cuenta como cerrado aunque falten zonas nuevas; esas quedan abiertas en Caminos (`abrir`).
 - **Campaña pausada:** pocos enemigos, duros y con reacciones. De ~40 por zona al principio a ~65 al final (`num` en `ACT`).
 - **Endgame denso** y ampliable a propósito: cláusulas, fincas vecinas, privilegios permanentes (`STARS`) y Recargo suben la cantidad.
 - **Botín escaso** (`rf`, `e0` en `sim.js drops`): unos 12 objetos por zona en campaña. El filtro (`filtro.js`, `h.fil`, uno por personaje) decide qué se ve y se recoge; se abre desde la Bolsa y desde Ajustes.
@@ -48,12 +52,14 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `story.js` | Actos, zonas, pueblos, personajes, misiones, orden de aprendizaje y conversión de partidas viejas (`migrate`) |
 | `data.js` | El resto del contenido y los números: clases, habilidades, objetos, enemigos, jefes, biomas, endgame |
 | `sim.js` | Combate y reglas, sin dibujo; emite eventos en `w.ev`. `rhythm()` fija el ritmo, `drops()` el botín |
+| `mision.js` | Motor de misiones por fases y sus tipos (`FASE`) |
 | `stats.js`, `items.js` | Cálculo de estadísticas; generación y crafteo de objetos |
 | `filtro.js` | Filtro de botín: qué pasa, preajustes y grupos de modificadores |
 | `world.js` | Terreno por salas con campo de distancias; garantiza que todo esté conectado |
 | `render.js` | Escena, cámara, eventos a efectos y sonido, calidad automática |
 | `env.js` | Aspecto de cada bioma (`LOOK`), decorados (`DECO`), suelo, agua, lava, vacío |
 | `deco.js` | Decorados de tierra firme, piezas de misión (`q_x` y su versión usada `q_x_`), pueblos (`TOWNS`) y composiciones por sala (`SCENES`) |
+| `deco3.js` | Zonas nuevas del acto I y piezas de sus misiones. Usa `g.caja` para tablas y sillares: `slab` pierde lados con el detalle reducido |
 | `relieve.js` | Lo que cierra cada zona (riscos, verjas, trigo, cascos…), piezas de centro, cubierta del suelo y su reparto (`CIERRE`) |
 | `hero.js`, `anim.js`, `body.js` | Héroe, armaduras y armas; animación por clips |
 | `mobs.js`, `mobs2.js` | Modelos de enemigos, jefes y personajes (los de Diezmo, en `mobs2.js`); `SKEL` son los que usan esqueleto en GPU |
@@ -77,8 +83,8 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Efecto en el suelo:** `md: 1` con `y < .25` y ya sigue el relieve.
 
 ## Pruebas (clona en `/home/claude/bajamar`: las herramientas usan esa ruta)
-Sin instalar nada: `node tools/prog0.mjs` (campaña con las 3 clases), `prog.mjs` (hasta el endgame), `balance.mjs`, `random.mjs`, `pace.mjs` (enemigos por zona), `loot.mjs` (botín), `dificultad.mjs` (**la que vale para balance**: las tres clases con 12 builds, o `jan` para su partida rebobinada a cada nivel; `N=5` repeticiones; el bot no esquiva proyectiles, así que exagera las muertes en El Acreedor), `conn.mjs` y `paso.mjs` (mapas conectados y con hueco para el héroe), `stuck.mjs` (zonas donde el bot se atasca; suele ser torpeza suya junto a esquinas), `nan.mjs`.
-Con Playwright y Chromium, desde `tools/` (crea antes `tools/out`): `touch2.py` (recorrido táctil), `scroll.py` (desplazar paneles con el dedo, en horizontal y en vertical), `viaje.py` (pueblo, misión, portal, cambio de acto y conversión de una partida vieja), `bio.py cala,jardin` (biomas), `dec.py` (suelo y HUD a 660×360), `boss.py`, `perf.py`, `catastro.py` (toca cada finca y comprueba cuál se selecciona), `repaso.py a7,a9 8` (varias vistas por zona), `punto.py` (una de esas vistas ampliada), `bandada.py`, `filtro.py` (filtro y cambio de fase con la partida de Jan), `pasohondo.py`, `vibora.py` (animación de la víbora fotograma a fotograma); `ct.py` junta las capturas en `/tmp/c.png`.
+Sin instalar nada: `node tools/prog0.mjs` (campaña con las 3 clases), `prog.mjs` (hasta el endgame), `balance.mjs`, `random.mjs`, `pace.mjs` (enemigos por zona), `loot.mjs` (botín), `dificultad.mjs` (**la que vale para balance**: las tres clases con 12 builds, o `jan` para su partida rebobinada a cada nivel; `N=5` repeticiones; el bot no esquiva proyectiles, así que exagera las muertes en El Acreedor), `conn.mjs` y `paso.mjs` (mapas conectados y con hueco para el héroe), `stuck.mjs` (zonas donde el bot se atasca; suele ser torpeza suya junto a esquinas), `nan.mjs`. De misiones: `misiones.mjs [zona] [N]` (en qué fase se queda el bot, cuánto dura y muertes) y `morir.mjs` (muere en cada fase y comprueba que vuelve limpia).
+Con Playwright y Chromium, desde `tools/` (crea antes `tools/out`): `touch2.py` (recorrido táctil), `scroll.py` (desplazar paneles con el dedo, en horizontal y en vertical), `misiones.py n1,n2` (captura de cada misión en su momento clave, en `/tmp/c.png`), `carga.py` (triángulos y llamadas por zona), `viaje.py` (pueblo, misión, portal, cambio de acto y conversión de una partida vieja), `bio.py cala,jardin` (biomas), `dec.py` (suelo y HUD a 660×360), `boss.py`, `perf.py`, `catastro.py` (toca cada finca y comprueba cuál se selecciona), `repaso.py a7,a9 8` (varias vistas por zona), `punto.py` (una de esas vistas ampliada), `bandada.py`, `filtro.py` (filtro y cambio de fase con la partida de Jan), `pasohondo.py`, `vibora.py` (animación de la víbora fotograma a fotograma); `ct.py` junta las capturas en `/tmp/c.png`.
 Los generadores de cuerpos, animaciones y sonidos necesitan las fuentes en `/home/claude/dl` (no incluidas, ver CREDITOS.md); solo hacen falta para regenerar esos datos.
 
 Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botella es la gráfica, no la lógica (menos de 1 ms). Evita más luces, más pasadas y animaciones CSS con `filter`.
@@ -100,7 +106,7 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 - **Víbora de Surco** (`morena`): animación propia en `mat.js` (piezas 15 y 16). La onda va con la distancia recorrida: nunca multipliques `uT` por una velocidad que cambia, da latigazos.
 
 **Jugabilidad**
-5. **Campaña 1.0 y misiones: lo siguiente.** 6 o 7 actos, más zonas por acto, unas 2 horas y misiones que se jueguen distinto. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
+5. **Campaña 1.0 y misiones: en marcha.** Motor de fases y acto I completo hechos en `diezmo` (24-12-2026, noche), **a falta de que Jan lo juegue**; no seguir con el acto II hasta que dé su opinión. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
 
 **Aspecto y sonido**
 6. **Pelo, cejas y barba de los tres héroes** (`hero.js`): flequillo en zigzag y barba de tubos. **Aprobado por Jan.** Usar el sistema de `gente.js` (`melena`, `barba`, cejas pintadas, iris y pupila propios); mirar los héroes sin casco y en el menú.

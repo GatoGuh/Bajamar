@@ -68,3 +68,5 @@ label.op{display:flex;justify-content:space-between;align-items:center;gap:10px;
 
 /* filtro de botín */
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 8px}.fil h3{margin-top:7px}#modal .chip{min-height:40px;font-size:15px;border-width:9px 13px;border-image-slice:20 26 fill;border-image-width:9px 13px;color:#cbb58c;padding:0 1px}#modal .chip.on2{color:#ffeed6}#modal .chip.mini{min-width:44px;margin:0 1px;vertical-align:middle}div.op{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #5a3c1c44}
+
+.dec{display:grid;gap:7px;margin:9px 0 4px}.dec>button{display:grid;justify-items:start;gap:3px;text-align:left;min-height:62px;font-weight:500;line-height:1.14;border-width:14px;border-image:url(ui/btn.webp) 20 26 fill/14px 18px}.dec b{font:600 21px/1 Forja;color:#ffe2a8}.dec span{font-size:15px}#hud>#trk.ya{opacity:1!important}#hud.pelea>#trk.ya{opacity:.92!important}#trk.ya p{animation:none}

@@ -1,0 +1,34 @@
+# Capturas de las misiones por fases en su momento clave: python3 misiones.py [n1,n2] -> out/m_*.png y /tmp/c.png con todas
+import sys;sys.path.insert(0,'/home/claude/bajamar/tools')
+import shot,play2,cv2,numpy as np
+Z=(sys.argv[1] if len(sys.argv)>1 else 'a1,n1,a2,n2,n3,a3').split(',');W,Hh=844,390;I=[]
+PRE="""()=>{const h=mk('rompe',5,[],'plate','anchor',[{s:'tajo',sup:[]},{s:'maremoto',sup:[]},null,null]);for(const s in h.eq){delete h.eq[s].v;h.eq[s].b=h.eq[s].b.replace(/2$/,'0')}h.asc=null;h.done={};h.qd={};h.qs={};h.way={a1:1};h.name='J';__g.st.heroes.push(h);__g.start(h);__g.ui.toast=()=>{};window.H=h;
+window.zona=(z,s)=>import('./src/story.js').then(S=>{let q=s||77;Math.random=()=>{q=q*16807%2147483647;return q/2147483647};H.done={};H.qd={};__g.go({...S.ZONE[z]});const w=__g.w;w.nodrop=1;for(const m of w.mobs)if(!m.ms){m.dead=1;m.dt=9}document.querySelector('#big').innerHTML='';run(2)});
+window.ir=(x,z)=>{const w=__g.w;w.p.x=x;w.p.z=z;for(let k=0;k<9;k++)w.ter.push(w.p,1);__g.R.cx=w.p.x;__g.R.cz=w.p.z;__g.R.env.t=0;run(2)};
+window.vivo=(n,f)=>{const g=(w,I)=>{w.calm=0;w.p.life=w.C.life;w.p.inv=.3;I.mx=I.mz=0;f&&f(w,I)},R=__g.R,e=R.event,k=Math.min(n,9);if(n>k){R.event=function(a,w){if(['quitar','qobj','puerta'].includes(a.t))e.call(R,a,w)};stepOnly(n-k,g);R.event=e}run(k,g)};window.mata=()=>{for(const m of __g.w.mobs)if(!m.dead&&!m.boss){m.inv=0;__g.w.kill(m,null)}};
+window.P=()=>__g.w.mis.find(m=>m.q.main);window.Q=()=>__g.w.mis.find(m=>!m.q.main)}"""
+def js(pg):
+    pg.wait_for_function("window.__g&&__g.R.icons&&__g.menu",timeout=90000);pg.evaluate(play2.SETUP.replace("h.zone=6;",""));pg.evaluate(PRE)
+    def f(n,c):
+        pg.evaluate(c if c.startswith('()') or c.startswith('async') else '()=>{'+c+'}');pg.evaluate("()=>{document.querySelector('#big').innerHTML=''}");pg.wait_for_timeout(120);p=f'/home/claude/bajamar/tools/out/m_{n}.png';pg.screenshot(path=p);im=cv2.imread(p);cv2.putText(im,n,(300,20),0,.6,(90,255,255),2);I.append(im);print(n,pg.evaluate("document.querySelector('#trk').innerText"))
+    if 'a1' in Z:
+        pg.evaluate("zona('a1')");f('a1_pregonero',"const m=P().meta();ir(m.x-1,m.z+4.5);vivo(30);const c=P().st.co;c.forEach(q=>__g.w.kill(q,null));vivo(70);__g.w.ev.length=0;P().st.tc=0;vivo(9)");f('a1_levanta',"vivo(36)")
+        f('a1_colgado',"mata();const o=Q().st.L[Q().st.tr];ir(o.x+.4,o.z+2.6);vivo(3);__g.w.useObj(o);vivo(66)")
+    if 'n1' in Z:
+        pg.evaluate("zona('n1')");f('n1_torno',"const o=P().st.L[0];ir(o.x+1.2,o.z+1.9);__g.w.useObj(o);vivo(110)");f('n1_reja',"const p=P().st.pu;ir(p.x-p.nx*4,p.z-p.nz*4+1.5);vivo(4)");f('n1_abierta',"mata();P().st.L.forEach(o=>{o.gira=0;P().f.dur=0;P().usa(o)});vivo(20)")
+        f('n1_cruzar',"mata();const o=P().st.o,M=P().st.M,r=M[M.length-2];ir(r.x,r.z);vivo(20);P().st.tp=0;vivo(29,(w,I)=>{I.mx=.3})");f('n1_torre',"const o=P().st.o;ir(o.x+.5,o.z+4.4);vivo(4)");f('n1_cae',"P().usa(P().st.o);vivo(26)")
+    if 'a2' in Z:
+        pg.evaluate("zona('a2')");f('a2_buscar',"const L=P().st.L,c={x:L.reduce((a,o)=>a+o.x,0)/L.length,z:L.reduce((a,o)=>a+o.z,0)/L.length};ir(c.x,c.z+1);vivo(3)");f('a2_fallo',"P().usa(P().st.L.find(o=>!o.bueno));vivo(40)");f('a2_mayoral',"mata();P().usa(P().st.L.find(o=>o.bueno));vivo(56)")
+        f('a2_granero',"mata();const o=Q().st.L[0];ir(o.x+1,o.z+4.4);__g.w.useObj(o);vivo(100)")
+    if 'n2' in Z:
+        pg.evaluate("zona('n2')");f('n2_precinto',"const o=P().st.L[0];ir(o.x+1.6,o.z+3);vivo(3)");f('n2_fermin',"__g.w.useObj(P().st.L[0]);vivo(50)");f('n2_anda',"mata();vivo(60,(w,I)=>{const g=P().st.g;w.p.x=g.x+2;w.p.z=g.z+1.5;w.ter.push(w.p,1)})");f('n2_caido',"__g.w.golpeaP(P().st.g,9999);vivo(40)")
+        f('n2_verja',"const g=P().st.g;g.ca=0;g.dead=0;g.hp=g.mx;const d=P().st.de;g.x=d.x;g.z=d.z;ir(d.x+2,d.z+2);vivo(90)");f('n2_evaristo',"mata();const g=Q().st.g;ir(g.x+1,g.z+2.4);vivo(4)");f('n2_elegir',"Q().st.g.f();run(30)");f('n2_perdon',"__g.ui.fns[0]();vivo(110)")
+        pg.evaluate("zona('n2',91)");f('n2_cobrar',"const g=Q().st.g;ir(g.x+1,g.z+2.8);vivo(3);__g.w.elegir(Q(),1);vivo(48)")
+    if 'n3' in Z:
+        pg.evaluate("zona('n3')");f('n3_cuba',"const o=P().st.L[0];ir(o.x+1.4,o.z+2.8);vivo(3);__g.w.useObj(o);vivo(56)");f('n3_cirio',"mata();P().usa(P().st.L[1]);vivo(30);mata();const o=P().st.L[0];ir(o.x+1.5,o.z+2.6);vivo(3)");f('n3_noche',"__g.w.useObj(P().st.L[0]);__g.R.nk=1;vivo(150)");f('n3_mengua',"P().st.r=5.2;__g.R.lr=5.2;const c=P().st.c;ir(c.x+2.4,c.z+1.5);vivo(60)");f('n3_frio',"__g.R.lr=4;const c=P().st.c;P().st.r=4;ir(c.x+6.5,c.z+1);vivo(50)");f('n3_dia',"P().st.ola=99;mata();__g.R.nk=0;vivo(90)")
+    if 'a3' in Z:
+        pg.evaluate("zona('a3')");f('a3_sangre',"const h=P().st.h[0],o=h.st.o;ir(o.x+1,o.z+3.2);vivo(20)");f('a3_piedra',"const h=P().st.h[1],o=h.st.o;ir(o.x+1.5,o.z+2.6);vivo(66)");f('a3_velas',"mata();const h=P().st.h[2];ir(h.st.o.x+1,h.st.o.z+3);h.usa(h.st.L[0]);h.usa(h.st.L[1]);vivo(40)");f('a3_verja',"const p=P().st.pu;ir(p.x-p.nx*4,p.z-p.nz*4);vivo(3)")
+        f('a3_jefe',"mata();const M=P();M.sigue();const b=__g.w.bossM;ir(b.x-1,b.z+6);vivo(60)")
+    while len(I)%3:I.append(I[0]*0)
+    cv2.imwrite('/tmp/c.png',np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]))
+shot.run('site/index.html',None,W,Hh,js,500)
