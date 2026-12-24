@@ -65,8 +65,13 @@ Vercel publica `site/` con cada cambio en `main` y antes ejecuta `tools/pwa.mjs`
    - Borrado de la carta tras el jefe final y elección de 1 de 3 estrellas: `starPick()`, `starP`, `STARS`.
 
    **En su lugar, mejoras permanentes ganadas con misiones secundarias:** recompensa fija, concreta y visible antes de hacerla, por ejemplo resistencia al fuego permanente o algo de vida.
-   - Propuesta sin confirmar: una o dos misiones por zona de campaña; habilidades y apoyos por nivel, recompensa fija de zona o comprados a la vendedora, además del botín; al morir en campaña, volver a la entrada sin límite; el progreso del endgame se conserva siempre.
+   - Propuesta sin confirmar: una o dos misiones secundarias por zona, repartidas por los actos; habilidades y apoyos por nivel, recompensa fija de zona o comprados a la vendedora, además del botín; al morir en campaña, volver a la entrada sin límite; el progreso del endgame se conserva siempre.
    - Partidas guardadas: convierte `h.pend` y `h.stars` en algo equivalente, no los pierdas. La estrella que daba +20% de enemigos en mapas debe seguir existiendo en otra parte del endgame (Jan quiere poder aumentar la densidad).
-3. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en mapas; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
-4. Más actividades de endgame, clases y actos.
-5. Pulir según lo que diga Jan de sonido, fluidez y dificultad.
+3. **Campaña por actos, estilo clásico (confirmado por Jan).** Sustituye a la lista actual de 6 zonas sueltas (`ACT` en `data.js`, faro como único centro). Cada acto tiene su pueblo, varias zonas conectadas entre sí, misiones y un jefe al final. Diséñala junto con la nueva ambientación (punto 1) y las misiones secundarias (punto 2).
+   - Cada acto debería ser un mundo distinto, para mantener la variedad de entornos que pidió. Los biomas y jefes ya hechos se reutilizan.
+   - Se mantiene la subida suave de enemigos y el botín escaso al principio.
+   - Sin decidir, propónselo: número de actos, zonas por acto, si se viaja andando entre zonas o con puntos de viaje, y si los enemigos reaparecen. Conviene entregar primero un acto completo y pulido.
+   - Partidas guardadas: `h.zone` y `h.done` usan los ids `z1`–`z6`; hay que convertirlos.
+4. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en mapas; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
+5. Más actividades de endgame y clases.
+6. Pulir según lo que diga Jan de sonido, fluidez y dificultad.
