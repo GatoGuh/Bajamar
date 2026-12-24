@@ -12,8 +12,8 @@ shot.run('tools/icr.html',None,300,300,js2,500)
 RR=cv2.cvtColor(cv2.imdecode(np.frombuffer(base64.b64decode(box['r'].split(',')[1]),np.uint8),-1),cv2.COLOR_BGRA2RGBA).astype(float)/255
 K='cleave,slam,spin,flicker,leap,harpoon,fan,rain,mine,arc,fire,nova,orb,ink,fish,turret,cry,dash,pot'.split(',')
 # color de fondo, color de energía
-P=dict(p=([.23,.10,.05],[1,.62,.28]),f=([.26,.06,.02],[1,.42,.08]),c=([.03,.13,.22],[.35,.85,1]),l=([.16,.11,.03],[1,.86,.3]),v=([.10,.04,.20],[.68,.38,1]),g=([.02,.14,.12],[.35,1,.78]),r=([.22,.02,.02],[1,.25,.2]),s=([.07,.11,.13],[.75,.92,1]))
-E=dict(cleave='p',slam='p',spin='s',flicker='v',leap='p',harpoon='s',fan='g',rain='s',mine='f',arc='l',fire='f',nova='c',orb='l',ink='v',fish='c',turret='g',cry='r',dash='s',pot='r')
+P=dict(p=([.23,.10,.05],[1,.62,.28]),f=([.26,.06,.02],[1,.42,.08]),c=([.03,.13,.22],[.35,.85,1]),l=([.16,.11,.03],[1,.86,.3]),v=([.10,.04,.20],[.68,.38,1]),g=([.09,.13,.04],[.74,.92,.38]),r=([.22,.02,.02],[1,.25,.2]),s=([.07,.11,.13],[.75,.92,1]))
+E=dict(cleave='p',slam='p',spin='s',flicker='v',leap='p',harpoon='s',fan='g',rain='s',mine='f',arc='l',fire='f',nova='c',orb='l',ink='v',fish='v',turret='g',cry='r',dash='s',pot='r')
 AN=dict(cleave=-40,slam=90,spin=0,flicker=0,leap=-30,harpoon=-45,fan=90,rain=90,fire=90,fish=0,dash=0,arc=30,turret=90,cry=0)
 def ico(i,k):
     N=256;m=A[:,i*256:i*256+256];rd=None
