@@ -21,7 +21,7 @@ export const MOVES = {
 };
 const pole = { ...MOVES.anchor, throw: [Q('throw', 0, .56, 1.25, { up: 1, fl: 1, one: 1, hide: .1 })] }; MOVES.harpoon = pole;
 MOVES.lantern = { ...MOVES.anchor, cast: [Q('fish', .3, 1.42, 2.0, { up: 1 })], throw: [Q('fish', .3, 1.42, 2.0, { up: 1 })], burst: [Q('burst', .1, 1.75, 2.5, { one: 1 })], cry: [Q('cheer', .1, .8, 1.5, { up: 1, one: 1 })] };
-export const KIND = { cone: 'cone', slam: 'slam', leap: 'leap', proj: 'throw', rain: 'throw', mine: 'plant', turret: 'plant', chain: 'cast', orb: 'cast', pool: 'cast', nova: 'burst', summon: 'cry', cry: 'cry', flicker: 'flick' };
+export const KIND = { cone: 'cone', slam: 'slam', leap: 'leap', proj: 'throw', rain: 'throw', mine: 'plant', turret: 'plant', chain: 'cast', orb: 'cast', pool: 'cast', nova: 'burst', summon: 'cry', cry: 'cry', flicker: 'flick', flickEnd: 'slam' };
 export const LOCO = { anchor: { i: ['sw2', 0], r: 'runP', st: 2.55 }, harpoon: { i: ['idP', 1], r: 'runP', st: 2.55 }, lantern: { i: ['idP', 1], r: 'runP', st: 2.55 }, blade: { i: ['idS', 1], r: 'run', st: 3.16 }, fist: { i: ['idS', 1], r: 'run', st: 3.16 } };
 // tiempo de la acción (0..1, impacto en at) -> segundos del clip: carga lenta, golpe rápido, frenada
 export function warp(m, u, at) { if (u < at) { const v = u / at, k = v < .62 ? .5 * Math.sin(v / .62 * 1.5708) : .5 + .5 * Math.pow((v - .62) / .38, 1.6); return m.s + (m.h - m.s) * k; } const v = (u - at) / (1 - at), k = 1 - Math.pow(1 - v, 2.1); return m.h + (m.e - m.h) * k; }
