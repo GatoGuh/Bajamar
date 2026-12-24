@@ -1,7 +1,7 @@
 # Iconos ilustrados y consola de la partida -> site/ui/{ico,cons,bossb,mring}.webp
 import sys,base64;sys.path.insert(0,'/home/claude/bajamar/tools')
 import re,numpy as np,cv2
-src=open('/home/claude/bajamar/tools/uiart.py').read();exec(src[:src.index("import sys\nfor f in")])
+from uiart import *
 import shot
 box={}
 def js(pg): pg.wait_for_function('window.done');box['d']=pg.evaluate("document.getElementById('c').toDataURL()")
@@ -41,17 +41,18 @@ def ico(i,k):
     for _ in range(26):
         px,py=r.randint(20,236,2);s=r.uniform(.8,2.6);c+=np.exp(-((x-px)**2+(y-py)**2)/(2*s*s))[...,None]*(en*.6+.4)*r.uniform(.3,.9)
     c*=(1-.62*sm(.55,1.02,R))[...,None];return cv2.resize(np.clip(c,0,1),(128,128),interpolation=cv2.INTER_AREA)
-save('ico',np.hstack([ico(i,k) for i,k in enumerate(K)]),None,86)
+if 'solo' not in sys.argv: save('ico',np.hstack([ico(i,k) for i,k in enumerate(K)]),None,86)
 # ---------- consola: placa forjada que une los dos orbes ----------
 def console():
     S=2;W,Hh=760*S,190*S;y,x=np.mgrid[0:Hh,0:W].astype(float);X=np.abs(x-W/2)/S;Y=y/S
     top=96-34*np.exp(-(X/62)**2)+6*np.cos(X/26)*np.exp(-((X-150)/60)**2)+8*sm(150,250,X);ORB=265;Ro=np.hypot(X-ORB,Y-98)
     d=np.minimum(Y-top,250-X);d=np.maximum(d,np.minimum(96-Ro,99));wing=np.minimum(26*np.clip(1-(X-330)/46,0,1)-np.abs(Y-(120+.35*(X-330)+7*np.sin((X-330)/9))),X-322);d=np.maximum(d,wing);hole=74-Ro;d=np.minimum(d,Ro-74);d=d*S;M=d>0
     H=band(d,0,11*S,8*S)+np.where(d>11*S,2.5*S+dome(d-11*S,10*S)*.4,0);
-    # olas en relieve en la placa central y escamas alrededor de los orbes
-    w=(Y-top-26);wv=lambda o,am:np.exp(-((w-o-am*np.sin(X/13+o))/2.3)**2);H+=S*4.5*np.clip(wv(0,4)+wv(13,4)*.8+wv(26,4)*.7,0,1)*(X<168)*(d>14*S)
-    an=np.arctan2(Y-98,X-ORB);t=an*22/np.pi;row=(Ro-74)/11;sc=1-np.hypot(((t+np.floor(row)%2*1)%2-1)*.9,(row%1)-.1);H+=S*5*np.clip(sc,0,1)*(Ro<96)*(Ro>76);rim=np.exp(-((Ro-77)/2.6)**2);H+=rim*6*S
-    v,r,pit,a,b=corr(Hh,W,131,.8);gold=(d<11*S)|(rim>.3)|((np.clip(wv(0,4)+wv(13,4)*.8,0,1)>.5)&(X<168));alb=np.where(gold[...,None],GOLD,IRON*.5);v*=.75;r*=.6;alb=alb*(1-v[...,None])+VERD*v[...,None];alb=alb*(1-r[...,None])+RUST*r[...,None];H+=nd.gaussian_filter(b,1)*.6-pit*1.2
+    # arquería ciega en la placa y garras de hierro que sujetan los orbes
+    w=(Y-top-20);P=23;u=((X+P/2)%P)-P/2;ar=np.maximum(np.abs(u)-P*.36,0);arc=np.hypot(np.abs(u)+P*.22,np.minimum(w-15,0))-P*.58;ins=np.where(w<15,arc,np.abs(u)-P*.36);arch=(X<166)*(w>1)*(d>13*S);H-=S*5*sm(1.2,-1.2,ins)*arch;H+=S*2.6*np.exp(-((ins-1.6)/1.1)**2)*arch
+    an=np.arctan2(Y-98,X-ORB);rim=np.exp(-((Ro-77)/2.6)**2);H+=rim*5*S
+    for a0 in(-2.62,-1.95,-1.19,-.52,.35,2.79): da=np.abs((an-a0+np.pi)%(2*np.pi)-np.pi);k=(.17*np.clip((99-Ro)/26,0,1)**.7-da)/.17;H=np.where((k>0)&(Ro<97)&(Ro>69),np.maximum(H,(6+9*np.clip(k,0,1))*S),H)
+    v,r,pit,a,b=corr(Hh,W,131,.8);gold=(rim>.3);alb=np.where(gold[...,None],IRON*2.0,IRON*1.35);v*=.4;r*=.55;alb=aged(alb,v,r,pit);H+=nd.gaussian_filter(b,1)*.6-pit*1.2
     for sx in(-1,1):
         for px in(188,):
             q=np.hypot(x/S-(W/2/S+sx*px),Y-140);Kk=q<7;H=np.where(Kk,H+dome((7-q)*S,7*S),H)
@@ -59,9 +60,9 @@ def console():
 console()
 # ---------- marco del jefe: listón con cabezas en punta ----------
 def bossbar():
-    S=2;W,Hh=640*S,84*S;y,x=np.mgrid[0:Hh,0:W].astype(float);X=np.abs(x-W/2)/S;Y=y/S-42;d=np.minimum(19-np.abs(Y),262-X);cap=30*np.clip(1-(X-262)/52,0,1)**.8*(1+.25*np.cos((X-262)/6))-np.abs(Y);cap=np.where(X>244,cap,-9);mid=16*(1.6-np.hypot(X/15,(Y+20)/9));d=np.maximum(np.maximum(d,cap),mid);hole=np.minimum(9.5-np.abs(Y),248-X);d=np.where(hole>0,-hole,np.minimum(d,np.maximum(-hole,0)+99*0+np.where(hole>-60,-hole,60)));d=d*S;M=d>0;H=band(d,0,8*S,6*S)+np.where(d>8*S,3*S+dome(d-8*S,9*S)*.8,0);st=1-np.abs(((np.arctan2(Y+20,X)*4/np.pi)%2)-1);H+=(np.hypot(X,Y+20)<13*(.4+.6*st))*5*S;v,r,pit,a,b=corr(Hh,W,151,.8);alb=np.where(((d<7*S))[...,None],GOLD,IRON*.6);alb=alb*(1-v[...,None])+VERD*v[...,None];alb=alb*(1-r[...,None]*.7)+RUST*r[...,None]*.7;H+=nd.gaussian_filter(b,1)*.5-pit;c=light(H/1.5,alb,np.clip(1-v*.7-r*.6,.1,1),np.clip(.36+.35*v+.4*r,.16,.95));al=nd.gaussian_filter(M.astype(float),1);out=nd.gaussian_filter(M.astype(float),7)*.8*(hole<=0);a2=np.maximum(al,out*(1-al));c=np.where(al[...,None]>.02,c*al[...,None]/np.maximum(a2[...,None],.01),0);im=cv2.resize(np.dstack([c,a2]),(W//2,Hh//2),interpolation=cv2.INTER_AREA);save('bossb',im[...,:3],im[...,3],90)
+    S=2;W,Hh=640*S,84*S;y,x=np.mgrid[0:Hh,0:W].astype(float);X=np.abs(x-W/2)/S;Y=y/S-42;d=np.minimum(19-np.abs(Y),262-X);cap=30*np.clip(1-(X-262)/52,0,1)**.8*(1+.25*np.cos((X-262)/6))-np.abs(Y);cap=np.where(X>244,cap,-9);mid=16*(1.6-np.hypot(X/15,(Y+20)/9));d=np.maximum(np.maximum(d,cap),mid);hole=np.minimum(9.5-np.abs(Y),248-X);d=np.where(hole>0,-hole,np.minimum(d,np.maximum(-hole,0)+99*0+np.where(hole>-60,-hole,60)));d=d*S;M=d>0;H=dome(d,9*S)*.8+fbm(Hh,W,1.7,8,60,s=155)*2.2*S;v,r,pit,a,b=corr(Hh,W,151,.8);alb=aged(np.ones((Hh,W,1))*IRON*1.7,v*.4,r*.5,pit);H+=nd.gaussian_filter(b,1)*.5-pit;c=light(H/1.5,alb,np.clip(1-v*.7-r*.6,.1,1),np.clip(.36+.35*v+.4*r,.16,.95));al=nd.gaussian_filter(M.astype(float),1);out=nd.gaussian_filter(M.astype(float),7)*.8*(hole<=0);a2=np.maximum(al,out*(1-al));c=np.where(al[...,None]>.02,c*al[...,None]/np.maximum(a2[...,None],.01),0);im=cv2.resize(np.dstack([c,a2]),(W//2,Hh//2),interpolation=cv2.INTER_AREA);save('bossb',im[...,:3],im[...,3],90)
 bossbar()
 # ---------- aro del minimapa con rosa de los vientos ----------
 def mring():
-    N=400;y,x=np.mgrid[0:N,0:N].astype(float);X,Y=x-N/2+.5,y-N/2+.5;R=np.hypot(X,Y);an=np.arctan2(Y,X);da=np.minimum.reduce([np.abs((an-q+np.pi)%(2*np.pi)-np.pi) for q in(0,np.pi/2,np.pi,-np.pi/2)]);out=172+26*np.clip(1-da/.13,0,1);inn=150-16*np.clip(1-da/.09,0,1);d=np.minimum(out-R,R-inn);M=d>0;H=band(d,0,9,7)+np.where(d>9,2+dome(d-9,6)*.3,0);tk=np.abs(((an*36/np.pi)%2)-1);H-=3*(tk>.8)*(d>8);v,r,pit,a,b=corr(N,N,171,.8);alb=np.where((d<9)[...,None],GOLD,IRON*.6);alb=alb*(1-v[...,None])+VERD*v[...,None];alb=alb*(1-r[...,None]*.6)+RUST*r[...,None]*.6;H+=nd.gaussian_filter(b,1)*.4-pit*.8;c=light(H/1.2,alb,np.clip(1-v*.7-r*.6,.1,1),np.clip(.36+.35*v+.4*r,.16,.95));al=nd.gaussian_filter(M.astype(float),.8);ins=np.clip(1-(inn-R)/22,0,1)*(R<inn)*.7;out2=nd.gaussian_filter(M.astype(float),6)*.7*(R>150);a2=np.maximum(al,np.maximum(ins,out2)*(1-al));c=np.where(al[...,None]>.02,c*al[...,None]/np.maximum(a2[...,None],.01),0);im=cv2.resize(np.dstack([c,a2]),(200,200),interpolation=cv2.INTER_AREA);save('mring',im[...,:3],im[...,3],90)
+    N=400;y,x=np.mgrid[0:N,0:N].astype(float);X,Y=x-N/2+.5,y-N/2+.5;R=np.hypot(X,Y);an=np.arctan2(Y,X);da=np.minimum.reduce([np.abs((an-q+np.pi)%(2*np.pi)-np.pi) for q in(0,np.pi/2,np.pi,-np.pi/2)]);out=172+26*np.clip(1-da/.13,0,1);inn=150-16*np.clip(1-da/.09,0,1);d=np.minimum(out-R,R-inn);M=d>0;H=band(d,0,9,7)+np.where(d>9,2+dome(d-9,6)*.3,0);tk=np.abs(((an*36/np.pi)%2)-1);H-=3*(tk>.8)*(d>8);v,r,pit,a,b=corr(N,N,171,.8);alb=aged(np.ones((N,N,1))*IRON*1.7,v*.4,r*.5,pit);H+=nd.gaussian_filter(b,1)*.4-pit*.8;c=light(H/1.2,alb,np.clip(1-v*.7-r*.6,.1,1),np.clip(.36+.35*v+.4*r,.16,.95));al=nd.gaussian_filter(M.astype(float),.8);ins=np.clip(1-(inn-R)/22,0,1)*(R<inn)*.7;out2=nd.gaussian_filter(M.astype(float),6)*.7*(R>150);a2=np.maximum(al,np.maximum(ins,out2)*(1-al));c=np.where(al[...,None]>.02,c*al[...,None]/np.maximum(a2[...,None],.01),0);im=cv2.resize(np.dstack([c,a2]),(200,200),interpolation=cv2.INTER_AREA);save('mring',im[...,:3],im[...,3],90)
 mring()

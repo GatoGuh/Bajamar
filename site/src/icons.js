@@ -7,5 +7,5 @@ export const icon = (k, el = 'p') => `<svg viewBox="0 0 24 24" fill="${EC[el] ||
 const IO = 'cleave,slam,spin,flicker,leap,harpoon,fan,rain,mine,arc,fire,nova,orb,ink,fish,turret,cry,dash,pot'.split(',');
 // icono ilustrado del atlas
 export const art = k => `<i class="ico" style="background-position:${(IO.indexOf(k) / (IO.length - 1) * 100).toFixed(3)}% 0"></i>`;
-export const TI = { eq: 'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z', sk: 'M12 1l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z', tr: 'M11 23v-7L4 12l1-2 6 3V9L7 6l1-2 3 2V1h2v7l4-3 1 2-5 4v5l6-3 1 2-7 4v4z', as: 'M12 2a5 5 0 0 1 2 9.500V14h4v2h-4v6h-4v-6H6v-2h4v-2.500A5 5 0 0 1 12 2zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', x: 'M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z' };
+export const TI = { mi: 'M5 2h11l4 4v11a4 4 0 0 1-4 4H4v-2h9a4 4 0 0 1-.8-2.500V15H5zm3 4v1.800h6V6zm0 4v1.800h8V10z', eq: 'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z', sk: 'M12 1l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z', tr: 'M11 23v-7L4 12l1-2 6 3V9L7 6l1-2 3 2V1h2v7l4-3 1 2-5 4v5l6-3 1 2-7 4v4z', as: 'M12 2a5 5 0 0 1 2 9.500V14h4v2h-4v6h-4v-6H6v-2h4v-2.500A5 5 0 0 1 12 2zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', x: 'M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z' };
 export const ti = k => `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${TI[k]}"/></svg>`;

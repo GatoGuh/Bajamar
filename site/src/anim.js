@@ -1,10 +1,13 @@
 // Animación por clips capturados: muestreo, mezcla y secuencias de ataque con preparación, golpe y recuperación.
 export const AN = { clips: {}, bones: [], par: [-1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13] }; export const NF = 69;
-let D; export async function loadAnims(url) { const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); D = new Int16Array(b, 4 + n); AN.clips = h.clips; AN.bones = h.bones; }
+let D; export async function loadAnims(url) { const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); D = new Int16Array(b, 4 + n); AN.clips = h.clips; AN.bones = h.bones; for (const k in POSE) AN.clips[k] = [-1, 121]; }
+// posturas de reposo hechas a mano para la gente de los pueblos: [brazo izq., antebrazo izq., brazo der., antebrazo der.] en giros x, z
+const POSE = { npc: [[-.12, .16], [-.35, 0], [-.12, -.16], [-.4, 0]], npcV: [[-.55, .12], [-1.35, -.35], [-.1, -.17], [-.35, 0]], npcP: [[-.15, .2], [-.5, 0], [-.42, -.22], [-.95, 0]], npcM: [[-.5, .32], [-1.25, -.75], [-.5, -.32], [-1.25, .75]] };
+function pose(k, t, o) { const w = t / 4 * 6.2832, b = Math.sin(w), c = Math.sin(w + 1), L = POSE[k], q = (i, x, y, z) => { const a = Math.cos(x / 2), d = Math.sin(x / 2), e = Math.cos(y / 2), f = Math.sin(y / 2), g = Math.cos(z / 2), h = Math.sin(z / 2); o[i * 4] = d * e * g + a * f * h; o[i * 4 + 1] = a * f * g - d * e * h; o[i * 4 + 2] = a * e * h + d * f * g; o[i * 4 + 3] = a * e * g - d * f * h; }; for (let i = 0; i < 15; i++) q(i, 0, 0, 0); for (let i = 60; i < NF; i++) o[i] = 0; q(0, 0, .06 * c, .02 * b); q(1, .035 + .018 * b, -.05 * c, -.03 * b); q(2, .03 - .03 * b, .16 * Math.sin(w + .4), .02 * c); q(3, L[0][0] + .02 * b, 0, L[0][1]); q(4, L[1][0], 0, L[1][1]); q(6, L[2][0] + .02 * c, 0, L[2][1]); q(7, L[3][0], 0, L[3][1]); q(9, -.03, 0, .06 - .02 * b); q(10, .05, 0, 0); q(12, .05, 0, -.09 - .02 * b); q(13, .05, 0, 0); return o; }
 export const clipLen = k => (AN.clips[k][1] - 1) / 30;
 // fotograma interpolado de un clip en segundos
 export function sample(k, t, out, loop) {
-  const c = AN.clips[k], n = c[1]; let f = t * 30; if (loop) { f %= n - 1; if (f < 0) f += n - 1; } else f = Math.max(0, Math.min(n - 1.001, f)); const i = f | 0, u = f - i, a = (c[0] + i) * NF, b = a + NF;
+  const c = AN.clips[k], n = c[1]; if (c[0] < 0) return pose(k, t, out); let f = t * 30; if (loop) { f %= n - 1; if (f < 0) f += n - 1; } else f = Math.max(0, Math.min(n - 1.001, f)); const i = f | 0, u = f - i, a = (c[0] + i) * NF, b = a + NF;
   for (let q = 0; q < 60; q += 4) { let x = 0; for (let j = 0; j < 4; j++) x += D[a + q + j] * D[b + q + j]; const s = x < 0 ? -u : u; for (let j = 0; j < 4; j++) out[q + j] = (D[a + q + j] * (1 - u) + D[b + q + j] * s) / 32767; } for (let q = 60; q < NF; q++) out[q] = (D[a + q] * (1 - u) + D[b + q] * u) / 8192; return out;
 }
 export function mixPose(a, b, w, out, from = 0, to = 15, root = 1) { // out = a·(1-w) + b·w en huesos [from,to)

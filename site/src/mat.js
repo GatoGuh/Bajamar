@@ -15,7 +15,7 @@ const VEST = {
 };
 // atlas de 14 materiales: normal, albedo y rugosidad
 export async function loadAtlas(base, size = 512, onp) {
-  const n = 21, d = new Uint8Array(size * size * 4 * n), cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const x = cv.getContext('2d', { willReadFrequently: true });
+  const n = 23, d = new Uint8Array(size * size * 4 * n), cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const x = cv.getContext('2d', { willReadFrequently: true });
   for (let k = 0; k < n; k++) { const im = new Image(); im.src = base + 'm' + k + '.webp'; await im.decode(); x.drawImage(im, 0, 0, size * 2, size * 2); const p = x.getImageData(0, 0, size * 2, size * 2).data, W = size * 2; for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const o = (k * size * size + j * size + i) * 4, a = (j * W + i) * 4, b = ((j + size) * W + i) * 4; d[o] = p[a]; d[o + 1] = p[a + size * 4]; d[o + 2] = p[b]; d[o + 3] = p[b + size * 4]; } onp?.((k + 1) / n); }
   const t = new T.DataArrayTexture(d, size, size, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return U.arr.value = t;
 }

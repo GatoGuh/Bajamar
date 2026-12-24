@@ -35,7 +35,7 @@ export class World {
   // misiones secundarias de la zona: objetos repartidos por salas distintas, o un enemigo con nombre
   quests() {
     const { ter: T, z, h } = this; if (!z.act) return; for (const q of QUESTS) { if (q.zone !== z.id || h.qd[q.id]) continue; const R = T.rooms.filter((r, i) => i && !r.last), sd = R.filter(r => r.side), L = q.num > 1 ? [...R].sort((a, b) => R.indexOf(a) - R.indexOf(b)) : [...sd, ...R.slice(R.length >> 1), ...R], n = q.num - (h.qs[q.id] || 0);
-      for (let i = 0; i < n; i++) { const r = q.num > 1 ? L[Math.min(L.length - 1, Math.floor((i + .5) * L.length / n))] : L[0], s = T.spot(r, 3); if (q.k === 'use') this.obj.push({ ...s, k: q.o, r: 2.4, q: q.id, ask: q.ask }); else { const m = this.mob(q.mob, r.x, r.z, 2, EID++); m.name = q.name; m.q = q.id; m.sc = 1.75; m.r = m.d.r * 1.6; m.mx *= 1.7; m.hp = m.mx; for (let j = 0; j < 3; j++) this.mob(q.mob, r.x + rnd(-3, 3), r.z + rnd(-3, 3), 0, m.g); } } }
+      for (let i = 0; i < n; i++) { const r = q.num > 1 ? L[Math.min(L.length - 1, Math.floor((i + .5) * L.length / n))] : L[0], s = T.spot(r, 3); if (q.k === 'use') this.obj.push({ ...s, k: q.o, r: q.o === 'q_granero' ? 4.3 : 2.4, q: q.id, ask: q.ask }); else { const m = this.mob(q.mob, r.x, r.z, 2, EID++); m.name = q.name; m.q = q.id; m.sc = 1.75; m.r = m.d.r * 1.6; m.mx *= 1.7; m.hp = m.mx; for (let j = 0; j < 3; j++) this.mob(q.mob, r.x + rnd(-3, 3), r.z + rnd(-3, 3), 0, m.g); } } }
   }
   // avance de una misión; al completarla el premio es inmediato y permanente
   quest(id, n = 1) { const h = this.h, q = QU[id]; if (!q || h.qd[id]) return; h.qs[id] = (h.qs[id] || 0) + n; if (h.qs[id] >= q.num) { h.qd[id] = 1; if (q.pts) h.pts += q.pts; this.recalc(); this.emit('quest', { id, fin: 1 }); } else this.emit('quest', { id }); }
@@ -70,6 +70,7 @@ export class World {
     if (p.pull) { p.pull.t -= dt; const q = p.pull, d = D(q, p) || 1; p.x += (q.x - p.x) / d * q.f * dt; p.z += (q.z - p.z) / d * q.f * dt; if (q.t <= 0 || d < 1.5) p.pull = null; }
     if (p.dsh) { const q = p.dsh; q.t -= dt; p.x += q.x * 13.2 * dt; p.z += q.z * 13.2 * dt; if (q.t <= 0) p.dsh = null; } else if (p.leap) { const q = p.leap; q.t += dt / q.d; const u = Math.min(1, q.t); p.x = q.x0 + (q.x1 - q.x0) * u; p.z = q.z0 + (q.z1 - q.z0) * u; p.y = Math.sin(u * Math.PI) * 3; if (u >= 1) { p.y = 0; p.leap = null; this.blast(p.x, p.z, q.sk.area, q.sk, q.m, 'slam'); this.wave(q.sk, p.a, q.m); } } else if (ml > .12) { p.x += mx * sp * dt; p.z += mz * sp * dt; if (!act) p.a = Math.atan2(mz, mx); }
     p.mv = ml > .12 ? sp * Math.min(1, ml) : 0; if (this.calm && (p.mv || p.act)) { this.calm = 0; p.inv = Math.max(p.inv, 1.5); } p.still = p.mv ? 0 : p.still + dt; if (!p.leap) for (let i = 0; i < 3 && T.push(p, .55); i++); if (T.sdf(p.x, p.z) < -1.5) { p.x = p.lx ?? T.start.x; p.z = p.lz ?? T.start.z; } else if (T.sdf(p.x, p.z) > .6) { p.lx = p.x; p.lz = p.z; }
+    if (this.z.hub) { for (const n of this.npc) this.shove(n, .85); for (const o of this.obj) if (o.k.startsWith('st_')) this.shove(o, o.k === 'st_raquera' ? 1.35 : 1.15); } else for (const o of this.obj) if (o.q || o.k === 'hito') this.shove(o, o.k === 'q_granero' ? 2.6 : o.k === 'hito' ? .6 : .95);
     if (I.dash && !stun) this.dash(mx, mz, ml); if (I.pot) this.potion();
     // acciones
     if (p.flk) this.flick(dt); else if (act) { act.t += dt; if (act.lun && act.t < act.at) { p.x += act.lun.x * dt; p.z += act.lun.z * dt; } if (!act.done && act.t >= act.at) { act.done = 1; this.fire(act.sk, act, act.m); if (act.sk.echo) this.later(.16, () => { if (!p.dead) this.fire(act.sk, act, act.m * .55); }); } if (act.t >= act.dur) p.act = null; }
@@ -80,6 +81,7 @@ export class World {
     if (this.loot.some(l => l.got)) this.loot = this.loot.filter(l => !l.got);
     for (const o of this.obj) if (!o.used && !o.ask && D(o, p) < o.r + .4) this.useObj(o); this.wellT?.(dt);
   }
+  shove(o, r) { const p = this.p, d = D(o, p); if (d < r && !p.leap) { const k = (r - d) / (d || 1); p.x += (p.x - o.x) * k; p.z += (p.z - o.z) * k; } }
   later(d, f) { (this.lt ||= []).push({ t: this.t + d, f }); }
   heal(v) { if (this.C.life > 1) this.p.life = Math.min(this.C.life, this.p.life + v); }
   foam(n) { const p = this.p; if (p.foam < this.C.foamMax) this.emit('foam', {}); p.foam = Math.min(this.C.foamMax, p.foam + n); p.foamT = this.C.foamDur; }

@@ -40,6 +40,21 @@ rr=np.random.RandomState(21);H=fbm(2.3,1,120,s=161)*7;A=np.zeros((N,N))
 for _ in range(34):
     a,c=rr.rand(2);R=rr.uniform(.012,.075)**1.0*(1 if rr.rand()<.3 else .5);dx=abs(x-a);dx=np.minimum(dx,1-dx);dy=abs(y-c);dy=np.minimum(dy,1-dy);d=np.hypot(dx,dy)/R;bowl=np.where(d<1,(d*d-1),0)+np.exp(-((d-1.05)/.22)**2)*.55;H+=bowl*R*190;A+=np.exp(-((d-1.05)/.25)**2)*.12-np.where(d<.9,.1,0)
 gr=fbm(.5,30,256,s=162);add(H+gr*.7,1,.62+.09*fbm(2.2,2,60,s=163)+A+.07*gr,.85)
+# 21 tierra removida con hojarasca y charcos secos
+r=np.random.RandomState(31);LF=np.zeros((N*3,N*3),np.float32);LA=LF.copy()
+for i in range(1500):
+    a=r.uniform(0,6.28);l=r.uniform(7,17);w=l*r.uniform(.3,.46);px,py=r.rand(2)*N+N;t=np.linspace(0,np.pi*2,14);u=np.cos(t)*l*.5;v2=np.sin(t)*w*.5*(1-.35*np.cos(t));P=np.stack([px+u*np.cos(a)-v2*np.sin(a),py+u*np.sin(a)+v2*np.cos(a)],1);tone=float(r.uniform(.28,.95))
+    for ox in(-N,0,N):
+        for oy in(-N,0,N):
+            Q=P+[ox,oy]
+            if Q.max()<N-20 or Q.min()>2*N+20: continue
+            cv2.fillPoly(LF,[np.int32(Q*8)],.55+.45*i/1500,cv2.LINE_AA,3);cv2.fillPoly(LA,[np.int32(Q*8)],tone,cv2.LINE_AA,3)
+LF=LF[N:2*N,N:2*N];LA=LA[N:2*N,N:2*N];cl=np.clip(fbm(2.5,1,20,s=171)+.1,-.2,1);k=(LF>0)*sm(-.35,.35,fbm(2.4,1,8,s=172));n=fbm(1.7,8,220,s=173);d1,d2,i=cells(260,s=174);pb=np.sqrt(np.clip(1-(d1*34)**2,0,1))*(np.random.RandomState(8).rand(999)[i]>.72);add(g(n*4+pb*5+cl*5,.7)+g(LF*k,.6)*5,1,(.33+.11*n+.10*cl+.12*pb)*(1-k)+(.20+.52*LA)*k,.86-.1*k)
+# 22 surcos de labranza con rastrojo
+ph=(y*9+.10*np.sin(x*T*2)+.05*np.sin(x*T*5+1));rg=.5+.5*np.cos(ph*T);n=fbm(1.8,6,220,s=181);c2=fbm(2.2,3,60,s=182);ST=np.zeros((N,N),np.float32);r=np.random.RandomState(33)
+for i in range(2600):
+    px=r.uniform(0,N);py=(np.round(r.uniform(0,9))/9*N+r.normal()*11)%N;l=r.uniform(7,22);a=r.normal(0,.7);cv2.line(ST,(int(px),int(py)),(int(px+np.cos(a)*l),int(py+np.sin(a)*l)),float(r.uniform(.4,1)),2,cv2.LINE_AA)
+add(g(rg,1.2)*13+n*4+c2*3+g(ST,.6)*3,1,(.27+.20*rg+.12*n+.06*c2)*(1-sm(.1,.4,ST))+(.35+.5*ST)*sm(.1,.4,ST),.9)
 tot=0;pv=[]
 for i,(h,a,r) in enumerate(L):
     dx=(np.roll(h,-1,1)-np.roll(h,1,1))*.5;dy=(np.roll(h,-1,0)-np.roll(h,1,0))*.5;k=.55;q=np.sqrt(1+(dx*k)**2+(dy*k)**2);nx=-dx*k/q;ny=-dy*k/q;im=np.vstack([np.hstack([nx*.5+.5,ny*.5+.5]),np.hstack([a,r])]);im=np.uint8(np.clip(im*255,0,255));f=f'/home/claude/bajamar/site/data/m{14+i}.webp';cv2.imwrite(f,im,[cv2.IMWRITE_WEBP_QUALITY,78]);tot+=os.path.getsize(f);lit=np.clip((nx*-.5+ny*-.5+.7/q)*a,0,1);pv.append(np.uint8(lit*255))
