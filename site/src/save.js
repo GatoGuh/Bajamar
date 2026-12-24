@@ -9,4 +9,4 @@ export async function initCloud(onNewer) { try { if (!window.claude?.use) return
 export function save(st, now) { st.t = Date.now(); cache = st; try { localStorage.setItem(K, JSON.stringify(st)); } catch { } dirty = true; flush(now); }
 let busy = false; async function flush(now) { if (!ready || !dirty || busy || (!now && Date.now() - lastDb < 45000)) return; busy = true; dirty = false; lastDb = Date.now(); try { await db.doc(path).set({ s: JSON.stringify(cache), t: cache.t }); } catch { dirty = true; } busy = false; }
 setInterval(() => flush(), 20000);
-export const exportCode = st => btoa(unescape(encodeURIComponent(JSON.stringify(st)))); export const importCode = c => { const s = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!s?.heroes) throw 0; return up(s); };
+export const exportCode = st => btoa(unescape(encodeURIComponent(JSON.stringify(st)))); export const importCode = c => { const s = JSON.parse(decodeURIComponent(escape(atob(c.replace(/[^\w+/=]/g, ''))))); if (!s?.heroes) throw 0; return up(s); };
