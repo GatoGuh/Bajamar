@@ -47,6 +47,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `relieve.js` | Lo que cierra cada zona (riscos, verjas, trigo, cascos…), piezas de centro, cubierta del suelo y su reparto (`CIERRE`) |
 | `hero.js`, `anim.js`, `body.js` | Héroe, armaduras y armas; animación por clips |
 | `mobs.js`, `mobs2.js` | Modelos de enemigos, jefes y personajes (los de Diezmo, en `mobs2.js`); `SKEL` son los que usan esqueleto en GPU |
+| `gente.js` | Gente de los pueblos: cabeza, manos y ropa con la malla anatómica real (`G.malla`), rasgos propios por personaje (`def`), y pelo, barba y telas como láminas continuas (`melena`, `barba`, `tela`, `cuello`), nunca tubos sueltos |
 | `mat.js`, `geo.js` | Material común y constructor de geometría. Brillo -1/-2/-3 = lava/estrellas/oro |
 | `fx.js`, `trail.js` | Partículas; `Ground` pinta grietas, sangre y avisos en una textura que lee el suelo |
 | `audio.js` | Banco de sonidos, ambiente y música |
