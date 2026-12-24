@@ -32,7 +32,7 @@ export function itemStats(it) {
   return o;
 }
 export const itemName = it => { const b = BASE[it.b]; if (it.q) return UNI[it.q].n; const v = it.v ? ' ' + VEST[it.v].n : ''; if (it.r === 2) { const h = [...it.u].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0; return R1[h % R1.length] + ' ' + R2[(h >>> 8) % R2.length]; } return b.n + v; };
-const R1 = ['Naufragio', 'Lamento', 'Bramido', 'Juramento', 'Mordisco', 'Eco', 'Rencor', 'Vigilia', 'Hambre', 'Susurro', 'Lastre', 'Grito', 'Sueño', 'Réquiem'], R2 = ['del Ahogado', 'de Medianoche', 'del Arrecife', 'sin Puerto', 'de la Sirena', 'del Abismo', 'de Bajamar', 'del Contrabandista', 'de Salmuera', 'de los Mil Ojos', 'del Viento Norte', 'de la Viuda'];
+const R1 = ['Sentencia', 'Lamento', 'Bramido', 'Juramento', 'Mordisco', 'Eco', 'Rencor', 'Vigilia', 'Hambre', 'Susurro', 'Embargo', 'Grito', 'Sueño', 'Réquiem'], R2 = ['del Colgado', 'de Medianoche', 'del Páramo', 'sin Dueño', 'de la Abadesa', 'del Escribano', 'de Horca Vieja', 'del Contrabandista', 'de los Cuarenta', 'de los Mil Ojos', 'del Viento Norte', 'de la Viuda'];
 export const fmt = (k, v) => (STAT[k] || k + ' {v}').replace('{v}', String(v).replace('.', ',')).replace('+-', '−');
 export const sellVal = it => Math.round((3 + it.lv * .6) * [1, 2.5, 6, 25][it.r] * (it.v ? 1.5 : 1));
 
@@ -47,12 +47,12 @@ export function craft(it, salt, biome) {
     case 'anzuelo': if (!it.aff.length) return null; it.aff.splice(ri(0, it.aff.length - 1), 1); return 'Modificador arrancado';
     case 'blanca': if (it.r !== 2) return null; fillAff(it); return 'Modificadores nuevos';
     case 'polipo': { if (!slot || slot === 'ring' || slot === 'amulet') return null; const o = it.v; let g = 12; do it.v = rollVest(slot, biome); while (it.v === o && g--); return 'Nuevo vestigio: ' + VEST[it.v].n; }
-    case 'negra': { const x = rnd(); if (x < .25) { it.dr = {}; it.dead = 1; if (it.r < 3) { it.r = 2; fillAff(it); } return 'El mar lo revuelve todo'; } if (x < .5) { it.dr = {}; it.dead = 1; return 'No pasa nada… pero ya no se podrá tocar'; }
-      it.dr = pick([{ dmgP: 18 }, { lifeP: 7 }, { skillLv: 1 }, { resMax: 1, resAll: 6 }, { speedP: 7 }, { critMulti: 20 }, { presMax: 1, foamMax: 1 }, { projN: 1 }]); it.dead = 1; return '¡El abismo te concede algo!'; }
+    case 'negra': { const x = rnd(); if (x < .25) { it.dr = {}; it.dead = 1; if (it.r < 3) { it.r = 2; fillAff(it); } return 'El lacre lo revuelve todo'; } if (x < .5) { it.dr = {}; it.dead = 1; return 'No pasa nada… pero ya no se podrá tocar'; }
+      it.dr = pick([{ dmgP: 18 }, { lifeP: 7 }, { skillLv: 1 }, { resMax: 1, resAll: 6 }, { speedP: 7 }, { critMulti: 20 }, { presMax: 1, foamMax: 1 }, { projN: 1 }]); it.dead = 1; return 'El Acreedor te concede algo'; }
   }
 }
-export function makeSonda(t, rar = 0) { const r = rnd() < .12 * (1 + rar / 100) ? 2 : rnd() < .45 ? 1 : 0; const s = { u: nid(), sonda: 1, t: Math.max(1, Math.min(13, t)), bi: pick(['cala', 'jardin', 'ceniza', 'cosmos', 'cala', 'jardin', 'ceniza', 'cosmos', 'pecios', 'salinas', 'coral', 'costillar', 'fosa']), r: 0, mods: [] }; rarSonda(s, r); return s; }
+export function makeSonda(t, rar = 0) { const r = rnd() < .12 * (1 + rar / 100) ? 2 : rnd() < .45 ? 1 : 0; const s = { u: nid(), sonda: 1, t: Math.max(1, Math.min(13, t)), bi: pick(['paramo', 'barbecho', 'camposanto', 'cala', 'jardin', 'ceniza', 'cosmos', 'pecios', 'salinas', 'coral', 'costillar', 'fosa']), r: 0, mods: [] }; rarSonda(s, r); return s; }
 export function rarSonda(s, r) { s.r = r; s.mods = []; const n = [0, 2, 4][r], p = SMODS.slice(); for (let i = 0; i < n; i++) { const m = p.splice(ri(0, p.length - 1), 1)[0]; s.mods.push({ id: m.id, v: ri(...m.v) }); } }
-export function craftSonda(s, salt) { if (salt === 'carnada') { if ((s.bait || 0) >= 6) return null; s.bait = (s.bait || 0) + 1; return `+15% de enemigos (${s.bait}/6)`; } if (salt === 'gris' && s.r === 0) { rarSonda(s, 1); return 'Sonda mágica'; } if (salt === 'roja' && s.r < 2) { rarSonda(s, 2); return 'Sonda rara'; } if (salt === 'blanca' && s.r === 2) { rarSonda(s, 2); return 'Peligros nuevos'; } return null; }
+export function craftSonda(s, salt) { if (salt === 'carnada') { if ((s.bait || 0) >= 6) return null; s.bait = (s.bait || 0) + 1; return `+15% de enemigos (${s.bait}/6)`; } if (salt === 'gris' && s.r === 0) { rarSonda(s, 1); return 'Contrato mágico'; } if (salt === 'roja' && s.r < 2) { rarSonda(s, 2); return 'Contrato raro'; } if (salt === 'blanca' && s.r === 2) { rarSonda(s, 2); return 'Cláusulas nuevas'; } return null; }
 export const sondaBonus = s => s.mods.reduce((a, m) => a + SMODS.find(x => x.id === m.id).q, s.r * 6 + (s.bait || 0) * 2);
-export const sondaName = s => 'Sonda: ' + BIOMES[s.bi].n;
+export const sondaName = s => 'Contrato: ' + BIOMES[s.bi].n;

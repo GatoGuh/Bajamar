@@ -1,5 +1,6 @@
 // Motor de combate. No sabe nada de dibujo: emite eventos en `ev` y el resto los interpreta.
-import { MOBS, BOSSES, BIOMES, RMODS, SALTS, SKILLS, SUPS, SMODS, mobHp, mobDmg, xpFor, MAXLV, ELS } from './data.js';
+import { MOBS, BOSSES, BIOMES, RMODS, SALTS, SKILLS, SUPS, mobHp, mobDmg, xpFor, MAXLV, ELS } from './data.js';
+import { QUESTS, QU, learn, gemAt } from './story.js';
 import { Terrain } from './world.js';
 import { compute } from './stats.js';
 import { drop, makeSonda, rollUnique } from './items.js';
@@ -9,26 +10,37 @@ let EID = 1;
 export class World {
   constructor(h, z) {
     this.h = h; this.z = z; this.t = 0; this.ev = []; this.mobs = []; this.pr = []; this.ar = []; this.al = []; this.loot = []; this.obj = []; this.kills = 0; this.b = BIOMES[z.b];
-    this.ter = new Terrain(z.size, !!z.boss, { ...z, holes: !z.hub && ['cala', 'jardin', 'cosmos', 'ceniza'].includes(z.b) }); this.mod = {}; for (const m of z.mods || []) this.mod[m.id] = m.v; this.bon = z.bon || {};
+    this.ter = new Terrain(z.size, !!z.boss, { ...z, holes: !z.hub && ['cala', 'jardin', 'cosmos', 'ceniza', 'paramo', 'barbecho', 'camposanto'].includes(z.b) }); this.mod = {}; for (const m of z.mods || []) this.mod[m.id] = m.v; this.bon = z.bon || {};
     this.p = { x: this.ter.start.x, z: this.ter.start.z, a: Math.PI / 2, foam: 0, foamT: 0, pres: 0, presT: 0, cds: [0, 0, 0, 0], dash: 1, dashT: 0, act: null, inv: 0, vx: 0, vz: 0, pot: 3, potC: 0, still: 0, sw: 0, swT: 0, buff: {}, lp: 0, slow: 0, burn: 0, hits: 0, trig: 0, lastB: -99, shT: 0 };
-    this.recalc(); const p = this.p; p.life = this.C.life; p.sh = this.C.shield; p.br = this.C.breath; p.dash = this.C.dashN; this.calm = 1; this.fl = 0; this.rhythm(); this.lives = z.hub ? 1 : 3; if (!z.hub) this.populate();
+    this.recalc(); const p = this.p; p.life = this.C.life; p.sh = this.C.shield; p.br = this.C.breath; p.dash = this.C.dashN; this.calm = 1; this.fl = 0; this.rhythm(); this.deaths = 0; this.npc = []; if (!z.hub) this.populate();
   }
   recalc() { const o = this.C; this.C = compute(this.h); const p = this.p; if (o) { p.life = Math.min(p.life * (o.life !== this.C.life ? this.C.life / o.life : 1), this.C.life); p.sh = Math.min(p.sh, this.C.shield); p.br = Math.min(p.br, this.C.breath); p.foam = Math.min(p.foam, this.C.foamMax); } }
   emit(t, o) { this.ev.push({ t, ...o }); }
   // ---------- ritmo ----------
   // Campaña: pocos enemigos, duros y peligrosos. Sondas: grupos grandes que crecen con los modificadores que elijas.
-  rhythm() { const z = this.z, t = z.tier || 0, M = this.mod, S = this.C.S, k = (M.pack || 0) + (z.bait || 0) * 15 + (this.bon.pack || 0) + (t ? S.mapPack || 0 : 0); return this.dn = t ? { rooms: 1.75, n: [4, 6], hp: 1.2, dmg: 1.15, xp: 1.15, el: [1, 2.4, 6], tok: 4 + (t * .35 | 0), k: 1 + k / 100 } : { rooms: 1.25, num: z.num, n: z.lv < 4 ? [2, 3] : z.lv < 14 ? [2, 4] : [3, 4], hp: z.lv < 14 ? 2.8 : 2.6, dmg: 1.7, xp: z.num ? 3 * 35 / z.num : 3, el: [1, 1.9, 4], tok: z.lv < 8 ? 2 : 3, k: 1 }; }
+  rhythm() { const z = this.z, t = z.tier || 0, M = this.mod, S = this.C.S, k = (M.pack || 0) + (z.bait || 0) * 15 + (this.bon.pack || 0) + (t ? S.mapPack || 0 : 0); return this.dn = t ? { rooms: 1.75, n: [4, 6], hp: 1.2, dmg: 1.15, xp: 1.15, el: [1, 2.4, 6], tok: 4 + (t * .35 | 0), k: 1 + k / 100 } : { rooms: 1.25, num: z.num, n: z.lv < 3 ? [2, 3] : z.lv < 14 ? [2, 4] : [3, 4], hp: z.lv < 14 ? 2.8 : 2.6, dmg: 1.7, xp: z.num ? 72 / z.num : 1.7, el: [1, 1.9, 4], tok: z.lv < 8 ? 2 : 3, k: 1 }; }
   // ---------- población ----------
   populate() {
     const { ter: T, z, dn } = this, packs = Math.sqrt(dn.k), el = (1 + ((this.mod.elite || 0) + (this.bon.elite || 0)) / 100);
     T.rooms.forEach((r, i) => { if (i === 0 || (r.last && z.boss)) return; const n = Math.round((r.side ? .7 : 1) * dn.rooms * packs + rnd(.6)); for (let k = 0; k < n; k++) { const s = T.spot(r, 2), e = rnd() < .13 * el ? 2 : rnd() < .24 * el ? 1 : 0; this.pack(s, e); }
-      if (r.side || rnd() < .22) this.obj.push({ ...T.spot(r, 2.2), k: 'chest', r: 1.3 }); else if (rnd() < .3) this.obj.push({ ...T.spot(r, 2.2), k: 'shrine', r: 1.5, bf: pick(['furia', 'prisa', 'coraza', 'marea']) }); });
+      if (r.side || rnd() < .22) this.obj.push({ ...T.spot(r, 2.2), k: 'chest', r: 1.3 }); });
+    this.quests();
     const main = T.rooms.filter(r => !r.side); for (let i = 1; i < main.length; i++) { const a = main[i - 1], b = main[i]; if (i > 1 && (z.tier || rnd() < .45)) this.pack({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 0); }
     // campaña: completa con grupos sueltos y separados hasta el número previsto para la zona
     if (dn.num) { const R = T.rooms.filter((r, i) => i && !(r.last && z.boss)); for (let t = 0, i = 0; t < 400 && this.mobs.length < dn.num - 2; t++) { const s = T.spot(R[i++ % R.length], 2), gap = 8 - t * .015; if (this.mobs.every(m => Math.hypot(m.x - s.x, m.z - s.z) > gap)) this.pack(s, rnd() < .12 ? 1 : 0); } }
     if (z.boss) this.boss(z.boss, T.end); else if (z.size) this.pack({ x: T.end.x, z: T.end.z }, 2, 1);
+    if (z.act) { const s = T.start; this.obj.push({ x: s.x - 2.6, z: s.z - 1.6, k: 'hito', r: 2.2, ask: 'Ver los caminos', t: 'ca' }); if (this.h.done[z.id]) this.open(0); }
     if (z.tier && main.length > 4 && rnd() < .45) { const r = pick(main.slice(2, -1)); this.obj.push({ x: r.x, z: r.z, k: 'well', r: 1.8 }); }
   }
+  // misiones secundarias de la zona: objetos repartidos por salas distintas, o un enemigo con nombre
+  quests() {
+    const { ter: T, z, h } = this; if (!z.act) return; for (const q of QUESTS) { if (q.zone !== z.id || h.qd[q.id]) continue; const R = T.rooms.filter((r, i) => i && !r.last), sd = R.filter(r => r.side), L = q.num > 1 ? [...R].sort((a, b) => R.indexOf(a) - R.indexOf(b)) : [...sd, ...R.slice(R.length >> 1), ...R], n = q.num - (h.qs[q.id] || 0);
+      for (let i = 0; i < n; i++) { const r = q.num > 1 ? L[Math.min(L.length - 1, Math.floor((i + .5) * L.length / n))] : L[0], s = T.spot(r, 3); if (q.k === 'use') this.obj.push({ ...s, k: q.o, r: 2.4, q: q.id, ask: q.ask }); else { const m = this.mob(q.mob, r.x, r.z, 2, EID++); m.name = q.name; m.q = q.id; m.sc = 1.75; m.r = m.d.r * 1.6; m.mx *= 1.7; m.hp = m.mx; for (let j = 0; j < 3; j++) this.mob(q.mob, r.x + rnd(-3, 3), r.z + rnd(-3, 3), 0, m.g); } } }
+  }
+  // avance de una misión; al completarla el premio es inmediato y permanente
+  quest(id, n = 1) { const h = this.h, q = QU[id]; if (!q || h.qd[id]) return; h.qs[id] = (h.qs[id] || 0) + n; if (h.qs[id] >= q.num) { h.qd[id] = 1; if (q.pts) h.pts += q.pts; this.recalc(); this.emit('quest', { id, fin: 1 }); } else this.emit('quest', { id }); }
+  // abre el paso del final de la zona
+  open(d = 1.2) { const e = this.ter.end; this.done = 1; this.later(d, () => { this.obj.push({ x: e.x, z: e.z, k: 'portal', r: 2.4, arm: this.t + (d ? 1 : 0), ask: this.z.tier ? 'Volver al pueblo' : 1, exit: 1 }); if (d) this.emit('cleared', { boss: this.bossM?.boss.n }); }); }
   pack(s, el, guard, again) {
     const st = this.ter.start, dn = this.dn; if (Math.hypot(s.x - st.x, s.z - st.z) < 19) return; const k = pick(this.b.mobs), k2 = pick(this.b.mobs), big = MOBS[k].hp > 3, n = Math.max(1, Math.round((big ? (this.z.tier ? 2 : 1) : ri(...dn.n)) * Math.sqrt(dn.k))), g = EID++, bur = !guard && k === 'ahogado' && k2 === 'ahogado' && rnd() < .5;
     for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(.8), d = rnd(1, 1.6 + n * .28), m = this.mob(i < n * .65 ? k : k2, s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, el === 1 && i < 2 ? 1 : 0, g); if (bur) { m.bur = 1; m.hid = 1; } }
@@ -54,7 +66,7 @@ export class World {
     if (F.has('furnace') && this.t > (p.fuT || 0)) { p.fuT = this.t + .5; for (const m of this.mobs) if (!m.dead && D(m, p) < 4.5) this.dot(m, 'f', (this.C.sk[0]?.tot || 5) * .22, 1.2); }
     // movimiento
     let mx = I.mx || 0, mz = I.mz || 0; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; } const act = p.act;
-    let sp = C.move * (p.buff.prisa ? 1.3 : 1) * (1 + .04 * (p.swL || 0)) * (p.slow > 0 ? .65 : 1); if (act) sp *= act.mv; if (stun) sp = 0;
+    let sp = C.move * (1 + .04 * (p.swL || 0)) * (p.slow > 0 ? .65 : 1); if (act) sp *= act.mv; if (stun) sp = 0;
     if (p.pull) { p.pull.t -= dt; const q = p.pull, d = D(q, p) || 1; p.x += (q.x - p.x) / d * q.f * dt; p.z += (q.z - p.z) / d * q.f * dt; if (q.t <= 0 || d < 1.5) p.pull = null; }
     if (p.dsh) { const q = p.dsh; q.t -= dt; p.x += q.x * 13.2 * dt; p.z += q.z * 13.2 * dt; if (q.t <= 0) p.dsh = null; } else if (p.leap) { const q = p.leap; q.t += dt / q.d; const u = Math.min(1, q.t); p.x = q.x0 + (q.x1 - q.x0) * u; p.z = q.z0 + (q.z1 - q.z0) * u; p.y = Math.sin(u * Math.PI) * 3; if (u >= 1) { p.y = 0; p.leap = null; this.blast(p.x, p.z, q.sk.area, q.sk, q.m, 'slam'); this.wave(q.sk, p.a, q.m); } } else if (ml > .12) { p.x += mx * sp * dt; p.z += mz * sp * dt; if (!act) p.a = Math.atan2(mz, mx); }
     p.mv = ml > .12 ? sp * Math.min(1, ml) : 0; if (this.calm && (p.mv || p.act)) { this.calm = 0; p.inv = Math.max(p.inv, 1.5); } p.still = p.mv ? 0 : p.still + dt; if (!p.leap) for (let i = 0; i < 3 && T.push(p, .55); i++); if (T.sdf(p.x, p.z) < -1.5) { p.x = p.lx ?? T.start.x; p.z = p.lz ?? T.start.z; } else if (T.sdf(p.x, p.z) > .6) { p.lx = p.x; p.lz = p.z; }
@@ -66,7 +78,7 @@ export class World {
     // objetos del suelo
     for (const l of this.loot) if (!l.got && l.t < this.t) { const d = D(l, p); if (d < (l.mag || 1.5)) { if (this.onTake && this.onTake(l) === false) continue; l.got = 1; } }
     if (this.loot.some(l => l.got)) this.loot = this.loot.filter(l => !l.got);
-    for (const o of this.obj) if (!o.used && D(o, p) < o.r + .4) this.useObj(o); this.wellT?.(dt);
+    for (const o of this.obj) if (!o.used && !o.ask && D(o, p) < o.r + .4) this.useObj(o); this.wellT?.(dt);
   }
   later(d, f) { (this.lt ||= []).push({ t: this.t + d, f }); }
   heal(v) { if (this.C.life > 1) this.p.life = Math.min(this.C.life, this.p.life + v); }
@@ -81,7 +93,7 @@ export class World {
     if (k === 'flicker') { const t0 = aim ? this.near(p.x + aim.x * 5, p.z + aim.z * 5, sk.s.range) : this.near(p.x, p.z, sk.s.range); if (!t0) return false; if (p.cds[i] > 0) { if (p.foam > 0) p.foam--; else if (C.F.has('fangStep') && (C.life > 1 ? p.life > C.life * .15 : p.sh > C.shield * .15)) this.lose(Math.max(C.life, C.shield) * .05, 1); else return false; } p.cds[i] = Math.max(p.cds[i], sk.cd); this.pay(sk);
       p.pres = Math.min(C.presMax, p.pres + 1); p.presT = 2.4; const self = Math.max(C.life, C.shield) * .0085 * p.pres * Math.max(.1, 1 - (C.S.presRed || 0) / 100) * (C.F.has('deepSick') ? 1.6 : 1); if (C.F.has('blackPearl')) { if (C.life > 1) p.life = Math.max(1, p.life - self); else p.sh = Math.max(1, p.sh - self); } else this.lose(self, 1); if (p.dead) return true;
       p.a = Math.atan2(t0.z - p.z, t0.x - p.x); const n = 1 + (p.pres >> 1) + (C.F.has('fangStep') ? 2 : 0); p.flk = { sk, n, t: 0, i: 0, dt: .55 / sk.spd / (1 + n * .45), seen: new Set(), first: t0, m: 1 + .12 * p.pres }; this.emit('flickStart', { pres: p.pres }); return true; }
-    if (p.cds[i] > 0) return false; if (sk.cd) p.cds[i] = sk.cd; this.pay(sk); p.a = a; let dist = tg ? D(tg, p) : aim ? (aim.d || 1) * (sk.s.range || 5) : Math.min(6, sk.s.range || 5); dist = Math.min(dist, sk.s.range || 9); const sp = sk.spd * (p.buff.prisa ? 1.25 : 1) * (p.buff.feast ? 1.2 : 1) * (p.buff.bell ? 1 + p.bell / 100 : 1) * (C.F.has('foamSpeed') ? 1 + p.foam * .03 : 1) * (p.slow > 0 ? .8 : 1), dur = 1 / sp;
+    if (p.cds[i] > 0) return false; if (sk.cd) p.cds[i] = sk.cd; this.pay(sk); p.a = a; let dist = tg ? D(tg, p) : aim ? (aim.d || 1) * (sk.s.range || 5) : Math.min(6, sk.s.range || 5); dist = Math.min(dist, sk.s.range || 9); const sp = sk.spd * (p.buff.feast ? 1.2 : 1) * (p.buff.bell ? 1 + p.bell / 100 : 1) * (C.F.has('foamSpeed') ? 1 + p.foam * .03 : 1) * (p.slow > 0 ? .8 : 1), dur = 1 / sp;
     const mel = k === 'cone' || k === 'slam', fr = k === 'spin' ? 0 : k === 'cone' ? .36 : .42; if (mel) { p.cb = this.t - (p.cbT || -9) < dur + .7 ? (p.cb || 0) + 1 : 0; p.cbT = this.t; }
     p.act = { sk, i, a, n: mel ? p.cb : 0, tx: p.x + Math.cos(a) * dist, tz: p.z + Math.sin(a) * dist, t: 0, dur, at: dur * (k === 'cone' ? fr - .045 : fr), m: 1, mv: k === 'spin' ? .85 : mel ? 0 : k === 'leap' ? 0 : sk.tags.includes('proyectil') || k === 'chain' ? .6 : .3 };
     // paso corto hacia el objetivo para que el golpe llegue
@@ -119,7 +131,7 @@ export class World {
   // ---------- daño al enemigo ----------
   hit(o, sk, m = 1, src, hx, hz) {
     if (o.dead || o.hid) return; const p = this.p, C = this.C, F = C.F, d = Math.hypot(o.x - p.x, o.z - p.z); o.awake = 1;
-    if (p.buff.grito) m *= 1.25; if (p.buff.furia) m *= 1.4; if (p.buff.sal) m *= 1.35; if (F.has('bossMore') && o.el >= 1) m *= 1.3; if (F.has('dragnet')) { if (this.t > (this.dgT || 0)) { this.dgT = this.t + .2; this.dgN = 0; for (const q of this.mobs) if (!q.dead && !q.hid && D(q, p) < 6) this.dgN++; } m *= 1 + Math.min(.6, this.dgN * .05); } if (F.has('nearMore') && d < 4 + o.r) m *= 1.3; if (F.has('lure') && d < 3.5 + o.r) m *= 1.3; if (F.has('closeRange')) m *= d < 8 ? 1.8 - .8 * clamp((d - 1.5) / 6.5, 0, 1) : .8; if (F.has('lowLife')) m *= 1 + .4 * (1 - p.life / C.life); if (F.has('fullBreath') && p.br > C.breath * .7) m *= 1.28; if (F.has('calm')) m *= p.still > .4 ? 1.35 : .9; if (F.has('choir')) m *= 1 + Math.min(.4, .05 * this.al.filter(a => a.k !== 'mine').length); if (C.S.foamDmg) m *= 1 + C.S.foamDmg / 100 * p.foam;
+    if (p.buff.grito) m *= 1.25; if (p.buff.sal) m *= 1.35; if (F.has('bossMore') && o.el >= 1) m *= 1.3; if (F.has('dragnet')) { if (this.t > (this.dgT || 0)) { this.dgT = this.t + .2; this.dgN = 0; for (const q of this.mobs) if (!q.dead && !q.hid && D(q, p) < 6) this.dgN++; } m *= 1 + Math.min(.6, this.dgN * .05); } if (F.has('nearMore') && d < 4 + o.r) m *= 1.3; if (F.has('lure') && d < 3.5 + o.r) m *= 1.3; if (F.has('closeRange')) m *= d < 8 ? 1.8 - .8 * clamp((d - 1.5) / 6.5, 0, 1) : .8; if (F.has('lowLife')) m *= 1 + .4 * (1 - p.life / C.life); if (F.has('fullBreath') && p.br > C.breath * .7) m *= 1.28; if (F.has('calm')) m *= p.still > .4 ? 1.35 : .9; if (F.has('choir')) m *= 1 + Math.min(.4, .05 * this.al.filter(a => a.k !== 'mine').length); if (C.S.foamDmg) m *= 1 + C.S.foamDmg / 100 * p.foam;
     let dd = sk.d; if (F.has('compass') && p.cmE) { dd = { p: 0, f: 0, c: 0, l: 0 }; dd[p.cmE] = sk.tot * 1.35; }
     const crit = sk.crit > 0 && (chance(sk.crit) || (F.has('firstCrit') && !o.touched)); o.touched = 1; if (crit) m *= sk.cm; m *= rnd(.9, 1.1); const pen = F.has('pen') ? 20 : 0, res = 1 - Math.max(-20, o.res - pen) / 100, pm = 1 - (o.d.arm || 0) * .8 - (o.mods.includes('blindado') ? .25 : 0); if (o.sk > 0) m *= 1 + o.skA; if (o.stg) m *= 1.25;
     const f = { p: dd.p * m * pm, f: dd.f * m * res, c: dd.c * m * res, l: dd.l * m * res }, tot = f.p + f.f + f.c + f.l; if (!(tot > 0)) return;
@@ -147,21 +159,22 @@ export class World {
     const boom = (r, v, e) => { this.emit('blast', { x: o.x, z: o.z, r, fx: 'boom', el: e }); this.later(.05, () => { for (const q of this.mobs) if (!q.dead && Math.hypot(q.x - o.x, q.z - o.z) < r + q.r) { q.hp -= v; q.fl = .1; q.awake = 1; if (q.hp <= 0) this.kill(q, null); } }); };
     if (F.has('setBrasa') && o.bu > 0 && o.buT > 0) boom(2.8, o.mx * .12, 'f'); if (F.has('setEscarcha') && o.fz > 0) boom(3, o.mx * .16, 'c'); if (sk?.corpse) boom(2.5, o.mx * sk.corpse / 100, 'f'); if (o.mods.includes('volatil') || (this.mod.boom && !o.boss && chance(35))) this.tele({ sh: 'circle', x: o.x, z: o.z, r: 2.6, d: 1, dmg: o.dmg * 1.4, e: 'f' });
     // experiencia y botín
-    const l = this.z.lv, dl = Math.max(0, h.lv - l - 3), xp = 2.1 * (o.boss ? 1 : this.dn.xp) * Math.pow(l, 1.15) * Math.pow(1.045, l) * o.d.xp * [1, 2.6, 7, 3][o.el] * Math.pow(.86, dl) * (1 + (C.S.xpP || 0) / 100); this.xp(xp); if (!this.nodrop) this.drops(o);
-    if (o.boss || (o.guard && !this.z.boss)) { this.done = 1; const e = this.ter.end; this.later(1.2, () => { this.obj.push({ x: e.x, z: e.z, k: 'portal', r: 1.2, arm: this.t + 1.5 }); this.emit('cleared', { boss: o.boss?.n }); }); if (o.boss) for (const q of this.mobs) if (!q.dead) { q.hid = 0; q.hp = 0; this.kill(q, null); } }
+    const l = this.z.lv, dl = Math.max(0, h.lv - l - 3), xp = 2.1 * (o.boss ? 1 : this.dn.xp) * Math.pow(l, 1.15) * Math.pow(1.045, l) * o.d.xp * [1, 2.6, 7, 3][o.el] * Math.pow(.86, dl) * (1 + (C.S.xpP || 0) / 100); this.xp(xp); if (!this.nodrop) this.drops(o); if (o.q) this.quest(o.q);
+    if (o.boss || (o.guard && !this.z.boss)) { if (!this.done) this.open(); if (o.boss) for (const q of this.mobs) if (!q.dead) { q.hid = 0; q.hp = 0; this.kill(q, null); } }
   }
-  xp(v) { const h = this.h; if (h.lv >= MAXLV) return; h.xp += v; while (h.xp >= xpFor(h.lv) && h.lv < MAXLV) { h.xp -= xpFor(h.lv); h.lv++; h.pts++; if (h.lv % 2 === 0) h.pend.push(h.lv % 4 === 0 ? 'sk' : 'sup'); this.recalc(); const p = this.p; p.life = this.C.life; p.br = this.C.breath; p.sh = this.C.shield; this.emit('level', { lv: h.lv }); } }
+  xp(v) { const h = this.h; if (h.lv >= MAXLV) return; h.xp += v; while (h.xp >= xpFor(h.lv) && h.lv < MAXLV) { h.xp -= xpFor(h.lv); h.lv++; h.pts++; const gk = gemAt(h.lv), gm = gk && learn(h, gk, null, this.C.sockets); if (gm) this.emit('learn', gm); this.recalc(); const p = this.p; p.life = this.C.life; p.br = this.C.breath; p.sh = this.C.shield; this.emit('level', { lv: h.lv }); } }
   put(o, l) { const a = rnd(TAU), d = rnd(.4, 1.7), e = { x: o.x + Math.cos(a) * d, z: o.z + Math.sin(a) * d }; this.ter.push(e, .5); this.loot.push({ id: EID++, ...e, t: this.t + .5, ox: o.x, oz: o.z, b: this.t, ...l }); }
   drops(o, k = 1) {
-    const S = this.C.S, B = this.bon, z = this.z, q = (1 + ((S.quant || 0) + (B.quant || 0) + (z.q || 0) + (this.p.swL || 0) * 5) / 100) * k, rar = (S.rarity || 0) + (B.rarity || 0) + (z.q || 0) * .8, lv = z.lv, ca = !z.tier && !z.hub, e0 = Math.min(1, (lv - 1) / 18), rf = ca ? .22 + .6 * e0 : 1, dl = o.el === 3 || !o.id ? 1 : ca ? .8 + .6 * e0 : this.dn.xp * .85, n = [.15 * dl, .5 * dl, ca ? 1.5 + .5 * e0 : 2.2 * Math.sqrt(dl), 7][o.el] * q, biome = z.b === 'playa' ? 'coral' : z.b, vest = B.vest || 0; let c = Math.floor(n) + (rnd() < n % 1 ? 1 : 0);
+    const S = this.C.S, B = this.bon, z = this.z, q = (1 + ((S.quant || 0) + (B.quant || 0) + (z.q || 0) + (this.p.swL || 0) * 5) / 100) * k, rar = (S.rarity || 0) + (B.rarity || 0) + (z.q || 0) * .8, lv = z.lv, ca = !z.tier && !z.hub, e0 = Math.min(1, (lv - 1) / 18), rf = ca ? .22 + .6 * e0 : 1, dl = o.el === 3 || !o.id ? 1 : ca ? .8 + .6 * e0 : this.dn.xp * .85, n = [.15 * dl, .5 * dl, ca ? 1.5 + .5 * e0 : 2.2 * Math.sqrt(dl), 7][o.el] * q, biome = z.b === 'playa' ? 'coral' : z.b === 'paramo' ? 'coral' : z.b, vest = B.vest || 0; let c = Math.floor(n) + (rnd() < n % 1 ? 1 : 0);
     while (c-- > 0) { const it = drop(lv, { rar: rar + [0, 40, 90, 160][o.el], vest, biome, boss: o.boss && o.k, rf, fam: this.C.w.fam, minR: o.boss && c < 2 ? 2 : o.el === 2 && c === 0 ? 1 : 0 }); this.put(o, { it }); }
     const sn = [.035 * dl, .16 * dl, .8 * Math.sqrt(dl), 3][o.el] * q * (ca && !o.boss ? .4 + .4 * e0 : 1) * (1 + (B.salt || 0) / 100); c = Math.floor(sn) + (rnd() < sn % 1 ? 1 : 0); while (c-- > 0) this.put(o, { salt: wpick(Object.entries(SALTS), e => e[0] === 'carnada' ? (z.tier ? e[1].w : 0) : e[1].w * (lv < 6 && e[1].w < 12 ? .2 : 1))[0], mag: 3 }); if (rnd() < .3 * q * dl || o.el > 1) this.put(o, { gold: Math.ceil((2 + lv * .5) * rnd(.6, 1.5) * [1, 2, 5, 20][o.el]), mag: 4 });
     if (o.el >= 1 && rnd() < [.0, .03, .14, .6][o.el] * q) { const h = this.h, a = SKILLS.filter(s => !h.sk.includes(s.id)).map(s => ['sk', s.id]), b = SUPS.filter(s => !h.sup.includes(s.id)).map(s => ['sup', s.id]), all = [...a, ...b]; if (all.length) this.put(o, { gem: pick(all), mag: 2.5 }); }
     if (z.tier) { const c2 = [.007, .03, .28, 1.4][o.el] * q; let k2 = Math.floor(c2) + (rnd() < c2 % 1 ? 1 : 0); while (k2-- > 0) this.put(o, { sonda: makeSonda(z.tier + (rnd() < .38 ? 1 : rnd() < .5 ? 0 : -1), rar), mag: 2.5 }); }
   }
   useObj(o) {
-    if (o.k.startsWith("st_")) return;
-    if (o.arm > this.t) return; if (o.k === 'chest') { o.used = 1; this.emit('chest', { x: o.x, z: o.z }); this.drops({ x: o.x, z: o.z, el: 2 }, 1.5); } else if (o.k === 'shrine') { o.used = 1; this.p.buff[o.bf] = 22; if (o.bf === 'marea') { this.foam(9); this.p.br = this.C.breath; } this.emit('shrine', { x: o.x, z: o.z, bf: o.bf }); } else if (o.k === 'portal') { o.used = 1; this.emit('exit', {}); }
+    if (o.used || o.k.startsWith('st_') || o.k === 'hito') return;
+    if (o.q) { o.used = 1; o.at = this.t; this.emit('qobj', { x: o.x, z: o.z, k: o.k, id: o.q }); this.quest(o.q); const q = QU[o.q], g = EID++; this.later(.7, () => { for (let i = 0; i < q.amb; i++) { const a = i / q.amb * TAU + rnd(.5), e = { x: o.x + Math.cos(a) * rnd(3, 4.6), z: o.z + Math.sin(a) * rnd(3, 4.6) }; for (let j = 0; j < 8 && this.ter.push(e, 1); j++); const m = this.mob(pick(this.b.mobs.filter(k => MOBS[k].hp < 3)), e.x, e.z, q.amb > 5 && !i ? 1 : 0, g); m.awake = 1; m.rise = 1.1; this.emit('rise', { x: e.x, z: e.z }); } }); return; }
+    if (o.arm > this.t) return; if (o.k === 'chest') { o.used = 1; this.emit('chest', { x: o.x, z: o.z }); this.drops({ x: o.x, z: o.z, el: 2 }, 1.5); } else if (o.k === 'portal') this.emit('exit', {});
     else if (o.k === 'well') { o.used = 1; o.on = 1; this.emit('well', { x: o.x, z: o.z }); let n = 0, t = 0; this.wellT = dt => { t -= dt; if (t <= 0 && n < 5) { t = 4; n++; for (let i = 0; i < 9; i++) { const a = rnd(TAU), e = { x: o.x + Math.cos(a) * rnd(6, 8), z: o.z + Math.sin(a) * rnd(6, 8) }; this.ter.push(e, 1); const m = this.mob(pick(this.b.mobs), e.x, e.z, i === 0 ? 1 : 0, -o.x); m.awake = 1; m.well = 1; this.emit('spawn', { x: e.x, z: e.z }); } } if (n >= 5 && !this.mobs.some(m => m.well && !m.dead)) { this.wellT = null; o.on = 0; o.open = 1; this.emit('chest', { x: o.x, z: o.z }); this.drops({ x: o.x, z: o.z, el: 3, k: 'x' }, .8); } }; }
   }
   // ---------- daño al jugador ----------
@@ -169,12 +182,12 @@ export class World {
   lose(v, self) { const p = this.p, C = this.C; if (p.sh > 0) { const s = Math.min(p.sh, v); p.sh -= s; v -= s; } if (C.life <= 1 && p.sh > 0) return; p.life -= v; if (p.life <= 0) this.die(self); }
   hurt(v, e, src, melee) {
     const p = this.p, C = this.C, F = C.F; if (p.dead || p.inv > 0) return; if (src && chance(this.mod.crit || 0)) v *= 1.5; if (chance(C.evaCh * 100)) { this.emit('evade', {}); if (F.has('evadeFoam')) this.foam(1); return; }
-    if (e === 'p' || F.has('armorEle')) { const r = C.armor / (C.armor + v * 9); v *= 1 - Math.min(.75, r * (e === 'p' ? 1 : .5)); } if (e !== 'p') v *= 1 - C.res[e] / 100; v *= C.taken; if (p.buff.coraza) v *= .6; if (F.has('calm') && p.still > .4) v *= .8; if (F.has('minionShare') && this.al.some(a => a.k === 'fish')) v *= .8;
+    if (e === 'p' || F.has('armorEle')) { const r = C.armor / (C.armor + v * 9); v *= 1 - Math.min(.75, r * (e === 'p' ? 1 : .5)); } if (e !== 'p') v *= 1 - C.res[e] / 100; v *= C.taken; if (F.has('calm') && p.still > .4) v *= .8; if (F.has('minionShare') && this.al.some(a => a.k === 'fish')) v *= .8;
     if (F.has('breathTank')) { const b = Math.min(p.br, v * .4); p.br -= b; v -= b; } p.shT = this.t + 3; p.act?.sk.s.k === 'spin' || 0; this.emit('hurt', { v, e, f: v / (C.life + C.shield), a: src ? Math.atan2(src.z - p.z, src.x - p.x) : p.a, mel: melee }); this.took = (this.took || 0) + v; if (src && src.mods?.includes('vampiro')) src.hp = Math.min(src.mx, src.hp + src.mx * .06);
     if (e === 'c') p.slow = Math.max(p.slow, .9); if (e === 'f') { p.burn = v * .18; p.burnT = 2; } if (melee && C.thorns && src && !src.dead) { const L = F.has('setCoral') ? this.mobs.filter(m => !m.dead && D(m, p) < 3.5) : [src]; for (const m of L) { m.hp -= C.thorns; m.fl = .1; if (m.hp <= 0) this.kill(m, null); } } this.lose(v);
   }
-  die() { const p = this.p, C = this.C; if (p.dead) return; if (C.F.has('lastBreath') && this.t - p.lastB > 60) { p.lastB = this.t; p.life = 1; if (C.life <= 1) p.sh = C.shield * .2; p.inv = 3; this.emit('lastbreath', {}); return; } p.life = 0; p.dead = 1; p.act = p.flk = p.leap = p.dsh = null; p.y = 0; this.lives--; this.h.deaths++; this.emit('dead', { x: p.x, z: p.z }); }
-  revive() { const p = this.p, s = this.ter.start; Object.assign(p, { dead: 0, x: s.x, z: s.z, life: this.C.life, sh: this.C.shield, br: this.C.breath, inv: 2.5, foam: 0, pres: 0, burn: 0, pot: 3, pull: null, fz: 0 }); this.pr = this.pr.filter(q => !q.foe); this.ar = this.ar.filter(a => a.k !== 'tele'); for (const m of this.mobs) if (!m.boss) { if (D(m, p) < 14) m.st = 2; } else { m.hp = Math.min(m.mx, m.hp + m.mx * .3); m.awake = 0; } }
+  die() { const p = this.p, C = this.C; if (p.dead) return; if (C.F.has('lastBreath') && this.t - p.lastB > 60) { p.lastB = this.t; p.life = 1; if (C.life <= 1) p.sh = C.shield * .2; p.inv = 3; this.emit('lastbreath', {}); return; } p.life = 0; p.dead = 1; p.act = p.flk = p.leap = p.dsh = null; p.y = 0; this.deaths++; this.h.deaths++; this.emit('dead', { x: p.x, z: p.z }); }
+  revive() { const p = this.p, s = this.ter.start; Object.assign(p, { dead: 0, x: s.x, z: s.z, life: this.C.life, sh: this.C.shield, br: this.C.breath, inv: 2.5, foam: 0, pres: 0, burn: 0, pot: 3, pull: null, fz: 0 }); this.pr = this.pr.filter(q => !q.foe); this.ar = this.ar.filter(a => a.k !== 'tele'); for (const m of this.mobs) if (!m.boss) { if (D(m, p) < 14) m.st = 2; } else { m.hp = m.mx; m.awake = m.p2 = m.hid = m.w = m.poi = m.stg = m.st = 0; m.chg = null; m.x = this.ter.end.x; m.z = this.ter.end.z; } this.calm = 1; }
   // ---------- mundo ----------
   world(dt) {
     const { p, ter: T, C } = this; if (this.lt) { const l = this.lt; this.lt = []; for (const q of l) if (q.t <= this.t) q.f(); else this.lt.push(q); }

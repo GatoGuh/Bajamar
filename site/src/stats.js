@@ -1,5 +1,6 @@
 // Convierte un héroe (clase, árbol, equipo, gemas) en números finales. Lo usan el juego y el simulador de balance.
-import { CLASSES, TREE, VEST, UNI, SK, SU, STARS, BASE, supOk, wepDmg } from './data.js';
+import { CLASSES, TREE, VEST, UNI, SK, SU, STARS, supOk, wepDmg } from './data.js';
+import { QUESTS } from './story.js';
 import { itemStats } from './items.js';
 import { clamp } from './rng.js';
 export const sockets = (lv, fl) => (lv >= 24 ? 4 : lv >= 12 ? 3 : lv >= 5 ? 2 : 1) + (fl?.has('extraSocket') ? 1 : 0);
@@ -7,7 +8,8 @@ export function compute(h) {
   const S = {}, F = new Set(), add = m => { for (const k in m) if (typeof m[k] === 'number') S[k] = (S[k] || 0) + m[k]; }, c = CLASSES[h.cls];
   add(c.m); for (const i of h.tree) { const n = TREE[i]; if (!n) continue; add(n.m || {}); n.f?.forEach(f => F.add(f)); }
   if (h.asc) { const a = c.asc.find(a => a.id === h.asc); (h.ascN || []).forEach(i => { const n = a.nodes[i]; add(n[2]); for (const f of n.slice(3)) F.add(f); }); }
-  for (const s in h.stars || {}) { const st = STARS.find(x => x.id === s); for (let i = 0; i < h.stars[s]; i++) add(st.m); }
+  for (const s in h.stars || {}) { const st = STARS.find(x => x.id === s); if (st) for (let i = 0; i < h.stars[s]; i++) add(st.m); }
+  for (const q of QUESTS) if (h.qd?.[q.id] && q.m) add(q.m);
   let w = { d: wepDmg(1) * .5, aps: 1, crit: 5, fam: 'fist' }; const vc = {};
   for (const s in h.eq) {
     const it = h.eq[s]; if (!it) continue; let o = itemStats(it);
@@ -57,4 +59,4 @@ export function calcSkill(b, C, ns, h) {
   const cr = 1 + o.crit / 100 * (o.cm - 1), rate = s.k === 'cry' ? 0 : dot ? o.max * .7 : s.k === 'summon' ? o.max * 1.1 : s.k === 'turret' ? o.max * 1.4 * o.shots : s.k === 'orb' ? o.spd * s.dur / s.tick * .55 * Math.max(1, o.proj * .6) : s.k === 'rain' ? o.spd * o.n * .33 : s.k === 'proj' ? o.spd * (s.spread ? Math.max(1, o.proj * .45) : 1 + (o.proj - 1) * .35) : s.k === 'flicker' ? o.spd * 2.4 : s.cd ? Math.min(o.spd, 1 / o.cd) : o.spd;
   o.dps = o.tot * cr * rate * (1 + o.echo * .55); return o;
 }
-export const newHero = (cls, name) => { const c = CLASSES[cls]; return { v: 1, cls, name: name || c.n, lv: 1, xp: 0, pts: 0, tree: [TREE.findIndex(n => n.k === 9 && n.s === c.start)], asc: null, ascN: [], ascP: 0, eq: {}, inv: [], stash: [], sk: [...c.sk], sup: [...c.sup], bar: [{ s: c.sk[0], sup: [] }, { s: c.sk[1], sup: [] }, null, null], gold: 0, salts: { gris: 2 }, zone: 0, done: {}, chart: null, sondas: [], stars: {}, kills: 0, deaths: 0, time: 0, pend: [] }; };
+export const newHero = (cls, name) => { const c = CLASSES[cls]; return { v: 2, cls, name: name || c.n, lv: 1, xp: 0, pts: 0, tree: [TREE.findIndex(n => n.k === 9 && n.s === c.start)], asc: null, ascN: [], ascP: 0, eq: {}, inv: [], stash: [], sk: [...c.sk], sup: [...c.sup], bar: [{ s: c.sk[0], sup: [] }, { s: c.sk[1], sup: [] }, null, null], gold: 0, salts: { gris: 2 }, act: 1, done: {}, way: { a1: 1 }, qd: {}, qs: {}, met: {}, chart: null, sondas: [], stars: {}, kills: 0, deaths: 0, time: 0 }; };
