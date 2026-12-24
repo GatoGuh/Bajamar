@@ -2,7 +2,7 @@
 @font-face{font-family:Grenze;src:url(ui/g5.woff2) format("woff2");font-weight:400 600}
 @font-face{font-family:Grenze;src:url(ui/g7.woff2) format("woff2");font-weight:700 900}
 /* papel y tinta en los paneles; hierro y lacre sobre el juego */
-:root{--bo:#ddd3bd;--dim:#a89a80;--go:#e0c48a;--ve:#f0cf8a;--ln:#3a2f22;--ti:#2a1a0d;--ti2:#6d5438;--rub:#8e1a12;--u:1;--s:1;color-scheme:dark}
+:root{--bo:#ddd3bd;--dim:#a89a80;--go:#e0c48a;--ve:#f0cf8a;--ln:#3a2f22;--ti:#2a1a0d;--ti2:#594127;--rub:#8e1a12;--u:1;--s:1;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#080504;overflow:hidden;touch-action:none;overscroll-behavior:none}
 body{font:500 16px/1.22 Grenze,Georgia,serif;color:var(--bo)}
@@ -57,3 +57,5 @@ label.op{display:flex;justify-content:space-between;align-items:center;gap:10px;
 #load{position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,#5a1a10,#0b0605 60%);display:grid;place-content:center;justify-items:center;text-align:center;gap:4px;z-index:9;transition:opacity .7s}#load img{width:min(52vmin*1.6,480px);max-width:70%}#load .bar{width:300px;height:14px;border:1px solid #6a4a2c;background:#020506}#load .bar i{background:linear-gradient(#d8483c,#6d0f12);transform:scaleX(0);transition:transform .2s}
 @media (prefers-reduced-motion:reduce){.tap,#lv.pt{animation:none}}
 #panel .tg{flex-wrap:nowrap;gap:4px}#panel [data-a=mode]{font-size:14.5px;border-width:9px 12px;min-height:34px;padding:0;white-space:nowrap}
+
+#hud.hub #skills{display:none}#hud.talk>*{visibility:hidden}
