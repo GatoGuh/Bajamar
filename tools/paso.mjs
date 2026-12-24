@@ -1,0 +1,7 @@
+// ¿Cabe el héroe de principio a fin? Recorre el mapa en una rejilla fina con su radio real.
+import { World } from '../site/src/sim.js'; import * as D from '../site/src/data.js'; import { newHero } from '../site/src/stats.js';
+const S = .5, N = 352, h = newHero('rompe'); let bad = 0, tot = 0, side = 0;
+for (let k = 0; k < (+process.argv[2] || 25); k++) for (const z of D.ACT) { const w = new World(h, { ...z }), T = w.ter, seen = new Uint8Array(N * N), q = [], at = (x, y) => ((y + 88) / S | 0) * N + ((x + 88) / S | 0), blk = w.obj.filter(o => o.q || o.k === 'hito').map(o => [o.x, o.z, (o.k === 'q_granero' ? 2.6 : o.k === 'hito' ? .6 : .95) + .55]);
+  q.push(at(T.start.x, T.start.z)); seen[q[0]] = 1; for (let i = 0; i < q.length; i++) { const c = q[i]; for (const o of [c - 1, c + 1, c - N, c + N]) { if (o < 0 || o >= N * N || seen[o]) continue; const x = (o % N + .5) * S - 88, y = ((o / N | 0) + .5) * S - 88; if (T.sdf(x, y) < .53 || blk.some(b => Math.hypot(b[0] - x, b[1] - y) < b[2])) continue; seen[o] = 1; q.push(o); } }
+  const ok = r => { for (let a = 0; a < 6.28; a += .3) for (const f of [.1, .4, .6]) if (seen[at(r.x + Math.cos(a) * r.r * f, r.z + Math.sin(a) * r.r * f)]) return 1; return 0; }; tot++; const b = T.rooms.filter(r => !ok(r)); if (b.some(r => !r.side)) { bad++; console.log(z.id, 'cortado'); } else if (b.length) side++; }
+console.log('mapas', tot, 'cortados', bad, 'con sala lateral inaccesible', side);

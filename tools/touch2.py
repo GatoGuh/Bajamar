@@ -18,7 +18,7 @@ def js(pg):
     print('audio',pg.evaluate("async()=>(await import('./src/audio.js')).state()"))
     tap('#bmenu');print('bolsa',st());pg.wait_for_timeout(500);t0=pg.evaluate("__g.R.turn");T('touchStart',[(1,250,200)]);T('touchMove',[(1,310,200)]);T('touchEnd',[]);print('gira',t0,'->',pg.evaluate("__g.R.turn"))
     for t in('sk','tr','as'): tap(f'#tabs [data-v={t}]');print(st()[3],end=' ')
-    tap('#tabs .x');print('cerrado',st());tap('#bopt');tap('#modal [data-a=fn][data-v="0"]');pg.wait_for_timeout(1500);print('faro',st());m=pg.evaluate("!document.querySelector('#modal').hidden&&document.querySelector('#modal').innerText.slice(0,40)");print('modal',m)
+    tap('#tabs .x');print('cerrado',st());pg.evaluate("import('./src/story.js').then(S=>__g.go({...S.ZONE.a1}))");pg.wait_for_timeout(2500);print('zona',st());tap('#bopt');tap('#modal [data-a=fn][data-v="0"]');pg.wait_for_timeout(1500);print('pueblo',st());m=pg.evaluate("!document.querySelector('#modal').hidden&&document.querySelector('#modal').innerText.slice(0,40)");print('modal',m)
     tap('#bopt');tap('#modal [data-a=fn][data-v="1"]');pg.wait_for_timeout(1800);print('menu',st());pg.screenshot(path='/tmp/t3.png');tap('[data-c=del]');pg.screenshot(path='/tmp/t4.png');tap('#modal .bad');pg.wait_for_timeout(600);print('borrado',st())
     print(pg.evaluate("()=>{const i=__g.R.R.info;i.autoReset=false;i.reset();__g.R.menu().frame(.016,'cls');const r='menu draw '+i.render.calls+' tris '+i.render.triangles;i.autoReset=true;return r}"))
 shot.run('site/index.html',None,W,H,js,500,touch=True)

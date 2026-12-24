@@ -15,7 +15,7 @@ export function play(h, z, max = 240, loot) {
     for (const a of w.ar) if (a.k === 'tele' && !a.vis && a.t > .28 && w.inTele(a, p)) { const b = Math.atan2(p.z - a.z, p.x - a.x) + (a.sh === 'line' || a.sh === 'cone' ? 1.5 : 0); I.mx = Math.cos(b); I.mz = Math.sin(b); if (a.d - a.t < .3 && a.id % 4) I.dash = 1; break; }
     if ((w.C.life > 1 ? p.life / w.C.life : p.sh / w.C.shield) < .45) I.pot = 1; if (Math.hypot(p.x - lx, p.z - lz) < .02) { if (++stuck > 40) { const a = Math.random() * 6.3; I.mx = Math.cos(a); I.mz = Math.sin(a); I.dash = 1; if (stuck > 55) { stuck = 0; pi = Math.max(1, pi - 1); } } } else stuck = Math.max(0, stuck - 2); lx = p.x; lz = p.z; w.step(DT, I);
   }
-  return { ok: !!w.done, t: w.t, deaths: w.deaths, kills: w.kills, dps: (w.dmgT || 0) / w.t, took: (w.took || 0) / w.t, left: w.mobs.filter(m => !m.dead).length, C: w.C };
+  return { w, pi, ok: !!w.done, t: w.t, deaths: w.deaths, kills: w.kills, dps: (w.dmgT || 0) / w.t, took: (w.took || 0) / w.t, left: w.mobs.filter(m => !m.dead).length, C: w.C };
 }
 // equipo raro "normal" para un nivel, eligiendo lo mejor de k tiradas según la build
 export function gear(h, lv, k, uniq = [], want = {}) {
