@@ -24,7 +24,15 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Misiones secundarias:** recompensa fija, permanente y visible antes de hacerlas (`QUESTS` en `story.js`).
 - **Campaña pausada:** pocos enemigos, duros y con reacciones. De ~40 por zona al principio a ~65 al final (`num` en `ACT`).
 - **Endgame denso** y ampliable a propósito: cláusulas, fincas vecinas, privilegios permanentes (`STARS`) y Recargo suben la cantidad.
-- **Botín escaso al principio** (`rf`, `e0` en `sim.js drops`).
+- **Botín escaso** (`rf`, `e0` en `sim.js drops`): unos 12 objetos por zona en campaña. El filtro (`filtro.js`, `h.fil`, uno por personaje) decide qué se ve y se recoge; se abre desde la Bolsa y desde Ajustes.
+- **Dificultad (medida con `tools/dificultad.mjs`, reglas iguales para todas las habilidades):**
+  - *Objetivos:* enemigo normal 1–5 s, élite rara 5–40 s, jefes de 1 a 3 minutos con una build normal y nunca menos de unos 25 s con la mejor. Golpe de jefe 15–25 % de la vida; de enemigo normal, 8–20 %.
+  - *Entereza* (`entereza`): un único golpe no quita de una vez más del 42 % (28 % azules, 14 % raras; en contratos 60/40/20); lo que pase cuenta un 20 %.
+  - *Aguante de jefe* (`aguante`): si pierde más del 1,3 % de vida por segundo, el resto cuenta un 35 %; por encima del 4 %, un 10 %.
+  - *Fases* (`tope`): a 2/3 y a 1/3 de vida el daño sobrante se pierde, 2,2 s invulnerable (la barra se vuelve de hierro), refuerzos y más ritmo; en la tercera encadena ataques. No se saltan por daño.
+  - *Interrupciones* (`stagger`): un golpe solo corta el ataque enemigo al principio y luego hay 1,7 s en los que no. Los jefes no se vuelven a aturdir hasta pasados 16 s.
+  - Los ataques que salen a la vez (cruz de rayos, ráfagas) llevan `gr` y solo hieren una vez.
+  - Los apoyos y nodos de «más daño» se multiplican entre sí: si añades uno, no pases del 20–25 %.
 - Únicos que cambian cómo se juega. Armaduras con variantes visibles. La build tipo Flicker Strike es «Paso Hondo» y necesita varias piezas.
 - **Sin avisos en el suelo ni aros (lo pidió Jan, rompen la inmersión):** nada de círculos, conos o líneas para los ataques enemigos, ni aros en élites, misiones o héroe. El ataque se lee en el cuerpo: preparación rápida, pausa y golpe seco (`seq` en mobs.js) y un destello del arma. Lo que golpea lejos del enemigo tiene una causa visible (`presagio` en render.js: algo que cae con su sombra, tierra que se mueve, estática, escarcha). Las élites se reconocen por lo que le pasa a su cuerpo (`senas`). Un ataque nuevo necesita su señal en el mundo, no un dibujo.
 - **Pantalla discreta** por defecto (`opt.num` 0): sin números, nombres ni barras; el HUD se atenúa en calma (`#hud.calma`) y en pelea se quita lo que no sirve para pelear.
@@ -40,6 +48,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `data.js` | El resto del contenido y los números: clases, habilidades, objetos, enemigos, jefes, biomas, endgame |
 | `sim.js` | Combate y reglas, sin dibujo; emite eventos en `w.ev`. `rhythm()` fija el ritmo, `drops()` el botín |
 | `stats.js`, `items.js` | Cálculo de estadísticas; generación y crafteo de objetos |
+| `filtro.js` | Filtro de botín: qué pasa, preajustes y grupos de modificadores |
 | `world.js` | Terreno por salas con campo de distancias; garantiza que todo esté conectado |
 | `render.js` | Escena, cámara, eventos a efectos y sonido, calidad automática |
 | `env.js` | Aspecto de cada bioma (`LOOK`), decorados (`DECO`), suelo, agua, lava, vacío |
@@ -67,8 +76,8 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Efecto en el suelo:** `md: 1` con `y < .25` y ya sigue el relieve.
 
 ## Pruebas (clona en `/home/claude/bajamar`: las herramientas usan esa ruta)
-Sin instalar nada: `node tools/prog0.mjs` (campaña con las 3 clases), `prog.mjs` (hasta el endgame), `balance.mjs`, `random.mjs`, `pace.mjs` (enemigos por zona), `loot.mjs` (botín), `conn.mjs` y `paso.mjs` (mapas conectados y con hueco para el héroe), `stuck.mjs` (zonas donde el bot se atasca; suele ser torpeza suya junto a esquinas), `nan.mjs`.
-Con Playwright y Chromium, desde `tools/` (crea antes `tools/out`): `touch2.py` (recorrido táctil), `scroll.py` (desplazar paneles con el dedo, en horizontal y en vertical), `viaje.py` (pueblo, misión, portal, cambio de acto y conversión de una partida vieja), `bio.py cala,jardin` (biomas), `dec.py` (suelo y HUD a 660×360), `boss.py`, `perf.py`; `ct.py` junta las capturas en `/tmp/c.png`.
+Sin instalar nada: `node tools/prog0.mjs` (campaña con las 3 clases), `prog.mjs` (hasta el endgame), `balance.mjs`, `random.mjs`, `pace.mjs` (enemigos por zona), `loot.mjs` (botín), `dificultad.mjs` (**la que vale para balance**: las tres clases con 12 builds, o `jan` para su partida rebobinada a cada nivel; `N=5` repeticiones; el bot no esquiva proyectiles, así que exagera las muertes en El Acreedor), `conn.mjs` y `paso.mjs` (mapas conectados y con hueco para el héroe), `stuck.mjs` (zonas donde el bot se atasca; suele ser torpeza suya junto a esquinas), `nan.mjs`.
+Con Playwright y Chromium, desde `tools/` (crea antes `tools/out`): `touch2.py` (recorrido táctil), `scroll.py` (desplazar paneles con el dedo, en horizontal y en vertical), `viaje.py` (pueblo, misión, portal, cambio de acto y conversión de una partida vieja), `bio.py cala,jardin` (biomas), `dec.py` (suelo y HUD a 660×360), `boss.py`, `perf.py`, `catastro.py` (toca cada finca y comprueba cuál se selecciona), `repaso.py a7,a9 8` (varias vistas por zona), `punto.py` (una de esas vistas ampliada), `bandada.py`, `filtro.py` (filtro y cambio de fase con la partida de Jan); `ct.py` junta las capturas en `/tmp/c.png`.
 Los generadores de cuerpos, animaciones y sonidos necesitan las fuentes en `/home/claude/dl` (no incluidas, ver CREDITOS.md); solo hacen falta para regenerar esos datos.
 
 Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botella es la gráfica, no la lógica (menos de 1 ms). Evita más luces, más pasadas y animaciones CSS con `filter`.
@@ -80,21 +89,15 @@ Vercel publica `site/` con cada cambio en `main` y antes ejecuta `tools/pwa.mjs`
 Diezmo está en `main` desde el 24-12-2026: Jan pidió la fusión. Cada cambio en `main` actualiza su juego instalado, así que **el trabajo nuevo va en la rama `diezmo` y solo se fusiona cuando él lo diga**.
 
 ## Pendiente (24-12-2026, tras jugar Jan la campaña entera y un mapa del endgame)
-Su resumen: «parece más una alpha de testing que un juego completo». Lo marcado como *pista* sale de mirar el código por encima, sin reproducirlo.
+Su resumen: «parece más una alpha de testing que un juego completo». 
 
-**Fallos**
-1. **Catastro (mapa del endgame):** el sitio que tocas no es el que se selecciona. *Pista:* `a_ca` en `ui.js` usa las coordenadas de `pt` (`main.js`), que suma `offsetLeft/offsetTop` y no tiene en cuenta desplazamientos ni transformaciones CSS. Probar en horizontal, en vertical con la interfaz girada, y con el mapa movido y ampliado.
-2. **Fallo visual en la Escalinata Rota** (acto 3), captura en `notas/escalinata-fallo-visual.jpg`. Jan lo sitúa «en la isla flotante» y no detalla más. En la captura se ven dos cosas: hojas azules y blancas de borde dentado en el suelo junto a la heroína (origen sin identificar) y una rendija clara entre la hierba y la roca de la isla de la izquierda (`isla` en `relieve.js`). Revisar ambas. Dice que hay algún fallo visual más: repasar todas las zonas.
+**Hecho en la rama `diezmo` (24-12-2026, sesión de tarde), a falta de que Jan lo juegue:**
+1. **Catastro:** el `<svg>` no tiene `offsetLeft`, así que no se restaba la barra lateral. `pt` usa ahora el rectángulo real.
+2. **Escalinata:** las «hojas azules» eran los cuervos de Bandada (rehechos en `mobs2.js`, `PROPS.fish`); la rendija salía de que la tapa de la isla perdía lados con el detalle reducido. En el repaso también se arregló: roca con la textura estirada en los bordes, borrones blancos y aros en el suelo del Firmamento, setas octogonales y cimas planas de los riscos.
+3. **Dificultad:** ver «Dificultad» en Decisiones de diseño. Con la partida de Jan los jefes pasan de 1–23 s a 24–154 s según habilidad. **Por vigilar:** Paso Hondo casi no recibe golpes (es invulnerable mientras salta) y sigue siendo la más rápida; Jan pidió no recortarla. El Verdugo medio sufre en los jefes; se le dio más vida, armadura y 6 % menos de daño recibido.
+4. **Botín:** cerca de un 40 % menos y filtro completo.
 
 **Jugabilidad**
-3. **Dificultad: «demasiado demasiado fácil»; «en general todos los enemigos son muy débiles, el balance está bastante mal».** No pudo apreciar ningún jefe después del acto 1 porque morían enseguida. Los enemigos le servían de paso para moverse más rápido con Paso Hondo. **Aclaración de Jan: el problema no es Paso Hondo en sí; con otras habilidades le pasaba igual.** Es el balance general: no lo arregles recortando esa habilidad. **Su partida está en `notas/partida-jan-24-12.txt`** (se importa en Ajustes) y se mide con `node tools/partida.mjs`:
-   - Verdugo nivel 24, campaña completa más un mapa en **28 minutos, 830 bajas y 0 muertes**.
-   - Paso Hondo (con rayo, sangui, espuma y pacto) da unos 2060 de daño por segundo; Salto 610 y Cardumen 415. Con cualquiera de ellas sobra daño.
-   - Al nivel de cada zona, un enemigo normal del acto 4 tiene unos 180 de vida: muere de un toque. Pega unos 30 frente a 474 de vida, antes de resistencias (57–72 %).
-   - Vida de los jefes medida contra ese daño: El Alguacil 0,4 s, Reina Cangreja 1,3 s, Serafín 2,2 s, El Acreedor 5,4 s. Con Salto: 1,5, 4,5, 7,3 y 18 s; y eso que Jan lo lleva **solo para moverse cuando no hay enemigos cerca** (apoyos segundo, veloz y pacto), no como ataque. No lo tomes como referencia de una habilidad de daño bien montada: una de verdad mataría aún más rápido. Es orientativo: usa su equipo final, no el que llevaba en cada jefe, y el daño teórico de la ficha.
-   - `prog0.mjs` solo comprueba que la campaña se puede terminar; no sirve para saber si es difícil. El bot no juega como él.
-   - Qué tocar: curvas `mobHp`/`mobDmg` y `hp` de `BOSSES` (data.js), cuánto daño y vida dan en general el equipo, los apoyos y el árbol, fases de jefe que no se puedan saltar por daño. Fijar antes objetivos de duración (por ejemplo, jefes de 1 a 3 minutos) y comprobarlos con esta partida, con varias habilidades distintas y con las otras clases. No arreglarlo solo con más vida: los enemigos tienen que ser una amenaza.
-4. **Botín:** sale muchísimo y muy fácil. Reducirlo y añadir **filtro de botín**, que pide expresamente. Ya hay un filtro básico por rareza (`opt.filt`, en `main.js`), que él tiene sin activar: seguramente no lo encontró. Hacerlo visible y bastante más completo. Su partida: 20 raros y 6 únicos entre lo equipado, la bolsa y el alijo, a nivel 24.
 5. **Misiones:** en los 4 actos son iguales (encontrar 3 cosas y matar al jefe). Quiere más variedad (`QUESTS` y objetivos de `ACT` en `story.js`).
 
 **Aspecto y sonido**
@@ -107,4 +110,4 @@ Su resumen: «parece más una alpha de testing que un juego completo». Lo marca
 10. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
 11. Más actividades de endgame y clases; paneles de inventario y habilidades sin rediseñar.
 
-Orden propuesto (Jan no lo ha confirmado): 1 y 2, luego 3 y 4 juntos, 5, 6, 7 y 8.
+Orden (confirmado por Jan): sigue 5, luego 6, 7 y 8. Antes, preguntar qué tal la dificultad.

@@ -124,7 +124,7 @@ export const UNIQ = [
   U('perla', 'Moneda Negra', 'ring_c', 22, 2.5, { critMulti: [15, 25], life: [20, 35] }, 'blackPearl', 'La Deuda no puede matarte. Con la Deuda al máximo robas un 4% adicional del daño', 'Se acuña una por cada alma que no quiso irse.', { fm: { presMax: 3 }, boss: 'leviatan' }),
   U('campana', 'Campana de Difuntos', 'amulet_a', 20, 5, { life: [25, 40], attackP: [15, 25], spellP: [15, 25] }, 'bell', 'Un 35% más de enemigos en tus contratos. Cada muerte te da un 1% de velocidad de acción durante 4 s, hasta un 30%', 'Llamaba a cenar.', { fm: { mapPack: 35 } }),
   U('arrastre', 'Manos de Levantatumbas', 'gloves_plate0', 18, 5, { life: [25, 40], areaR: [10, 18] }, 'dragnet', 'Tus golpes hacen un 5% más de daño por cada enemigo a menos de 6 m, hasta un 60%', 'Lo que entra ya no sale.'),
-  U('lastre', 'Sortija de Plomo', 'ring_b', 8, 9, { life: [20, 30] }, 'noCrit', 'No puedes hacer críticos. Haces un 32% más de daño', 'Pesa más de noche.'),
+  U('lastre', 'Sortija de Plomo', 'ring_b', 8, 9, { life: [20, 30] }, 'noCrit', 'No puedes hacer críticos. Haces un 28% más de daño', 'Pesa más de noche.'),
 ];
 export const UNI = Object.fromEntries(UNIQ.map(u => [u.id, u]));
 
@@ -157,22 +157,22 @@ export const SUPS = [
   G('multi', 'Múltiple', '+2 proyectiles, 24% menos de daño', { req: ['proyectil'], more: .76, cost: 1.35, m: { projN: 2 } }),
   G('perfora', 'Perforación', '+3 de perforación, 12% más de daño', { req: ['proyectil'], more: 1.12, cost: 1.15, m: { pierce: 3 } }),
   G('cadena', 'Encadenar', '+2 encadenamientos, 15% menos de daño', { req: ['proyectil', 'encadena'], more: .85, cost: 1.25, m: { chain: 2 } }),
-  G('eco', 'Eco', 'La habilidad se repite una vez gratis con el 55% del daño', { req: ['ataque', 'hechizo'], no: ['canal', 'invocación'], cost: 1.35, m: { echo: 1 } }),
-  G('fuego', 'Fuego Añadido', 'Añade el 28% del daño como fuego; 12% de quemar', { cost: 1.2, gain: ['f', .28], m: { burnCh: 12 } }),
-  G('frio', 'Frío Añadido', 'Añade el 28% del daño como frío', { cost: 1.2, gain: ['c', .28] }),
-  G('rayo', 'Rayo Añadido', 'Añade el 28% del daño como rayo; 15% de electrizar', { cost: 1.2, gain: ['l', .28], m: { shockCh: 15 } }),
-  G('brutal', 'Brutalidad', '42% más de daño físico, pero no hace daño elemental', { cost: 1.25, brutal: 1.42 }),
+  G('eco', 'Eco', 'La habilidad se repite una vez gratis con el 45% del daño', { req: ['ataque', 'hechizo'], no: ['canal', 'invocación'], cost: 1.35, m: { echo: 1 } }),
+  G('fuego', 'Fuego Añadido', 'Añade el 24% del daño como fuego; 12% de quemar', { cost: 1.2, gain: ['f', .24], m: { burnCh: 12 } }),
+  G('frio', 'Frío Añadido', 'Añade el 24% del daño como frío', { cost: 1.2, gain: ['c', .24] }),
+  G('rayo', 'Rayo Añadido', 'Añade el 24% del daño como rayo; 15% de electrizar', { cost: 1.2, gain: ['l', .24], m: { shockCh: 15 } }),
+  G('brutal', 'Brutalidad', '30% más de daño físico, pero no hace daño elemental', { cost: 1.25, brutal: 1.3 }),
   G('critico', 'Punto Débil', '+4% de crítico base y +25% de multiplicador', { cost: 1.2, m: { critFlat: 4, critMulti: 25 } }),
   G('area', 'Amplitud', '32% más de área', { req: ['área'], cost: 1.2, m: { areaR: 32 } }),
-  G('conc', 'Concentrado', '36% más de daño, 28% menos de área', { req: ['área'], more: 1.36, cost: 1.25, m: { areaR: -28 } }),
+  G('conc', 'Concentrado', '25% más de daño, 28% menos de área', { req: ['área'], more: 1.25, cost: 1.25, m: { areaR: -28 } }),
   G('veloz', 'Celeridad', '22% de velocidad de acción', { cost: 1.15, m: { speedP: 22 } }),
   G('sangui', 'Sanguijuela', 'Robas un 2,5% del daño y +5 de vida por golpe', { cost: 1.1, m: { leech: 2.5, lifeOnHit: 5 } }),
-  G('pacto', 'Pacto de Sangre', '30% más de daño; cuesta vida en lugar de voluntad', { more: 1.3, cost: 1, m: { lifeCost: 1 } }),
+  G('pacto', 'Pacto de Sangre', '20% más de daño; cuesta vida en lugar de voluntad', { more: 1.2, cost: 1, m: { lifeCost: 1 } }),
   G('ejec', 'Ejecución', 'Remata por debajo del 12% de vida, 12% más de daño', { more: 1.12, cost: 1.15, m: { cull: 12 } }),
   G('espuma', 'Embestida', '16% de ganar Ímpetu al golpear', { req: ['ataque', 'hechizo'], cost: 1.15, m: { foamHit: 16 } }),
   G('segundo', 'Segundo Aliento', '45% de recuperación de enfriamiento y 10% más de daño', { more: 1.1, cost: 1, m: { cdr: 45 } }),
   G('banco', 'Cortejo Mayor', '+2 invocaciones, 10% menos de daño', { req: ['invocación'], more: .9, cost: 1.3, m: { summonN: 2 } }),
-  G('corros', 'Corrosión', '34% más de daño prolongado y de dolencias, 10% menos de golpe', { cost: 1.2, dotMore: 1.34, hitMore: .9 }),
+  G('corros', 'Corrosión', '30% más de daño prolongado y de dolencias, 10% menos de golpe', { cost: 1.2, dotMore: 1.3, hitMore: .9 }),
   G('cadaver', 'Cadáver Explosivo', 'Los que mueren por esta habilidad estallan por el 9% de su vida', { cost: 1.25, m: { corpse: 9 } }),
   G('gatillo', 'Reflejo', 'Además de a mano, se lanza sola cuando otra habilidad hace un crítico (cada 0,5 s). 30% menos de daño', { req: ['hechizo', 'ataque'], no: ['canal', 'invocación', 'movimiento'], more: .7, cost: 1, m: { trigger: 1 } }),
 ];
@@ -181,11 +181,11 @@ export const supOk = (sk, su) => (!su.req || su.req.some(t => sk.tags.includes(t
 
 // ---------- clases y juramentos ----------
 export const CLASSES = {
-  rompe: { n: 'Verdugo', sub: 'Fuerza bruta y acero', d: 'Cortó cabezas para el rey hasta que vio su propio nombre en la lista. Aguanta, aplasta y no suelta.', col: '#e07a4a', start: 0, m: { life: 25, armor: 20, meleeP: 10 }, kit: ['weapon_anchor0', 'body_plate0', 'boots_plate0'], sk: ['tajo', 'salto'], sup: ['area'],
-    asc: [{ id: 'ancla', n: 'Juramento del Cadalso', d: 'Inamovible. Castiga a quien se acerca.', nodes: [['Pies de plomo', '15% menos de daño recibido', { dmgRed: 15 }], ['Réplica', 'Tus golpes de área tienen un 25% de repetirse', { }, 'aftershock'], ['Doble plancha', '40% de armadura aumentada; tu armadura mitiga la mitad del daño elemental', { armorP: 40 }, 'armorEle'], ['Al pie del cadalso', 'Haces un 30% más de daño a enemigos a menos de 4 m', {}, 'nearMore']] },
+  rompe: { n: 'Verdugo', sub: 'Fuerza bruta y acero', d: 'Cortó cabezas para el rey hasta que vio su propio nombre en la lista. Aguanta, aplasta y no suelta.', col: '#e07a4a', start: 0, m: { life: 45, armor: 35, meleeP: 10, dmgRed: 6 }, kit: ['weapon_anchor0', 'body_plate0', 'boots_plate0'], sk: ['tajo', 'salto'], sup: ['area'],
+    asc: [{ id: 'ancla', n: 'Juramento del Cadalso', d: 'Inamovible. Castiga a quien se acerca.', nodes: [['Pies de plomo', '15% menos de daño recibido', { dmgRed: 15 }], ['Réplica', 'Tus golpes de área tienen un 25% de repetirse', { }, 'aftershock'], ['Doble plancha', '40% de armadura aumentada; tu armadura mitiga la mitad del daño elemental', { armorP: 40 }, 'armorEle'], ['Al pie del cadalso', 'Haces un 20% más de daño a enemigos a menos de 4 m', {}, 'nearMore']] },
       { id: 'sangre', n: 'Juramento de la Sangre', d: 'Vive al borde. Más fuerte cuanto más herido.', nodes: [['Hambre', 'Robas un 2% del daño', { leech: 2 }], ['Vértigo', '+2 a la Deuda máxima; 35% menos de daño por Deuda', { presMax: 2, presRed: 35 }], ['Herida abierta', 'Haces hasta un 40% más de daño según la vida que te falte', {}, 'lowLife'], ['Festín', 'Matar da 20% de velocidad de acción 4 s y 15% de Ímpetu', { foamKill: 15 }, 'feast']] }] },
   arpon: { n: 'Montera', sub: 'Puntería y velocidad', d: 'Batía los montes del rey. Ahora sigue un rastro que no deja huellas: el de los Recaudadores.', col: '#4fc4b0', start: 2, m: { evasion: 25, speedP: 5, projP: 10 }, kit: ['weapon_harpoon0', 'body_scale0', 'boots_scale0'], sk: ['arpon', 'boya'], sup: ['perfora'],
-    asc: [{ id: 'ballenera', n: 'Juramento de la Batida', d: 'Una jabalina, una presa.', nodes: [['Presa mayor', '30% más de daño a jefes y élites', {}, 'bossMore'], ['Punta larga', '+2 de perforación; 40% de daño de proyectil', { pierce: 2, projP: 40 }], ['Sangrar al coloso', '40% de sangrado; las dolencias hacen un 50% más de daño', { bleedCh: 40, ailP: 50 }], ['Tiro perfecto', 'El primer golpe a cada enemigo es crítico', {}, 'firstCrit']] },
+    asc: [{ id: 'ballenera', n: 'Juramento de la Batida', d: 'Una jabalina, una presa.', nodes: [['Presa mayor', '20% más de daño a jefes y élites', {}, 'bossMore'], ['Punta larga', '+2 de perforación; 40% de daño de proyectil', { pierce: 2, projP: 40 }], ['Sangrar al coloso', '40% de sangrado; las dolencias hacen un 50% más de daño', { bleedCh: 40, ailP: 50 }], ['Tiro perfecto', 'El primer golpe a cada enemigo es crítico', {}, 'firstCrit']] },
       { id: 'tramontana', n: 'Juramento de Tramontana', d: 'El viento no se puede golpear.', nodes: [['Acoso', '10% de Ímpetu al hacer crítico, +1 máximo', { foamCrit: 10, foamMax: 1 }], ['Racha', '3% de velocidad de acción por carga de Ímpetu', {}, 'foamSpeed'], ['Estela', '+1 esquiva acumulada; 15% de movimiento', { moveP: 15 }, 'dash2'], ['Ojo del viento', '40% de evasión aumentada; esquivar un golpe da 1 de Ímpetu', { evasionP: 40 }, 'evadeFoam']] }] },
   farera: { n: 'Bruja del Candil', sub: 'Luz, tormenta y ánimas', d: 'Guarda en su candil la única luz que nadie ha podido embargar. Las ánimas la siguen.', col: '#9a8cf0', start: 4, m: { shield: 15, breath: 20, spellP: 10 }, kit: ['weapon_lantern0', 'body_veil0', 'boots_veil0'], sk: ['haz', 'nova'], sup: ['rayo'],
     asc: [{ id: 'lampara', n: 'Juramento de la Llama', d: 'Desborda de luz hasta romperse.', nodes: [['Desborde', '40% de daño elemental aumentado', { eleP: 40 }], ['Prisma', 'Tus golpes ignoran 20% de resistencia', {}, 'pen'], ['Sobrecarga', 'Con más del 70% de voluntad haces un 28% más de daño', {}, 'fullBreath'], ['Foco', '+2 al nivel de tus habilidades', { skillLv: 2 }]] },
@@ -196,7 +196,7 @@ export const CLASSES = {
 const SEC = [
   { c: '#e07a4a', t: [{ life: 12 }, { meleeP: 8 }], cl: [
     ['Osamenta', { life: 10 }, { lifeP: 4 }, { lifeP: 8, life: 20 }], ['Plancha', { armorP: 12 }, { armor: 12 }, { armorP: 25, dmgRed: 4 }], ['Mazazo', { meleeP: 10 }, { physP: 10 }, { meleeP: 25, areaR: 10 }], ['Sangre espesa', { lifeRegen: .3 }, { life: 10 }, { lifeRegen: 1.2, potP: 20 }]],
-    ks: [['Casco de Hierro', 'Tu armadura también mitiga daño elemental. No tienes evasión', {}, 'armorEle', 'noEva'], ['Sangre por Voluntad', 'Tus habilidades cuestan vida y no voluntad. 25% más de daño', {}, 'bloodMagic']] },
+    ks: [['Casco de Hierro', 'Tu armadura también mitiga daño elemental. No tienes evasión', {}, 'armorEle', 'noEva'], ['Sangre por Voluntad', 'Tus habilidades cuestan vida y no voluntad. 20% más de daño', {}, 'bloodMagic']] },
   { c: '#d9a441', t: [{ speedP: 2, life: 5 }, { attackP: 8 }], cl: [
     ['Embestida', { foamKill: 4 }, { attackP: 9 }, { foamCrit: 7, foamMax: 1 }], ['Aplazamiento', { presRed: 8 }, { life: 9 }, { presMax: 1, presRed: 15 }], ['Ritmo de galera', { speedP: 3 }, { attackP: 8 }, { speedP: 8, attackP: 15 }], ['Sanguijuela', { leech: .3 }, { lifeOnHit: 2 }, { leech: 1.2, lifeOnHit: 4 }]],
     ks: [['Deudor Crónico', '+4 a la Deuda máxima. Cada carga hiere un 60% más', { presMax: 4 }, 'deepSick'], ['Ímpetu Rabioso', 'Ganas 1 de Ímpetu por segundo cerca de enemigos. 15% menos de vida', {}, 'rabidFoam']] },
@@ -208,7 +208,7 @@ const SEC = [
     ks: [['Corriente Cruzada', 'Los aumentos a un elemento se aplican a todos. No haces daño físico', {}, 'crossEle'], ['Reflejo Afilado', 'Esquivar da un 35% más de daño durante 3 s. Tu esquiva tarda un 25% más', { dashCd: -25 }, 'saltReflex']] },
   { c: '#9a8cf0', t: [{ spellP: 8 }, { shield: 5 }], cl: [
     ['Amparado', { shieldP: 12 }, { shield: 6 }, { shieldP: 26, shield: 14 }], ['Luz larga', { spellP: 10 }, { breath: 7 }, { spellP: 26, critP: 20 }], ['Prisa del rayo', { speedP: 3 }, { spellP: 8 }, { speedP: 8, spellP: 14 }], ['Fogonazo', { fireP: 11 }, { burnCh: 4 }, { fireP: 26, burnCh: 15 }]],
-    ks: [['Amparo Vivo', 'Tu vida máxima es 1. Tu amparo se multiplica por 2,1 y suma la mitad de la vida perdida', {}, 'pearlBody'], ['Voz del Candil', 'Tus hechizos hacen un 32% más de daño y cuestan el doble', {}, 'loudVoice']] },
+    ks: [['Amparo Vivo', 'Tu vida máxima es 1. Tu amparo se multiplica por 2,1 y suma la mitad de la vida perdida', {}, 'pearlBody'], ['Voz del Candil', 'Tus hechizos hacen un 25% más de daño y cuestan el doble', {}, 'loudVoice']] },
   { c: '#c878b8', t: [{ summonP: 9 }, { dotP: 8 }], cl: [
     ['Pastor', { summonP: 12 }, { life: 8 }, { summonP: 26, summonN: 1 }], ['Podredumbre', { dotP: 11 }, { areaR: 3 }, { dotP: 26, ailP: 15 }], ['Erizado', { thorns: 10 }, { armor: 10 }, { thorns: 35, armorP: 15 }], ['Pies de plomo', { dmgRed: 1 }, { life: 9 }, { dmgRed: 5, resAll: 6 }]],
     ks: [['Capitana de Ánimas', 'Tus invocaciones hacen un 40% más de daño. Tú haces un 40% menos', {}, 'captain'], ['Calma Tensa', 'Quieto más de 0,4 s: 35% más de daño y 20% menos recibido. En movimiento, 10% menos de daño', {}, 'calm']] },
@@ -255,11 +255,11 @@ export const RMODS = {
   rapido: { n: 'Veloz', c: '#ffe45e' }, blindado: { n: 'Acorazado', c: '#b8b8b8' }, helado: { n: 'Gélido', c: '#7fd8ff' }, tormentoso: { n: 'Tormentoso', c: '#fff27a' }, volatil: { n: 'Volátil', c: '#ff8a3c' }, regen: { n: 'Regenerador', c: '#7dff9a' }, capitan: { n: 'Capitán', c: '#ffcf5a' }, vampiro: { n: 'Vampírico', c: '#ff5577' },
 };
 export const BOSSES = {
-  almirante: { n: 'El Alguacil', t: 'Trae la orden. Y la soga', hp: 34, dmg: 1.9, spd: 2.6, r: 1.3, el: 'p', scale: 1, pat: ['cleave', 'lure', 'charge', 'rain', 'adds'], add: 'ahogado', drop: 'escarcha' },
-  cangreja: { n: 'Reina Cangreja', t: 'Lleva puesta la corona de alguien', hp: 46, dmg: 2, spd: 2.4, r: 2, el: 'p', pat: ['cleave', 'slam', 'ring', 'burrow'], add: 'cangrejo' },
-  serafin: { n: 'El Serafín Remendado', t: 'Nadie le dijo que podía dejar de guardar', hp: 40, dmg: 1.95, spd: 2.7, r: 1.4, el: 'f', pat: ['cleave', 'cross', 'charge', 'ring', 'adds'], add: 'marmol' },
-  rape: { n: 'El Acreedor', t: 'Todo lo que tienes ya era suyo', hp: 62, dmg: 2.1, spd: 2.2, r: 1.9, el: 'c', pat: ['lure', 'barrage', 'cross', 'rain'], add: 'rapero' },
-  leviatan: { n: 'Leviatán', t: 'Lo que los reyes debían', hp: 110, dmg: 2.4, spd: 3.2, r: 2.2, el: 'l', pat: ['sweep', 'burrow', 'ring', 'cross', 'rain'], add: 'morena' },
+  almirante: { n: 'El Alguacil', t: 'Trae la orden. Y la soga', hp: 48, dmg: 1.9, spd: 2.6, r: 1.3, el: 'p', scale: 1, pat: ['cleave', 'lure', 'charge', 'rain', 'adds'], add: 'ahogado', drop: 'escarcha' },
+  cangreja: { n: 'Reina Cangreja', t: 'Lleva puesta la corona de alguien', hp: 66, dmg: 2, spd: 2.4, r: 2, el: 'p', pat: ['cleave', 'slam', 'ring', 'burrow'], add: 'cangrejo' },
+  serafin: { n: 'El Serafín Remendado', t: 'Nadie le dijo que podía dejar de guardar', hp: 76, dmg: 1.95, spd: 2.7, r: 1.4, el: 'f', pat: ['cleave', 'cross', 'charge', 'ring', 'adds'], add: 'marmol' },
+  rape: { n: 'El Acreedor', t: 'Todo lo que tienes ya era suyo', hp: 104, dmg: 2.1, spd: 2.2, r: 1.9, el: 'c', pat: ['lure', 'barrage', 'cross', 'rain'], add: 'rapero' },
+  leviatan: { n: 'Leviatán', t: 'Lo que los reyes debían', hp: 190, dmg: 2.4, spd: 3.2, r: 2.2, el: 'l', pat: ['sweep', 'burrow', 'ring', 'cross', 'rain'], add: 'morena' },
 };
 
 // ---------- biomas y campaña ----------
@@ -295,7 +295,9 @@ export const SALTS = {
   blanca: { n: 'Lacre blanco', d: 'Cambia todos los modificadores de un objeto raro', w: 11, c: '#ffffff' }, polipo: { n: 'Lacre vivo', d: 'Cambia o añade el vestigio de una pieza', w: 6, c: '#ff5d73' }, negra: { n: 'Lacre negro', d: 'Embarga el objeto: puede salir mejor, igual o arruinado. No se podrá modificar más', w: 3, c: '#3a3550' },
 };
 export const xpFor = l => Math.floor(38 * Math.pow(l, 1.75) * Math.pow(1.045, l) + 25);
-export const mobHp = l => 15 * Math.pow(1.098, l) * (1 + l * .055), mobDmg = l => 7.5 * Math.pow(1.041, l) * (1 + l * .045);
+// el tercer factor sigue lo que crece el daño del héroe con apoyos, árbol y equipo durante la campaña (medido con tools/dificultad.mjs)
+const sube = l => { const t = Math.min(1, l / 24); return 1.1 + .95 * t * t * (3 - 2 * t); };
+export const mobHp = l => 15 * Math.pow(1.098, l) * (1 + l * .055) * sube(l), mobDmg = l => 7.5 * Math.pow(1.041, l) * (1 + l * .045);
 export const wepDmg = l => 7 * Math.pow(1.034, l) * (1 + l * .05), defAt = l => 1 + l * .16;
 export const tierLv = t => 21 + t * 3; // rango 1..13
 export { ACTS, ACT, ZONE, QUESTS, LEARN, nextGem } from './story.js';

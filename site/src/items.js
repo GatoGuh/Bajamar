@@ -20,7 +20,7 @@ export function makeItem({ lv = 1, r = 0, slot, base, biome, vest = 0, fam }) {
 export function makeUnique(id, lv) { const u = UNI[id], m = {}; for (const k in u.m) m[k] = round(rnd(...u.m[k]), k); return { u: nid(), b: u.base, lv: Math.max(lv, u.lv), r: 3, q: id, aff: [{ id: 'q', t: 5, m }] }; }
 export function rollUnique(lv, boss) { const p = UNIQ.filter(u => u.lv <= lv + 2 && (!u.boss || u.boss === boss)); return p.length ? makeUnique(wpick(p, u => u.w * (u.boss ? 4 : 1)).id, lv) : null; }
 export function drop(lv, { rar = 0, vest = 0, biome, boss, fam, minR = 0, rf = 1 } = {}) {
-  const f = 1 + rar / 100, x = rnd(); if (x < .006 * f * rf * (boss ? 14 : 1)) { const u = rollUnique(lv, boss); if (u) return u; }
+  const f = 1 + rar / 100, x = rnd(); if (x < .006 * f * rf * (boss ? 5 : 1)) { const u = rollUnique(lv, boss); if (u) return u; }
   const r = Math.max(minR, x < .085 * f * rf ? 2 : x < .42 * f * (.5 + .5 * rf) ? 1 : 0); return makeItem({ lv, r, biome, vest, fam });
 }
 // modificadores totales de un objeto (implícitos, vestigio, afijos)
