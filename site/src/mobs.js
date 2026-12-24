@@ -108,7 +108,8 @@ export function bakeMobs() {
 // elige filas de textura para un enemigo; o.an_ guarda el estado de la mezcla
 export function skelFrame(o, dt, S) {
   const d = SKEL[S || o.k], A = o.A ||= { st: '', t: 0, ph: (o.id % 10) / 10, bl: 1, pf: 0, row: 0, v: o.id % 7 }; let st, c, t, loop = 0; const mv = o.mv || 0, stiff = o.fz > 0 ? 0 : 1; dt *= stiff;
-  const seq = (m, u) => { const v = u < 1 ? (u < .6 ? .55 * Math.sin(u / .6 * 1.5708) : .55 + .45 * Math.pow((u - .6) / .4, 1.7)) : 0; return u < 1 ? m[1] + (m[2] - m[1]) * v : m[2] + (m[3] - m[2]) * Math.min(1, u - 1); };
+  // preparación rápida, pausa con el arma en alto y golpe seco: así se lee el ataque en el cuerpo
+  const seq = (m, u) => { const v = u < 1 ? (u < .36 ? .50 * Math.sin(u / .36 * 1.5708) : u < .80 ? .50 + .07 * (u - .36) / .44 + .006 * Math.sin(u * 90) : .57 + .43 * Math.pow((u - .80) / .20, 1.5)) : 0; return u < 1 ? m[1] + (m[2] - m[1]) * v : m[2] + (m[3] - m[2]) * Math.min(1, u - 1); };
   if (o.dead) { c = d.die[A.v % d.die.length]; st = 'die'; t = (st === A.st ? A.t : 0) + dt * 1.35; }
   else if (o.rise > 0) { c = d.up[0]; st = 'up'; t = (st === A.st ? A.t : 0) + dt * 1.7; }
   else if (o.st > 0) { const big = o.stg; c = big ? d.kb[0] : d.hit[0]; st = 'hit' + (o.hn || 0); t = (st === A.st ? A.t : 0) + dt * (big ? .85 : 1.1); }

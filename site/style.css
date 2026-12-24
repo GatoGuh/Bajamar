@@ -61,3 +61,6 @@ label.op{display:flex;justify-content:space-between;align-items:center;gap:10px;
 #hud.hub #skills{display:none}#hud.talk>*{visibility:hidden}
 /* con el móvil en vertical #root va girado, pero touch-action mira la pantalla: el gesto de subir y bajar pasa a ser horizontal */
 #root.rot :is(.col,.card){touch-action:pan-x}
+
+/* pantalla que se aparta: en calma se atenúa todo; en pelea desaparece lo que no sirve para pelear */
+#hud>*{transition:opacity .5s}#hud.calma>:is(#skills,#cl,#mini0,#top){opacity:.42}#hud.calma>#stick{opacity:.25}#hud.pelea>#trk{opacity:0}#hud.pelea>:is(#mini0,#top){opacity:.35}#trk p{animation:trk 9s forwards}@keyframes trk{0%{opacity:0}6%,80%{opacity:1}100%{opacity:.35}}
