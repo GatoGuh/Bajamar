@@ -57,7 +57,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 
 ## Pruebas (clona en `/home/claude/bajamar`: las herramientas usan esa ruta)
 Sin instalar nada: `node tools/prog0.mjs` (campaña con las 3 clases), `prog.mjs` (hasta el endgame), `balance.mjs`, `random.mjs`, `pace.mjs` (enemigos por zona), `loot.mjs` (botín), `conn.mjs` y `paso.mjs` (mapas conectados y con hueco para el héroe), `stuck.mjs` (zonas donde el bot se atasca; suele ser torpeza suya junto a esquinas), `nan.mjs`.
-Con Playwright y Chromium, desde `tools/` (crea antes `tools/out`): `touch2.py` (recorrido táctil), `viaje.py` (pueblo, misión, portal, cambio de acto y conversión de una partida vieja), `bio.py cala,jardin` (biomas), `dec.py` (suelo y HUD a 660×360), `boss.py`, `perf.py`; `ct.py` junta las capturas en `/tmp/c.png`.
+Con Playwright y Chromium, desde `tools/` (crea antes `tools/out`): `touch2.py` (recorrido táctil), `scroll.py` (desplazar paneles con el dedo, en horizontal y en vertical), `viaje.py` (pueblo, misión, portal, cambio de acto y conversión de una partida vieja), `bio.py cala,jardin` (biomas), `dec.py` (suelo y HUD a 660×360), `boss.py`, `perf.py`; `ct.py` junta las capturas en `/tmp/c.png`.
 Los generadores de cuerpos, animaciones y sonidos necesitan las fuentes en `/home/claude/dl` (no incluidas, ver CREDITOS.md); solo hacen falta para regenerar esos datos.
 
 Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botella es la gráfica, no la lógica (menos de 1 ms). Evita más luces, más pasadas y animaciones CSS con `filter`.

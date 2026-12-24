@@ -59,3 +59,5 @@ label.op{display:flex;justify-content:space-between;align-items:center;gap:10px;
 #panel .tg{flex-wrap:nowrap;gap:4px}#panel [data-a=mode]{font-size:14.5px;border-width:9px 12px;min-height:34px;padding:0;white-space:nowrap}
 
 #hud.hub #skills{display:none}#hud.talk>*{visibility:hidden}
+/* con el móvil en vertical #root va girado, pero touch-action mira la pantalla: el gesto de subir y bajar pasa a ser horizontal */
+#root.rot :is(.col,.card){touch-action:pan-x}
