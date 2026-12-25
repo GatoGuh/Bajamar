@@ -101,6 +101,6 @@ def co2(p,d):
         g=a+.3927;q=np.array([np.cos(g)*1.05,.02,np.sin(g)*1.05]);d=une(d,L(p[:,0]-q[0],(p[:,1]-q[1])*.8,p[:,2]-q[2])-.085,.012)
     return d
 def oro(P,N,ao,cx,cv):
-    n=ruido(P,6,3,4);v=.27*(.25+.75*ao)*(1+.5*n)*(1+.6*sm(.35,.8,cx))*(1-.55*sm(.35,.85,cv));a=np.arctan2(P[:,2],P[:,0])-.2;k=np.round((a-.3927)/.7854)*.7854+.3927;gem=(L(P[:,0]-np.cos(k+.2)*1.05,(P[:,1]-.02)*.8,P[:,2]-np.sin(k+.2)*1.05)<.092);c=np.stack([v,v*.70,v*.30],1);c[gem]=np.stack([.30*ao,.012*ao,.02*ao],1)[gem];return sal(c,14,np.where(gem,.12,.36))
+    n=ruido(P,6,3,4);v=.27*(.25+.75*ao)*(1+.5*n)*(1+.6*sm(.35,.8,cx))*(1-.55*sm(.35,.85,cv));a=np.arctan2(P[:,2],P[:,0])-.2;k=np.round((a-.3927)/.7854)*.7854+.3927;gem=(L(P[:,0]-np.cos(k+.2)*1.05,(P[:,1]-.02)*.8,P[:,2]-np.sin(k+.2)*1.05)<.092);c=np.stack([v,v*.70,v*.30],1);c[gem]=np.stack([.30*ao,.012*ao,.02*ao],1)[gem];return sal(c,14,np.where(gem,.12,.36),np.where(gem,.1,.85))
 corona=Pieza('corona',Cuerpo([(-1.4,-.25,-1.4),(1.4,.95,1.4)],.0145,1300,[co1,co2,lambda p,d:d+.012*ruido(p,5,3,2)],oro,pliegue=45,suelo=0,agr=4),largo=.5)
 PIEZAS=[capa('capa1',.0115,2600),capa('capa2',.016,760,pl=52),tramo('pata1',3,.10,.078,250),tramo('pata2',9,.078,.055,220,10,.03),tramo('pata3',14,.058,.03,130,6,.09,1,.07),pinza('pinza1',5,1.28,620),pinza('pinza2',8,.92,440),pulgar('pulgar1',5,1.28,260),pulgar('pulgar2',8,.92,190),boca,patal,pinzal,pulgarl,corona]

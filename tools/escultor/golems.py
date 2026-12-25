@@ -79,6 +79,7 @@ def rizos(p,d):
 mcabeza=M_('m_cabeza',7,[(-.24,1.46,-.12),(.24,2.05,.38)],[mc1,mc2,rizos,mella(9,[((.9,.55,.25),.105,(.02,1.83,.13))])],1100,.0062)
 def mb1(p,d): d=elip(p,(.58,1.49,0),(.20,.205,.195));d=une(d,cono(p,(.60,1.42,0),(.72,1.08,.06),.145,.115),.07);return une(d,elip(p,(.675,1.26,.10),(.10,.15,.09)),.05)
 mb2=lambda p,d:une(une(d,elip(p,(.72,1.24,-.055),(.075,.17,.08)),.04),elip(p,(.70,1.50,.09),(.12,.15,.12)),.04)
+mcabezon=M_('m_cabezon',7,[(-.24,1.46,-.12),(.24,2.05,.38)],mcabeza.c[0].pasos[:-1],2800,.0062)
 mbrazo=M_('m_brazo',11,[(.30,.92,-.30),(.94,1.78,.32)],[mb1,mb2,mella(12,[((.7,.6,.4),.15,(.58,1.50,0))])],520)
 def mp1(p,d): d=cono(p,(.72,1.08,.06),(.73,.72,.20),.118,.082);d=une(d,elip(p,(.75,.94,.10),(.115,.17,.115)),.05);return une(d,elip(p,(.73,.56,.27),(.105,.115,.10)),.05)
 def mp2(p,d):
@@ -94,4 +95,4 @@ def mi2(p,d):
     for yy in(.18,.27,.36): t2=np.maximum(t,np.abs(y-yy-.10*(x-.28))-.014);d=une(d,t2,.004)
     return d
 mpie=M_('m_pie',23,[(.14,-.02,-.20),(.44,.56,.36)],[mi1,mi2],420,.0085)
-PIEZAS=[torso,cabeza,brazo,puno,muslo,pie,mtorso,mcabeza,mbrazo,mpuno,mmuslo,mpie]
+PIEZAS=[torso,cabeza,brazo,puno,muslo,pie,mtorso,mcabeza,mcabezon,mbrazo,mpuno,mmuslo,mpie]

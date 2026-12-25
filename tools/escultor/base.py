@@ -43,6 +43,7 @@ def elip(p,c,r): r=np.float32(r);q=(p-np.float32(c))/r;k=np.linalg.norm(q,axis=1
 def cil(p,c,r,h,eje=1): q=p-np.float32(c);o=[i for i in range(3) if i!=eje];a=L(q[:,o[0]],q[:,o[1]])-r;b=np.abs(q[:,eje])-h;return np.minimum(np.maximum(a,b),0)+L(np.maximum(a,0),np.maximum(b,0))
 def cono(p,a,b,ra,rb): a,b=np.float32(a),np.float32(b);ab=b-a;t=np.clip(((p-a)@ab)/(ab@ab),0,1);return np.linalg.norm(p-a-t[:,None]*ab,axis=1)-(ra+(rb-ra)*t)
 def tubo(p,P,R,k=.03):
+    R=[R]*len(P) if np.isscalar(R) else R
     d=None
     for i in range(len(P)-1): e=cono(p,P[i],P[i+1],R[i],R[i+1]);d=e if d is None else une(d,e,k)
     return d
