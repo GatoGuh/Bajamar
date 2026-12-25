@@ -68,6 +68,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `gente.js` | Gente de los pueblos: cabeza, manos y ropa con la malla anatómica real (`G.malla`), rasgos propios por personaje (`def`), y pelo, barba y telas como láminas continuas (`melena`, `barba`, `tela`, `cuello`), nunca tubos sueltos |
 | `piezas.js` | Carga `piezas.bin` y las estampa en el constructor: `pieza`, `encaja` (en una caja), `bloques` (muro por hiladas), `madero`/`tabla`, `tonel`, `vela`, `sello`, `follaje`, `mechon`, `palma` |
 | `deco4.js` | Decorados rehechos con piezas esculpidas; **manda sobre los del mismo nombre** en env, deco, deco3 y relieve |
+| `mar.js` | Oleaje de la playa, compartido por agua, arena y piedra (`OLA`): `ola` da la fase de la ola, `alza` el vaivén y `sube` lo que trepa por la arena. `Mar` corta cada roca a ras de agua y hornea un mapa (r distancia a la roca, g cuánto da al mar abierto, b franja que barre la ola, a si llega el mar); también lanza las salpicaduras |
 | `mat.js`, `geo.js` | Material común y constructor de geometría. Brillo -1/-2/-3 = lava/estrellas/oro |
 | `ataques.js` | Todo lo visual de los ataques enemigos: piezas 3D (`PROPS.fx_*`), lo que brota del suelo (`brota`), impactos (`golpe`), golpe y disparo de los normales (`pega`, `dispara`, `clava`), proyectiles (`vuela`), lo que cae (`caida`), cadena, embestida y onda |
 | `fx.js`, `trail.js` | Partículas; `Ground` pinta grietas, sangre y avisos en una textura que lee el suelo |
@@ -125,6 +126,7 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 8. **Sonidos:** «bastante mejorables».
 - **El Acreedor:** modelo rehecho entero (25-12-2026), a falta de la opinión de Jan.
 
+- **Mar y rocas:** hecho en `diezmo` (25-12-2026), a falta de que Jan lo juegue. En calidad baja (`mino` 0) se apaga la espuma de las rocas. Se mira con `tools/mar_ver.py salida.jpg 3 .7 1.7` (zoom negativo: rocas de la arena).
 - **Entorno:** todos los decorados de los 4 actos rehechos en `diezmo` (25-12-2026), a falta de que Jan lo vea en el móvil. **Por vigilar:** la fluidez en su Oppo con las hojas recortadas y las texturas nuevas (unos 15 MB más de memoria de vídeo).
 
 **De antes, sin empezar**
