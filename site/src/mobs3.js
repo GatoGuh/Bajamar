@@ -86,7 +86,7 @@ export function espectros(MODEL, { sk2, human, STAR }) {
       g.limb(6, 0, .55, 0, () => { const N = g.c.length; g.pieza('sudario', { s: 1.02, c: '#5f7470' }); pinta(g, N, (c, x, y) => { const v = ss(1.15, .35, y); return mix(c, [.05, .20, .19], .45 * v).map((q, i) => q * (1 + .35 * v)); }); for (let i = N / 3; i < g.c.length / 3; i++) { const y = g.p[i * 3 + 1]; g.m[i * 4 + 2] = .03 + .16 * ss(1.0, .35, y); } });
       g.limb(0, 0, 0, 0, () => { g.at(0, .79, .055, .12, 0, 0, () => g.encaja('calav2', 0, 0, 0, .165, .215, .20, {})); g.mat('#a8ffe8', 0, .1, 2.2); for (const s of [1, -1]) g.ball(s * .036, .795, .150, .014, undefined, undefined, { seg: 6 }); });
       // manos de hueso que asoman de las mangas
-      for (const s of [1, -1]) g.limb(s > 0 ? 3 : 4, s * .24, .46, 0, () => { g.mat('#a89e84', 0, .55, .04, 32); g.tube([[s * .30, .30, .10], [s * .345, .20, .20], [s * .36, .15, .27]], [.020, .016, .024], { seg: 6, sub: 2 }); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * .3; g.tube([[s * .36 + a * .06, .15, .27], [s * .365 + a * .13, .145, .345], [s * .36 + a * .17, .10, .40], [s * .355 + a * .18, .03, .415]], [.012, .010, .009, .002], { seg: 4, sub: 2 }); } });
+      for (const s of [1, -1]) g.limb(s > 0 ? 3 : 4, s * .24, .46, 0, () => { g.mat('#a89e84', 0, .55, .04, 32); g.tube([[s * .30, .30, .10], [s * .335, .22, .18]], [.020, .017], { seg: 6, sub: 1 }); g.at(s * .335, .235, .165, -1.05, 0, s * .25, () => mano(g, s, ['garra', '#a89e84', 32, 1.12])); });
     });
   };
   // zarza: ovillo de tallos con un ascua dentro; camina sobre los que le sobran
@@ -111,3 +111,6 @@ export function espectros(MODEL, { sk2, human, STAR }) {
 // retoques sobre modelos con esqueleto: máscara del Errante, alas y cabeza del Serafín
 export const mascara = (g, h) => g.at(0, h * .50, .062, .04, 0, 0, () => g.pieza('mascara', { s: .182 }));
 export const alas = (g, s, x, y, z, k) => g.at(s * x, y, z, .10, s * .42, 0, () => g.pieza('ala', { s: [s * k, k, k] }));
+
+// mano esculpida (tools/escultor/manos.py) en el hueso de la muñeca; nunca una bola con palos. q: pieza, o [pieza, color, material, escala] si va enguantada o calzada en metal
+export const mano = (g, s, q, sk, cf, k = 1) => { const [p, c, id, e = 1] = Array.isArray(q) ? q : [q], K = (.94 + .16 * k) * e / 8, i0 = g.c.length, b = hex(c || sk), metal = id === 8; g.pieza(p, { s: [s * K, K, K], id: id ?? 7, m: metal ? .9 : 0, r: metal ? .3 : .6 }); for (let i = i0 / 3; i < g.c.length / 3; i++) { const l = Math.min(1.35, (g.c[i * 3] + g.c[i * 3 + 1] + g.c[i * 3 + 2]) / 3 / .36), x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], u = (x * 7 + z * 5) % 1, C = c || !cf ? b : cf(x, y, z, u, (y * 6) % 1, b); g.c[i * 3] = C[0] * l; g.c[i * 3 + 1] = C[1] * l; g.c[i * 3 + 2] = C[2] * l; if (C.length > 3) g.m[i * 4 + 2] = C[3]; } };
