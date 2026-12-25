@@ -115,10 +115,16 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 6. **Pelo, cejas y barba de los tres héroes** (`hero.js`): flequillo en zigzag y barba de tubos. **Aprobado por Jan.** Usar el sistema de `gente.js` (`melena`, `barba`, cejas pintadas, iris y pupila propios); mirar los héroes sin casco y en el menú.
 7. **Efectos de las habilidades y de los ataques enemigos:** ninguno se ve espectacular, les falta trabajo. Lo de los enemigos lo añadió Jan el 25-12-2026, para tratarlo en una conversación nueva: enemigos normales, élites y jefes (`presagio` y los eventos de ataque en `render.js`, `seq` en `mobs.js`, materia en `fx.js`). Sin volver a los avisos en el suelo ni a los aros.
 8. **Sonidos:** «bastante mejorables».
+- **El Acreedor** (`rape`): a Jan le parece «un poco feo»; hay que mejorar su modelo (25-12-2026).
 
 **De antes, sin empezar**
 9. Actos 2 a 4: faltan enemigos exclusivos y composiciones propias (`SCENES`).
 10. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
-11. Más actividades de endgame y clases; paneles de inventario y habilidades sin rediseñar.
+11. **Jefes como objetivo final del Catastro (decidido por Jan, 25-12-2026):** cada catastro del endgame se completa venciendo a un jefe final. Falta concretar cuáles, cómo se llega a ellos y qué dan.
+12. **Por hablar con Jan más adelante (25-12-2026; no construir nada sin esa conversación):**
+    - más clases;
+    - jefes del endgame que no salgan en la campaña;
+    - mecánicas para que el jugador personalice el contenido de sus catastros.
+13. Más actividades de endgame; paneles de inventario y habilidades sin rediseñar.
 
 Orden (confirmado por Jan): sigue 5, luego 6, 7 y 8. Antes, preguntar qué tal la dificultad.
