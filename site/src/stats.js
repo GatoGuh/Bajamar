@@ -3,6 +3,9 @@ import { CLASSES, TREE, VEST, UNI, SK, SU, STARS, supOk, wepDmg } from './data.j
 import { QUESTS } from './story.js';
 import { itemStats } from './items.js';
 import { clamp } from './rng.js';
+// escopeta: de un mismo lanzamiento, lo que hace cada proyectil de más sobre el mismo enemigo (60 % del anterior, mínimo 10 %)
+export const ESCO = [1, .6, .36, .216, .13, .1];
+const suma = n => { let t = 0; for (let i = 0; i < n; i++) t += ESCO[Math.min(i, ESCO.length - 1)] * Math.min(1, n - i); return t; };
 export const sockets = (lv, fl) => (lv >= 24 ? 4 : lv >= 12 ? 3 : lv >= 5 ? 2 : 1) + (fl?.has('extraSocket') ? 1 : 0);
 export function compute(h) {
   const S = {}, F = new Set(), add = m => { for (const k in m) if (typeof m[k] === 'number') S[k] = (S[k] || 0) + m[k]; }, c = CLASSES[h.cls];
@@ -57,7 +60,7 @@ export function calcSkill(b, C, ns, h) {
   o.leech = C.leech + (L.leech || 0); o.loh = C.loh + (L.lifeOnHit || 0); o.burn = g('burnCh') + (s.burn || 0); o.bleed = g('bleedCh'); o.shock = g('shockCh'); o.chill = 1 + g('chillP') / 100; const dm = sup.reduce((a, u) => a * (u.dotMore || 1), 1); o.ail = (1 + (g('ailP') + g('dotP')) / 100) * dm;
   o.foamHit = g('foamHit'); o.foamCrit = g('foamCrit'); o.foamKill = g('foamKill'); o.cull = g('cull'); o.echo = L.echo || 0; o.trigger = L.trigger; o.corpse = L.corpse || 0;
   // estimación para la ficha: golpe medio × ritmo × golpes esperables
-  const cr = 1 + o.crit / 100 * (o.cm - 1), rate = s.k === 'cry' ? 0 : dot ? o.max * .7 : s.k === 'summon' ? o.max * 1.1 : s.k === 'turret' ? o.max * 1.4 * o.shots : s.k === 'orb' ? o.spd * s.dur / s.tick * .55 * Math.max(1, o.proj * .6) : s.k === 'rain' ? o.spd * o.n * .33 : s.k === 'proj' ? o.spd * (s.spread ? Math.max(1, o.proj * .45) : 1 + (o.proj - 1) * .35) : s.k === 'flicker' ? o.spd * (s.num + (fg ? 3 : 1)) / ((s.num + (fg ? 3 : 1)) * s.hop + s.pau * (fg ? .8 : 1)) : s.cd ? Math.min(o.spd, 1 / o.cd) : o.spd;
+  const cr = 1 + o.crit / 100 * (o.cm - 1), rate = s.k === 'cry' ? 0 : dot ? o.max * .7 : s.k === 'summon' ? o.max * 1.1 : s.k === 'turret' ? o.max * 1.4 * suma(1 + (o.shots - 1) * .7) : s.k === 'orb' ? o.spd * s.dur / s.tick * .55 * suma(Math.max(1, o.proj * .8)) : s.k === 'rain' ? o.spd * suma(o.n * .33) : s.k === 'proj' ? o.spd * suma(s.spread ? Math.max(1, o.proj * .6) : 1 + (o.proj - 1) * .5) : s.k === 'flicker' ? o.spd * (s.num + (fg ? 3 : 1)) / ((s.num + (fg ? 3 : 1)) * s.hop + s.pau * (fg ? .8 : 1)) : s.cd ? Math.min(o.spd, 1 / o.cd) : o.spd;
   o.dps = o.tot * cr * rate * (1 + o.echo * .45); return o;
 }
 export const newHero = (cls, name) => { const c = CLASSES[cls]; return { v: 2, cls, name: name || c.n, lv: 1, xp: 0, pts: 0, tree: [TREE.findIndex(n => n.k === 9 && n.s === c.start)], asc: null, ascN: [], ascP: 0, eq: {}, inv: [], stash: [], sk: [...c.sk], sup: [...c.sup], bar: [{ s: c.sk[0], sup: [] }, { s: c.sk[1], sup: [] }, null, null], gold: 0, salts: { gris: 2 }, act: 1, done: {}, way: { a1: 1 }, qd: {}, qs: {}, met: {}, chart: null, sondas: [], stars: {}, kills: 0, deaths: 0, time: 0 }; };

@@ -138,8 +138,8 @@ export const SKILLS = [
   S('paso', 'Paso Hondo', 'Una ráfaga de saltos que golpean a un enemigo tras otro. Al acabar te paras un momento y quedas expuesto. La velocidad de acción acelera los saltos y acorta la pausa. Gasta todo tu Ímpetu: 8% más de daño en la ráfaga por carga. Cada ráfaga seguida suma Deuda: más saltos y un 12% más de daño por carga, pero cada salto te hiere. Sin enemigos cerca, das una zancada larga.', ['ataque', 'melee', 'movimiento'], { k: 'flicker', el: 'p', eff: 0.8, spd: 1.55, cost: 10, r: 1.6, range: 11, num: 5, hop: .22, pau: .9, fo: .08, dk: .0028, zc: 1.5, ic: 'flicker' }),
   S('salto', 'Salto del Verdugo', 'Saltas y aplastas donde caes. Aturde un 50% más.', ['ataque', 'melee', 'área', 'movimiento'], { k: 'leap', el: 'p', eff: 2.4, spd: .9, cost: 9, cd: 2.4, r: 2.6, range: 9, ic: 'leap' }),
   S('arpon', 'Jabalina', 'Lanzas una jabalina que perfora.', ['ataque', 'proyectil'], { k: 'proj', el: 'p', eff: 1.05, spd: 1, cost: 4, proj: 1, pierce: 2, ps: 24, pr: .45, range: 17, mdl: 'harpoon', ic: 'harpoon' }),
-  S('abanico', 'Abanico de Espinas', 'Disparas un abanico de espinas a corta distancia. De cerca entran varias en el mismo enemigo, pero cada una que se suma hace menos daño que la anterior.', ['ataque', 'proyectil'], { k: 'proj', el: 'p', eff: 0.7, spd: 1.05, cost: 7, proj: 6, spread: .95, ps: 21, pr: .35, range: 10, mdl: 'spine', ic: 'fan' }),
-  S('andanada', 'Andanada', 'Una lluvia de jabalinas cae sobre la zona.', ['ataque', 'proyectil', 'área'], { k: 'rain', el: 'p', eff: 0.8, spd: .85, cost: 12, r: 3.6, num: 9, range: 14, ic: 'rain' }),
+  S('abanico', 'Abanico de Espinas', 'Disparas un abanico de espinas a corta distancia. De cerca entran varias en el mismo enemigo, pero cada una que se suma hace el 60% del daño de la anterior.', ['ataque', 'proyectil'], { k: 'proj', el: 'p', eff: 0.7, spd: 1.05, cost: 7, proj: 6, spread: .95, ps: 21, pr: .35, range: 10, mdl: 'spine', ic: 'fan' }),
+  S('andanada', 'Andanada', 'Una lluvia de jabalinas cae sobre la zona. Las que dan al mismo enemigo hacen cada una el 60% del daño de la anterior.', ['ataque', 'proyectil', 'área'], { k: 'rain', el: 'p', eff: 0.8, spd: .85, cost: 12, r: 3.6, num: 9, range: 14, ic: 'rain' }),
   S('boya', 'Cepo de Pólvora', 'Dejas un cepo cargado que estalla al acercarse un enemigo. Hasta 5.', ['ataque', 'área', 'trampa'], { k: 'mine', el: 'f', eff: 2.0, spd: 1.35, cost: 9, r: 3.3, range: 9, max: 5, ic: 'mine' }),
   S('haz', 'Latigazo de Luz', 'Un rayo que salta entre enemigos.', ['hechizo', 'encadena'], { k: 'chain', el: "l", eff: 2.5, spd: 1.05, cost: 6, chain: 3, range: 12, ic: 'arc' }),
   S('bengala', 'Bola de Brasas', 'Un proyectil de fuego que estalla.', ['hechizo', 'proyectil', 'área'], { k: 'proj', el: 'f', eff: 1.0, spd: .95, cost: 7, proj: 1, ps: 17, pr: .5, range: 15, boom: 2.5, burn: 25, mdl: 'fire', ic: 'fire' }),
@@ -155,7 +155,7 @@ export const SK = Object.fromEntries(SKILLS.map(s => [s.id, s]));
 // ---------- apoyos ---------- req: etiqueta necesaria; more: multiplicador; cost: multiplicador de coste
 const G = (id, n, d, o) => ({ id, n, d, ...o });
 export const SUPS = [
-  G('multi', 'Múltiple', '+2 proyectiles, 24% menos de daño', { req: ['proyectil'], more: .76, cost: 1.35, m: { projN: 2 } }),
+  G('multi', 'Múltiple', '+2 proyectiles, 24% menos de daño. Los que dan al mismo enemigo hacen cada uno el 60% del daño del anterior', { req: ['proyectil'], more: .76, cost: 1.35, m: { projN: 2 } }),
   G('perfora', 'Perforación', '+3 de perforación, 12% más de daño', { req: ['proyectil'], more: 1.12, cost: 1.15, m: { pierce: 3 } }),
   G('cadena', 'Encadenar', '+2 encadenamientos, 15% menos de daño', { req: ['proyectil', 'encadena'], more: .85, cost: 1.25, m: { chain: 2 } }),
   G('eco', 'Eco', 'La habilidad se repite una vez gratis con el 45% del daño', { req: ['ataque', 'hechizo'], no: ['canal', 'invocación'], cost: 1.35, m: { echo: 1 } }),
