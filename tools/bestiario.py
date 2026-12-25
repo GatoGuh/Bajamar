@@ -1,4 +1,4 @@
-# python3 bestiario.py enemigo,enemigo salida.jpg [columnas] [giro] [altura] [zoom] [ataque 0-1]
+# python3 bestiario.py enemigo,enemigo salida.jpg [columnas] [giro] [altura] [zoom] [ataque 0-1]. enemigo:clip:0.3 fija un gesto (clips en SKEL)
 import sys;sys.path.insert(0,'/home/claude/bajamar/tools')
 import shot
 k,o=sys.argv[1:3];x=sys.argv[3:]+[None]*5;n=int(x[0] or 4);f=-(-len(k.split(','))//n)
