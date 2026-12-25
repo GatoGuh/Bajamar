@@ -10,13 +10,13 @@ class One {
 }
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 export class Trails {
-  constructor(sc) { this.L = [0, 1, 2, 3].map(() => new One(sc)); this.i = 0; }
+  constructor(sc, n = 4) { this.L = Array.from({ length: n }, () => new One(sc)); this.i = 0; }
   // A: arco del héroe; reach: radio horizontal que debe alcanzar la punta; dl: segundos hasta que empieza; d: duración del barrido
   go(A, pos, ry, c, reach, dl, d, w = 1) {
-    const o = this.L[this.i++ % 4], n = A.t.length; if (n < 3) return; let mr = 0; for (const p of A.t) mr = Math.max(mr, Math.hypot(p[0], p[2])); const k = reach ? Math.max(1, Math.min(2.6, reach / mr)) : 1, a = o.P.array;
+    const o = this.L[this.i++ % this.L.length], n = A.t.length; if (n < 3) return; let mr = 0; for (const p of A.t) mr = Math.max(mr, Math.hypot(p[0], p[2])); const k = reach ? Math.max(1, Math.min(2.6, reach / mr)) : 1, a = o.P.array;
     for (let i = 0; i < N; i++) { const f = i / (N - 1) * (n - 1), q = Math.min(n - 2, f | 0), u = f - q, g = (L, j) => cr(L[Math.max(0, q - 1)][j], L[q][j], L[q + 1][j], L[Math.min(n - 1, q + 2)][j], u); for (let j = 0; j < 3; j++) { const b = g(A.b, j), t = g(A.t, j), e = j === 1 ? t : t * k; a[(i * 3) * 3 + j] = b; a[(i * 3 + 1) * 3 + j] = b + (e - b) * .55; a[(i * 3 + 2) * 3 + j] = j === 1 ? Math.max(.08, e) : e; } }
-    o.P.needsUpdate = true; o.m.position.copy(pos); o.m.rotation.y = ry; o.m.material.uniforms.c.value.set(...c).multiplyScalar(w); o.t = -dl; o.d = d; o.m.visible = false; o.f = 1; return o;
+    o.P.needsUpdate = true; o.m.position.copy(pos); o.m.rotation.y = ry; o.m.material.uniforms.c.value.set(...c).multiplyScalar(w); o.t = -dl; o.d = d; o.m.visible = false; o.f = 1; o.s = null; o.l = 0; return o;
   }
-  update(dt, pos, ry) { for (const o of this.L) { if (o.t > o.d + .2) { o.m.visible = false; continue; } o.t += dt; if (o.t < 0) { if (o.f && pos) { o.m.position.copy(pos); o.m.rotation.y = ry; } continue; } const u = o.m.material.uniforms, x = Math.min(1, o.t / o.d); u.h.value = x * 1.02; u.l.value = .85; u.o.value = o.t > o.d ? Math.max(0, 1 - (o.t - o.d) / .17) : 1; o.m.visible = true; } }
+  update(dt, pos, ry) { for (const o of this.L) { if (o.t > o.d + .2) { o.m.visible = false; continue; } o.t += dt; if (o.s) { if (o.s.dead || o.s.st > 0) { o.t = 99; o.m.visible = false; continue; } o.m.position.set(o.s.x, o.y, o.s.z); o.m.rotation.y = Math.PI / 2 - o.s.a; } if (o.t < 0) { if (o.f && pos) { o.m.position.copy(pos); o.m.rotation.y = ry; } continue; } const u = o.m.material.uniforms, x = Math.min(1, o.t / o.d); u.h.value = x * 1.02; u.l.value = o.l || .85; u.o.value = o.t > o.d ? Math.max(0, 1 - (o.t - o.d) / .17) : 1; o.m.visible = true; } }
   clear() { for (const o of this.L) { o.t = 99; o.m.visible = false; } }
 }
