@@ -79,6 +79,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Decorado de una zona:** `CIERRE` en `relieve.js`: `n` fondo y laterales, `s` lado de la cámara (piezas bajas), `b` segunda fila, `x` centros sobre los huecos, `m` cubierta del suelo. Míralas con `tools/piezas.py zona pieza,pieza salida.png`. Lo que tapa al héroe se vuelve translúcido solo (`U.hv` en `mat.js`). `v` son las escenas bajas dentro de las salas (campamento, esqueleto, círculo de cera): se pisan y no estorban; van a más de 6 m de lo que se puede usar.
 - **Criterio de entorno (lo ha pedido Jan):** losas más pequeñas que el héroe, nada de hexágonos en el volcán y nada flotando sin explicación. El Osario es un recinto cerrado; solo jardín y firmamento dan al vacío, con islas de roca (`isla1`–`isla3`) y riscos colgantes bajo el borde.
 - **Luz:** `so` en `LOOK` es la dirección del sol (lateral o a contraluz, nunca desde la cámara) y `lu` la fuerza de las luces locales. `Env.luces` hornea por zona una textura con el resplandor de lava, velas, setas y cristales (`EMI`) y la sombra de contacto (`PIE`): una pieza que brille se apunta en `EMI`, sin añadir luces de verdad. Las palmeras solo crecen en arena seca (`cay`).
+- **Qué decorado se dibuja** (`Env.cull`): lo decide la cámara, más lo cercano que da sombra. No vuelvas a una caja fija alrededor del héroe: las islas y agujas del fondo aparecían y desaparecían en pantalla. Se comprueba con `tools/fondo.py jardin,cosmos` (debe dar 0 o casi; algún resto suelto es del teletransporte de la prueba). Lo que flota por debajo del suelo se difumina hacia el color del cielo (`U.ci`), no hacia la niebla de la zona.
 - **Composición de escenario:** `SCENES` en `deco.js`. `path` en `LOOK` dibuja el sendero entre salas.
 - **Efecto en el suelo:** `md: 1` con `y < .25` y ya sigue el relieve.
 
@@ -108,9 +109,11 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 **Jugabilidad**
 5. **Campaña 1.0 y misiones: en marcha.** Motor de fases y acto I completo hechos en `diezmo` (24-12-2026, noche), **a falta de que Jan lo juegue**; no seguir con el acto II hasta que dé su opinión. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
 
+- **Acto VI:** Jan quiere un final demencial con un jefe enorme y arena propia; El Acreedor se queda en el IV. Está en `notas/plan-1.0.md`; primero propuestas.
+
 **Aspecto y sonido**
 6. **Pelo, cejas y barba de los tres héroes** (`hero.js`): flequillo en zigzag y barba de tubos. **Aprobado por Jan.** Usar el sistema de `gente.js` (`melena`, `barba`, cejas pintadas, iris y pupila propios); mirar los héroes sin casco y en el menú.
-7. **Efectos de las habilidades:** no se ven espectaculares, les falta trabajo. Sin volver a los avisos en el suelo ni a los aros.
+7. **Efectos de las habilidades y de los ataques enemigos:** ninguno se ve espectacular, les falta trabajo. Lo de los enemigos lo añadió Jan el 25-12-2026, para tratarlo en una conversación nueva: enemigos normales, élites y jefes (`presagio` y los eventos de ataque en `render.js`, `seq` en `mobs.js`, materia en `fx.js`). Sin volver a los avisos en el suelo ni a los aros.
 8. **Sonidos:** «bastante mejorables».
 
 **De antes, sin empezar**

@@ -12,7 +12,9 @@
 
 - **6 actos de 6 zonas** (36 zonas, a unos 3 o 4 minutos cada una).
 - **La capital, en el acto V.** **Hornos en tres fases** (abajo). **Misiones con elección** que cambian la recompensa; los dos premios se ven antes de elegir.
-- La campaña de 12 zonas le duró 28 minutos. La dificultad nueva y Paso Hondo: sin probar (24-12-2026).
+- La campaña de 12 zonas le duró 28 minutos. Paso Hondo: «se siente bien» (25-12-2026). La dificultad nueva y el acto I: sin probar todavía.
+- **El Acreedor se queda en el acto IV**, con el Firmamento (25-12-2026).
+- **El acto VI (25-12-2026, apuntado, no empezado):** «completamente demencial», como el acto 6 de Path of Exile 2 o el acto 4 de Diablo 2. Su jefe tiene que sentirse como el pináculo de la campaña: visuales increíbles, enorme y con una arena que se adapte a él. Pidió que le sorprendamos: llévale propuestas (concepto del acto, jefe y arena) antes de construir.
 
 ## Acto I: hecho, a falta de que lo juegue
 | Zona | Principal | Secundaria |
@@ -37,7 +39,7 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos bajo ataque.
 
 ## Propuestas pendientes de que Jan las apruebe
-- **El Acreedor al final (acto VI): no la marcó como aprobada el 24-12-2026.** Preguntárselo antes de tocar el acto IV: el Firmamento y él pasarían al VI, y la Fragua Fría necesitaría jefe propio.
+- **Acto VI:** falta proponerle mundo, jefe y arena (lo que pide está arriba).
 - **Reparto provisional:** II y III ganan tres zonas. V, la capital, a la que embargaron la voz; allí sigue el rey que firmó.
 - **Principales por acto,** cada una con una mecánica que no se repite. Ejemplo del I: el Alguacil no aparece hasta romper sus tres sellos, cada uno defendido de una forma.
 - **Hornos, versión nueva, en tres fases (aprobada):**
@@ -56,5 +58,5 @@ Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos
 
 ## Orden propuesto
 1. Que Jan juegue el acto I con un personaje nuevo y diga qué tal: duración, dificultad, Paso Hondo y cada misión.
-2. Preguntar por El Acreedor.
+2. Proponerle el acto VI.
 3. Actos II a VI, de uno en uno.
