@@ -6,6 +6,8 @@ import { clamp } from './rng.js';
 // escopeta: de un mismo lanzamiento, lo que hace cada proyectil de más sobre el mismo enemigo (60 % del anterior, mínimo 10 %)
 export const ESCO = [1, .6, .36, .216, .13, .1];
 const suma = n => { let t = 0; for (let i = 0; i < n; i++) t += ESCO[Math.min(i, ESCO.length - 1)] * Math.min(1, n - i); return t; };
+// Alas Cosidas: el segundo hueco de anillo queda cerrado mientras las llevas
+export const cosido = eq => eq.amulet?.q === 'alas' ? 'ring2' : null;
 export const sockets = (lv, fl) => (lv >= 24 ? 4 : lv >= 12 ? 3 : lv >= 5 ? 2 : 1) + (fl?.has('extraSocket') ? 1 : 0);
 export function compute(h) {
   const S = {}, F = new Set(), add = m => { for (const k in m) if (typeof m[k] === 'number') S[k] = (S[k] || 0) + m[k]; }, c = CLASSES[h.cls];
@@ -14,9 +16,9 @@ export function compute(h) {
   for (const s in h.stars || {}) { const st = STARS.find(x => x.id === s); if (st) for (let i = 0; i < h.stars[s]; i++) add(st.m); }
   for (const q of QUESTS) if (h.qd?.[q.id]) { const R = q.ops?.[h.qd[q.id] - 1] || q; if (R.m) add(R.m); }
   let w = { d: wepDmg(1) * .5, aps: 1, crit: 5, fam: 'fist' }; const vc = {};
-  for (const s in h.eq) {
-    const it = h.eq[s]; if (!it) continue; let o = itemStats(it);
-    if (it.q) { const u = UNI[it.q]; F.add(u.f); if (it.q === 'novia') { const ot = h.eq[s === 'ring1' ? 'ring2' : 'ring1']; if (ot && ot.q !== 'novia') { const o2 = itemStats(ot); add(o2); if (ot.q) F.add(UNI[ot.q].f); } } }
+  const cos = cosido(h.eq); for (const s in h.eq) {
+    const it = h.eq[s]; if (!it || s === cos) continue; let o = itemStats(it);
+    if (it.q) { const u = UNI[it.q]; F.add(u.f); if (it.q === 'novia') { const ot = !cos && h.eq[s === 'ring1' ? 'ring2' : 'ring1']; if (ot && ot.q !== 'novia') { const o2 = itemStats(ot); add(o2); if (ot.q) F.add(UNI[ot.q].f); } } }
     if (o.w) { w = o.w; delete o.w; } add(o); if (it.v) vc[it.v] = (vc[it.v] || 0) + 1;
   }
   const res = Object.keys(vc).filter(v => vc[v] >= 3); for (const v of res) { F.add(VEST[v].f); add(VEST[v].sm || {}); }
@@ -27,7 +29,7 @@ export function compute(h) {
   C.life = Math.round(life); C.shield = Math.round(sh); C.breath = Math.round((40 + h.lv * 2.2 + g('breath')) * P('breathP')); C.breg = (4 + C.breath * .045) * P('breathRegenP'); C.lreg = (F.has('setCoral') ? 3 : 0) + g('lifeRegen');
   C.armor = Math.round(g('armor') * P('armorP')); C.eva = Math.round(g('evasion') * P('evasionP'));
   C.evaCh = clamp(C.eva / (C.eva + 60 + h.lv * 22), 0, .6); const mx = 75 + g('resMax'); C.res = { p: 0 }; for (const [e, k] of [['f', 'resF'], ['c', 'resC'], ['l', 'resL']]) C.res[e] = Math.min(mx, g(k) + g('resAll') - Math.min(40, Math.max(0, h.lv - 12) * 1.1));
-  C.taken = Math.max(.4, 1 - g('dmgRed') / 100); const crab = F.has('crabStep'); C.move = 5.6 * (crab ? 1 : P('moveP')); C.foamMax = 3 + g('foamMax'); C.presMax = 5 + g('presMax'); C.dashN = F.has('dash2') ? 2 : 1; C.dashCd = F.has('freeDash') ? .12 : 2.6 / Math.max(.4, 1 + g('dashCd') / 100);
+  C.taken = Math.max(.4, 1 - g('dmgRed') / 100); const crab = F.has('crabStep'); C.move = 5.6 * (crab ? 1 : P('moveP')); C.foamMax = 3 + g('foamMax'); C.presMax = 5 + g('presMax'); C.dashN = F.has('dash2') ? 2 : 1; C.dashCd = (F.has('freeDash') ? .12 : 2.6 / Math.max(.4, 1 + g('dashCd') / 100)) * (F.has('vuelo') ? 1.5 : 1);
   C.foamDur = F.has('bosun') ? 5 : 10; C.leech = g('leech'); C.loh = g('lifeOnHit'); C.lok = g('lifeOnKill'); C.thorns = g('thorns') * (1 + h.lv * .07); C.crab = crab ? g('moveP') : 0;
   const ns = sockets(h.lv, F); C.sockets = ns;
   C.sk = h.bar.map(b => b && b.s ? calcSkill(b, C, ns, h) : null);
