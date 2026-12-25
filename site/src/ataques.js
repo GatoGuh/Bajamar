@@ -43,8 +43,8 @@ const ACERO = [.62, .66, .68], HUESO = [.62, .5, .38];
 const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], cangrejo: [.6, .5, .42], cangreja: [.7, .66, .6], calcinado: [1, .36, .08], encerado: [.95, .62, .24], delator: ACERO };
 
 export class Ataques {
-  constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; }
-  clear() { this.b.length = 0; this.tr.clear(); }
+  constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; this.j = []; }
+  clear() { this.b.length = this.j.length = 0; this.tr.clear(); }
   // algo brota del suelo: h alto, w ancho, a hacia dónde se inclina, ti cuánto, dl retardo, L vida
   brota(k, x, z, o = {}) { if (this.b.length > 220 || Math.abs(x - this.R.cx) > 19 || Math.abs(z - this.R.cz) > 17) return; this.b.push({ k, x, z, t: -(o.dl || 0), h: 1, w: 1, a: R1() * TAU, ti: .1, L: .9, g: R1() * TAU, ...o }); }
   // estela del arma: recorre el arco que de verdad hace la mano en el esqueleto
@@ -124,6 +124,14 @@ export class Ataques {
   caida(a, u, dt) { const k = a.src?.k, h = (1 - u) * a.d * 15, F = this.R.fx; if (h > 13) return 1; const y = h + .4, x = a.x + h * .22, z = a.z, an = dt > .001, est = (c, n, s0) => { if (an && R1() < dt * n) F.s({ x: x + (R1() - .5) * .3, y: y + 1, z, vx: .6, vy: 2, L: .45, s0, s1: s0 * 2.1, ty: 8, no: 1, c, a: .34, r: R1() * 6 }); };
     if (a.roca) { this.pon('fx_canto', x, y, z, u * 5 + a.id, u * 7, 0, 1.35); est([.4, .35, .3], 34, .5); return 1; }
     const m = CAE[k]; if (!m) return 0; if (k === 'rapero') { this.pon(m, x, y, z, a.id, 0, -.2, 1.15); est([.05, .05, .09], 46, .35); } else if (k === 'rape') { this.pon(m, x, y + .5, z, a.id, u * 9 + a.id, .2, 1.75); F.ad.add(x, y + .5, z, 2.4, 2.4, 0, 0, ...EC.c, .16); est([.72, .87, .97], 40, .7); if (an && R1() < dt * 40) F.s({ x, y: y + 1.2, z, vy: 2.4, L: .4, s0: 1, s1: .3, ty: 20, c: [.1, .32, .7], a: .42 }); } else if (k === 'almirante') { this.pon(m, x, y + .3, z, a.id, .25, -.2, 1.25); est([.34, .3, .27], 30, .5); } else { this.pon(m, x, y, z, u * 5 + a.id, u * 8, 0, .85); return 0; } return 1; }
+  // Andanada: jabalina de verdad que baja, se clava donde ha herido, vibra un momento y acaba venciéndose
+  jabalina(e) { if (this.j.length > 80) this.j.shift(); this.j.push({ x: e.x, z: e.z, d: e.d, el: e.el, t: 0, a: R1() * TAU, ti: .1 + R1() * .16, L: 1.5 + R1() * .5, y: this.R.env.hgt(e.x, e.z) }); }
+  lluvia(dt) {
+    const R = this.R, F = R.fx, B = this.j; let j = 0; for (const b of B) { const t0 = b.t; b.t += dt; if (b.t > b.d + b.L) continue; B[j++] = b; const u = Math.min(1, b.t / b.d), h = (1 - u) * 6.5, q = b.t - b.d, c = EC[b.el] || EC.p, f = Math.max(0, (q - b.L + .3) / .3), vi = q > 0 ? .13 * Math.exp(-q * 9) * Math.sin(q * 70) : 0, k = Math.tan(b.ti);
+      this.pon('harpoon', b.x - Math.sin(b.a) * k * (h + .7), b.y + h + .88 - f * f * 1.3, b.z - Math.cos(b.a) * k * (h + .7), b.a, H - b.ti + vi, 0, 1.5, 1.5, 1.5);
+      if (u < 1) F.ad.add(b.x - Math.sin(b.a) * k * h, b.y + h + 2.1, b.z - Math.cos(b.a) * k * h, .2, 2.6, 13, 3, ...c, .4);
+      if (t0 < b.d && b.t >= b.d) { if (b.el !== 'p') F.burst(b.x, .2, b.z, 5, c, { sp: 3, up: 4, sz: .16, l: .3 }); F.chunks(b.x, b.z, 4, [.36, .3, .24], .15, 2, 4, .11); F.dust(b.x, b.z, .5, 3, [.42, .36, .29], .34); sfx('stick', { ...R.snd(b.x, b.z, R.w0.p), v: .5, gap: 50 }); } } B.length = j;
+  }
   // cadena entre la mano del jefe y tú mientras tira
   cadena(o, p, t, oro) { const h = mundoHueso(o, 5, [0, -.12, .02]) || [o.x, 2, o.z], L = Math.hypot(p.x - h[0], p.z - h[2]), n = Math.min(60, Math.max(4, Math.round(L / .235))), a = Math.atan2(p.x - h[0], p.z - h[2]); for (let i = 0; i <= n; i++) { const u = i / n, sag = Math.sin(u * Math.PI), tb = .07 * Math.sin(t * 46 + u * 11) * sag, x = h[0] + (p.x - h[0]) * u + Math.cos(a) * tb, z = h[2] + (p.z - h[2]) * u - Math.sin(a) * tb, y = h[1] + (1.15 - h[1]) * u - .28 * sag, sl = Math.atan2(h[1] - 1.15, L); if (i === n) this.pon('fx_garfio', x, y, z, a + Math.PI, 0, 0, 1.2); else this.pon('fx_eslabon', x, y, z, a, sl, i & 1 ? H : 0, 1.12); } }
   tirando(o, w, dt, t) { const p = w.p, q = p.pull, F = this.R.fx; if (!q || q.t <= 0 || o.dead) return; if (o.k === 'almirante') { this.cadena(o, p, t); if (dt > .001 && R1() < dt * 30) F.s({ x: p.x, y: .15, z: p.z, vx: (o.x - p.x) * .2, vz: (o.z - p.z) * .2, vy: .5, dr: 2, L: .5, s0: .4, s1: 1.1, ty: 8, no: 1, c: [.42, .36, .29], a: .4, r: R1() * 6 }); return; }
@@ -135,7 +143,7 @@ export class Ataques {
   // brotes vivos: suben de golpe con un poco de rebote, aguantan y se hunden
   frame(dt, t) {
     const R = this.R, B = this.b; let j = 0; for (const b of B) { const t0 = b.t; b.t += dt; if (b.t > b.L) continue; B[j++] = b; if (b.t < 0) continue; if (t0 <= 0 && !b.on) { b.on = 1; b.y = R.env.hgt(b.x, b.z); if (b.fn) b.fn(b.x, b.z); } const u = Math.min(1, b.t / .1), g = 1 + 1.9 * Math.pow(u - 1, 3) + .9 * (u - 1) * (u - 1), f = Math.max(0, (b.t - b.L + .32) / .32), y = b.y - f * f * b.h * 1.05;
-      M.makeRotationY(H - b.a); _M.makeRotationX(b.ti); M.multiply(_M); _M.makeRotationY(b.g); M.multiply(_M); M.scale(_s.set(b.w, Math.max(.02, b.h * g), b.w)); M.setPosition(b.x, y, b.z); R.I(b.k).add(M, O, O); } B.length = j; this.tr.update(dt);
+      M.makeRotationY(H - b.a); _M.makeRotationX(b.ti); M.multiply(_M); _M.makeRotationY(b.g); M.multiply(_M); M.scale(_s.set(b.w, Math.max(.02, b.h * g), b.w)); M.setPosition(b.x, y, b.z); R.I(b.k).add(M, O, O); } B.length = j; this.lluvia(dt); this.tr.update(dt);
   }
 }
 const _M = new T.Matrix4();
