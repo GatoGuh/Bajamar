@@ -29,6 +29,7 @@ def ra4(p,d): # abolladuras, un bocado en la cola y corrosión
 def c_ra(P,N,ao,cx,cv):
     P=P/E4;x,y,z=P.T;n=ruido(P,9,4,2);la=(L(x,y,z-.10)<.115)|((z>.695)&(z<1.12)&(np.abs(x)<.03));v=sm(.05,.35,n+.35*(1-ao));fe=mez(tono('#5b5c62'),tono('#5a3420'),.75*sm(.0,.4,n+.4*cv-.3*cx));lt=mez(tono('#c08a3c'),tono('#3e6a5e'),.55*v);c=np.where(la[:,None],lt,fe)*(.30+.80*ao)[:,None]*(1+.6*sm(.4,.8,cx))[:,None];o=sal(c,np.where(la,14,31),np.where(la,.30,.42)+.25*v);o['me']=np.where(la,.9,.75)-.35*v
     return o
+# (sin usar en el juego desde que el Pararrayos es una descarga: ver chispa)
 rayo=Pieza('ha_rayo',Cuerpo(B4((-.26,-.27,-1.16),(.26,.27,1.34)),.0285,1300,[esc(f) for f in(ra1,ra2,ra3,ra4)],c_ra,pliegue=42,suelo=0,suelto=.01),largo=.8)
 # ---- Sentencia: jabalina de juramento, punta dorada con alas, asta forrada, tira de pergamino y lacre
 def se1(p,d): # asta con cordel en la empuñadura y regatón
@@ -61,4 +62,20 @@ def lu2(p,d):
     return d
 def c_lu(P,N,ao,cx,cv): P=P/E4;k=np.clip(1-np.abs(P[:,1])/.055,0,1);t=np.clip(P[:,2]+.5,0,1);c=mez(tono('#ff9a28'),tono('#fff2cc'),np.clip(k**1.4*.8+.3*sm(.45,.8,cx)+.25*t,0,1));o=sal(c,13,.3);o['gl']=(.35+.65*t)*(.55+.45*k);return o
 luz=Pieza('ha_luz',Cuerpo(B4((-.05,-.10,-.53),(.05,.10,.53)),.0165,180,[esc(lu1),esc(lu2)],c_lu,pliegue=25,suelo=0,agr=2),largo=1.)
-PIEZAS=[rayo,sent,luz]
+# ---- chispa: descarga viva del Pararrayos. Tronco en zigzag que se afila hacia la punta y ramas que se quiebran y se bifurcan
+r_=al(11)
+def quiebro(a,b,n,amp,r0,r1): # camino quebrado de a a b, con saltos bruscos como un relámpago
+    a,b=np.float32(a),np.float32(b);P=[a]
+    for i in range(1,n): t=i/n;P.append(a+(b-a)*(t+r_.uniform(-.25,.25)/n)+np.float32([*(r_.normal(size=2)*amp),0])*np.float32(min(1,4*t*(1-t)+.35)))
+    P.append(b);return P,[r0+(r1-r0)*(i/n)**1.2 for i in range(n+1)]
+TR=quiebro((0,0,-1.15),(0,0,1.05),11,.085,.012,.012);TR=(TR[0],[.005+.024*np.sin(np.pi*min(1,.10+i/11*.86))**.8 for i in range(12)]);RA=[]
+for k,(i,lz,la) in enumerate(((2,-.42,.34),(3,-.36,-.30),(4,.34,.30),(5,.38,-.27),(6,-.30,.24),(7,.26,-.17),(5,-.40,.20))):
+    a=TR[0][i];g=k*2.4;q=quiebro(a,a+np.float32((np.cos(g)*abs(la),np.sin(g)*abs(la),lz)),4,.035,.019,.002);RA.append(q);m=q[0][2];RA.append(quiebro(m,m+np.float32((np.cos(g+1.1)*.15,np.sin(g+1.1)*.15,lz*.45)),3,.02,.010,.0015))
+def ch1(p,d): return tubo(p,*TR,.004)
+def ch2(p,d):
+    for P,R in RA: d=une(d,tubo(p,P,R,.002),.006)
+    return d
+def c_ch(P,N,ao,cx,cv):
+    P=P/E4;d=np.min([L(*(P-q).T) for q in np.concatenate([np.linspace(TR[0][i],TR[0][i+1],10) for i in range(11)])],axis=0);k=np.clip(1-d/.16,0,1);c=mez(tono('#3f6cff'),tono('#eaf6ff'),k**1.5);o=sal(c,13,.3);o['gl']=.45+.55*k;return o
+chispa=Pieza('ha_chispa',Cuerpo(B4((-.42,-.42,-1.22),(.42,.42,1.12)),.024,700,[esc(ch1),esc(ch2)],c_ch,pliegue=20,suelo=0,suelto=.001,agr=3),largo=1.)
+PIEZAS=[rayo,sent,luz,chispa]
