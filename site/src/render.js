@@ -12,6 +12,7 @@ import { BASE, VEST, UNI, SALTS, MOBS, BOSSES } from './data.js';
 import { RARC } from './items.js';
 import { play, sfx, duck, scene } from './audio.js';
 import { loadAnims } from './anim.js';
+import { loadPiezas } from './piezas.js';
 import { Trails } from './trail.js';
 import { Ataques, piezas } from './ataques.js';
 const H = Math.PI / 2, TAU = Math.PI * 2, lerp = (a, b, t) => a + (b - a) * t, RC = [[.8, .8, .75], [.35, .55, 1], [1, .85, .2], [1, .45, .12]];
@@ -20,7 +21,7 @@ const PV = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 export class Render {
   async init(cv, ov, base, onp) {
     this.cv = cv; this.ov = ov; this.o2 = ov.getContext('2d'); const R = this.R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.info.autoReset = true; R.outputColorSpace = T.SRGBColorSpace;
-    this.tier = 1; this.fn = 0; const mem = navigator.deviceMemory || 4; this.scale = /Android|Mobi/.test(navigator.userAgent) ? (mem >= 6 ? .9 : .8) : 1; detailTex(); onp(.05, 'Cuerpos'); await Promise.all([loadBodies(base + 'bodies.bin'), loadAnims(base + 'anims.bin')]); U.bones.value = bakeMobs(); onp(.25, 'Materiales'); await loadAtlas(base, mem <= 3 ? 256 : 512, p => onp(.25 + p * .55, 'Materiales')); U.env = envMap(R); onp(.85, 'Escena');
+    this.tier = 1; this.fn = 0; const mem = navigator.deviceMemory || 4; this.scale = /Android|Mobi/.test(navigator.userAgent) ? (mem >= 6 ? .9 : .8) : 1; detailTex(); onp(.05, 'Cuerpos'); await Promise.all([loadPiezas(base), loadBodies(base + 'bodies.bin'), loadAnims(base + 'anims.bin')]); U.bones.value = bakeMobs(); onp(.25, 'Materiales'); await loadAtlas(base, mem <= 3 ? 256 : 512, p => onp(.25 + p * .55, 'Materiales')); U.env = envMap(R); onp(.85, 'Escena');
     const S = this.S = new T.Scene(); this.hemi = new T.HemisphereLight('#fff', '#333', 1); this.sun = new T.DirectionalLight('#fff', 2); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); const c = this.sun.shadow.camera; c.left = c.bottom = -15; c.right = c.top = 15; c.near = 1; c.far = 60; this.sun.shadow.bias = -.0012; this.sun.shadow.normalBias = .035; this.back = new T.DirectionalLight('#6fc8e8', 1.1); this.lamp = new T.PointLight('#ffc880', 26, 15, 1.7); S.add(this.hemi, this.sun, this.sun.target, this.back, this.lamp); this.pl = [0, 1].map(() => { const l = new T.PointLight('#fff', 0, 11, 1.8); S.add(l); return { l, t: 0, L: 1, i: 0 }; }); this.pi = 0;
     this.cam = new T.PerspectiveCamera(34, 2, .5, 120); this.env = new Env(S); this.fx = new FX(S); this.mm = paint({ inst: 1 }); this.ms = paint({ inst: 1, skel: 1 }); this.tr = new Trails(S); this.at = new Ataques(this); this.dec2 = []; this.kx = this.kz = this.ky = 0; this.inst = {}; this.cx = this.cz = 0; this.shake = 0; this.zoom = 1; this.mode = 'game'; this.num = []; this.pt = new T.Vector3(); this.fade = 0;
     // posprocesado

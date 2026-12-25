@@ -66,6 +66,8 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `hero.js`, `anim.js`, `body.js` | Héroe, armaduras y armas; animación por clips |
 | `mobs.js`, `mobs2.js` | Modelos de enemigos, jefes y personajes (los de Diezmo, en `mobs2.js`); `SKEL` son los que usan esqueleto en GPU |
 | `gente.js` | Gente de los pueblos: cabeza, manos y ropa con la malla anatómica real (`G.malla`), rasgos propios por personaje (`def`), y pelo, barba y telas como láminas continuas (`melena`, `barba`, `tela`, `cuello`), nunca tubos sueltos |
+| `piezas.js` | Carga `piezas.bin` y las estampa en el constructor: `pieza`, `encaja` (en una caja), `bloques` (muro por hiladas), `madero`/`tabla`, `tonel`, `vela`, `sello`, `follaje`, `mechon`, `palma` |
+| `deco4.js` | Decorados rehechos con piezas esculpidas; **manda sobre los del mismo nombre** en env, deco, deco3 y relieve |
 | `mat.js`, `geo.js` | Material común y constructor de geometría. Brillo -1/-2/-3 = lava/estrellas/oro |
 | `ataques.js` | Todo lo visual de los ataques enemigos: piezas 3D (`PROPS.fx_*`), lo que brota del suelo (`brota`), impactos (`golpe`), golpe y disparo de los normales (`pega`, `dispara`, `clava`), proyectiles (`vuela`), lo que cae (`caida`), cadena, embestida y onda |
 | `fx.js`, `trail.js` | Partículas; `Ground` pinta grietas, sangre y avisos en una textura que lee el suelo |
@@ -73,13 +75,16 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `main.js`, `ui.js`, `menu.js`, `icons.js` | Bucle, controles, HUD, paneles y menú |
 | `save.js` | Partida en `localStorage`; se guarda al subir de nivel, al terminar zona, al cambiar equipo, al salir y cada 15 s; se exporta e importa con un código en Ajustes |
 
-`data/`: `m0`–`m13` materiales (`tools/mats.py`), `m14`–`m22` suelos (`tools/grounds.py`), `bodies.bin`, `anims.bin` (`tools/anim.py`), `sfx.mp3/json` (`tools/sfx.py`).
+`data/`: `m0`–`m13` materiales (`tools/mats.py`), `m14`–`m22` suelos (`tools/grounds.py`), `m23`–`m33` piedra, madera, tejas y hojas del entorno (`tools/escultor/texturas.py`), `piezas.bin` (`tools/escultor`), `bodies.bin`, `anims.bin` (`tools/anim.py`), `sfx.mp3/json` (`tools/sfx.py`).
 
 ## Añadir cosas
 - **Bioma:** entrada en `LOOK` (env.js) y en `BIOMES` (data.js), símbolo y color en `BC` (ui.js) y en la lista de `makeSonda` (items.js).
 - **Enemigo:** `MOBS` (data.js), `MODEL` y, si es humanoide o gólem, `SKEL` (mobs.js); voz y sangre en render.js.
 - **Zona o misión:** `ACT` / `QUESTS` en `story.js`; pieza de misión en `deco.js` y su efecto en `useObj` (sim.js).
 - **Decorado de una zona:** `CIERRE` en `relieve.js`: `n` fondo y laterales, `s` lado de la cámara (piezas bajas), `b` segunda fila, `x` centros sobre los huecos, `m` cubierta del suelo. Míralas con `tools/piezas.py zona pieza,pieza salida.png`. Lo que tapa al héroe se vuelve translúcido solo (`U.hv` en `mat.js`). `v` son las escenas bajas dentro de las salas (campamento, esqueleto, círculo de cera): se pisan y no estorban; van a más de 6 m de lo que se puede usar.
+- **Sin formas primitivas (Jan, 25-12-2026: «parecen de Roblox»):** nada de cajas, bolas, conos ni cilindros a la vista en el entorno. El suelo y sus texturas le gustan: no se tocan. Con `g.deco` puesto (lo pone `decoGeo`), `slab`/`caja` de piedra o madera, los palos rectos, los charcos, los sacos y los lacres se cambian solos por piezas esculpidas (`labra` y `bulto` en geo.js), así que las funciones viejas siguen valiendo.
+- **Taller de escultura (`tools/escultor/`):** cada pieza es una lista de pasos sobre un volumen (masa → formas → roturas → desgaste), luego se simplifica y se hornean sombra y color. `python3 esculpe.py ver tumbas l_arco /tmp/v.jpg` saca una lámina con cada paso: **míralos antes de hornear** (lo pidió Jan: paso a paso, no de golpe). `python3 esculpe.py hornea [familia] [pieza]` rehace `site/data/piezas.bin` (sin caché en `/tmp/escultor` hay que hornear todas las familias, unos 5 minutos). Lo que se tiñe con la piedra del bioma lleva `tinte` y usa `PIEDRA`. Necesita `pip install trimesh scikit-image fast-simplification embreex numba cairocffi`. Las capas `m23`–`m33` salen de `texturas.py` (27 y 33 son hojas recortadas: la opacidad va en el cuarto cuadrante).
+- **Ver y medir decorados:** `tools/galeria.py bioma pieza,pieza salida.jpg [columnas]` (luz neutra, con triángulos), `gasto.py zona` (qué pieza gasta más) y `carga.py` (total; referencia: entre 300 y 800 mil triángulos con sombra, no subir de ahí). Las piezas pequeñas repetidas (`s_…`) no pasan de unos 90 triángulos.
 - **Criterio de entorno (lo ha pedido Jan):** losas más pequeñas que el héroe, nada de hexágonos en el volcán y nada flotando sin explicación. El Osario es un recinto cerrado; solo jardín y firmamento dan al vacío, con islas de roca (`isla1`–`isla3`) y riscos colgantes bajo el borde.
 - **Luz:** `so` en `LOOK` es la dirección del sol (lateral o a contraluz, nunca desde la cámara) y `lu` la fuerza de las luces locales. `Env.luces` hornea por zona una textura con el resplandor de lava, velas, setas y cristales (`EMI`) y la sombra de contacto (`PIE`): una pieza que brille se apunta en `EMI`, sin añadir luces de verdad. Las palmeras solo crecen en arena seca (`cay`).
 - **Qué decorado se dibuja** (`Env.cull`): lo decide la cámara, más lo cercano que da sombra. No vuelvas a una caja fija alrededor del héroe: las islas y agujas del fondo aparecían y desaparecían en pantalla. Se comprueba con `tools/fondo.py jardin,cosmos` (debe dar 0 o casi; algún resto suelto es del teletransporte de la prueba). Lo que flota por debajo del suelo se difumina hacia el color del cielo (`U.ci`), no hacia la niebla de la zona.
@@ -119,6 +124,8 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 7. **Efectos:** los de los ataques enemigos, **hechos en `diezmo` (25-12-2026), a falta de que Jan los juegue**. Faltan los de las habilidades del héroe; las piezas de `ataques.js` (`brota`, `hiela`, `arde`, `rompe`) sirven de base.
 8. **Sonidos:** «bastante mejorables».
 - **El Acreedor:** modelo rehecho entero (25-12-2026), a falta de la opinión de Jan.
+
+- **Entorno:** todos los decorados de los 4 actos rehechos en `diezmo` (25-12-2026), a falta de que Jan lo vea en el móvil. **Por vigilar:** la fluidez en su Oppo con las hojas recortadas y las texturas nuevas (unos 15 MB más de memoria de vídeo).
 
 **De antes, sin empezar**
 9. Actos 2 a 4: faltan enemigos exclusivos y composiciones propias (`SCENES`).
