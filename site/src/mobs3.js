@@ -108,9 +108,24 @@ export function espectros(MODEL, { sk2, human, STAR }) {
     g.limb(6, 0, .1, 0, () => { for (let i = 0; i < 7; i++) { const a = i * .9 + R(i) * .4, r = .46 + .16 * R(i, 3); cr('cristal2', [Math.cos(a) * r, -.12 + .34 * R(i, 5), Math.sin(a) * r], [Math.cos(a), .5 - R(i, 7), Math.sin(a)], .15 + .10 * R(i, 9), i % 2 ? '#6ab8f0' : '#8a6af0', .3); } });
   });
 }
-// retoques sobre modelos con esqueleto: máscara del Errante, alas y cabeza del Serafín
-export const mascara = (g, h) => g.at(0, h * .50, .062, .04, 0, 0, () => g.pieza('mascara', { s: .182 }));
+// retoques sobre modelos con esqueleto: alas y cabeza del Serafín
 export const alas = (g, s, x, y, z, k) => g.at(s * x, y, z, .10, s * .42, 0, () => g.pieza('ala', { s: [s * k, k, k] }));
 
 // mano esculpida (tools/escultor/manos.py) en el hueso de la muñeca; nunca una bola con palos. q: pieza, o [pieza, color, material, escala] si va enguantada o calzada en metal
 export const mano = (g, s, q, sk, cf, k = 1) => { const [p, c, id, e = 1] = Array.isArray(q) ? q : [q], K = (.94 + .16 * k) * e / 8, i0 = g.c.length, b = hex(c || sk), metal = id === 8; g.pieza(p, { s: [s * K, K, K], id: id ?? 7, m: metal ? .9 : 0, r: metal ? .3 : .6 }); for (let i = i0 / 3; i < g.c.length / 3; i++) { const l = Math.min(1.35, (g.c[i * 3] + g.c[i * 3 + 1] + g.c[i * 3 + 2]) / 3 / .36), x = g.p[i * 3], y = g.p[i * 3 + 1], z = g.p[i * 3 + 2], u = (x * 7 + z * 5) % 1, C = c || !cf ? b : cf(x, y, z, u, (y * 6) % 1, b); g.c[i * 3] = C[0] * l; g.c[i * 3 + 1] = C[1] * l; g.c[i * 3 + 2] = C[2] * l; if (C.length > 3) g.m[i * 4 + 2] = C[3]; } };
+// Errante del Vacío: peregrino al que se le llevaron el cielo. Lleva la noche dentro de la capucha, medio astrolabio a la espalda y la última estrella en un farol
+export function errante(MODEL, { sk2, human, falda }) {
+  const venda = (x, y, z, u, v, q) => { const n = noise(x * 30, y * 30, z * 30), b = Math.abs(Math.sin(y * 95 + x * 22)); return q.map(t => t * (.55 + .5 * n) * (b < .22 ? .45 : 1)); };
+  const lana = (c, borde) => (x, y, z, u, v, q) => { const n = noise(x * 7, y * 5, z * 7), p = .5 + .5 * Math.sin(u * 56.5), e = v + .10 * (noise(u * 14, 3, 1) - .5), k = .50 + .45 * p * (.5 + .5 * (1 - v)) + .30 * n; if (borde && e < .12) return [.10 * k, .13 * k, .26 * k, .10]; return mix(q, hex(c), ss(.55, .05, v) * .6).map(t => t * k); };
+  MODEL.errante = g => human(g, { falda: 1, man: s => s > 0 ? 'agarre' : 'garra', skin: '#5e6074', body: 'farera', cf: venda, thin: .84, boot: '#1c1a22',
+    head: (g, B) => { const y0 = -1.551; // el manto viene en metros del modelo; la noche va detrás de la máscara
+      g.mat('#04040c', 0, 1, -2, 13).ball(0, 1.675 + y0, .012, .118, .150, .120, { seg: 14 }); g.at(0, 1.668 + y0, .118, .10, 0, .07, () => g.pieza('mascara', { s: .118 })); g.mat('#a8d0ff', 0, .1, 2.0); for (const s of [1, -1]) g.ball(s * .030, 1.678 + y0, .128, .010, .0045, .010, { seg: 6 }); },
+    arm: (g, s, l) => { for (const f of [1, 0]) g.mat('#4a4c5e', 0, .9, 0, 2).grid(18, 8, (u, v) => { const a = u * 6.2832, r = (.070 + .062 * Math.pow(1 - v, 1.5)) * (1 + .10 * Math.sin(a * 5 + v * 4) * (1.1 - v)) - (f ? 0 : .006); return [Math.cos(a) * r, .04 - (1 - v) * (l + .15) - .07 * (1 - v) * Math.max(0, -Math.sin(a)), Math.sin(a) * r]; }, { close: 1, flip: f, cf: (x, y, z, u, v, q) => { const k = (f ? 1 : .25) * (.45 + .4 * (.5 + .5 * Math.sin(u * 31 + v * 4)) + .35 * noise(u * 9, v * 6, 4)); return v < .08 ? [.40 * k, .27 * k, .11 * k] : q.map(t => t * k); } }); },
+    hand: (g, s) => { if (s < 0) return; g.at(0, -.095, .004, 0, 1.57, 0, () => { g.pieza('er_farol', { s: .30 }); g.at(0, -.292, 0, 0, 0, 0, () => g.pieza('cristal2', { s: .16, c: [.34, .42, .60], r: .1, gl: 1.5 })); }); },
+    body2: (g, P) => {
+      g.skin((x, y) => sk2(1, 2, ss(1.47, 1.60, y)), () => g.pieza('er_manto', { s: .25, k: 1.25 }));
+      for (const [c, c2, t1, off, fl, y0, sd] of [['#3a3b46', '#1d1e28', .5, .020, .62, .05, 0], ['#55576a', '#2c2e3c', .93, .045, .40, .56, 2]]) falda(g, .015 + sd * .02, () => { for (const f of [1, 0]) g.mat(c, 0, .9, 0, 2).grid(40, 14, (u, v) => { const a = u * 6.2832, p = P(a, .28 + v * (t1 - .28), off + .012 * Math.sin(a * 9)), k = Math.pow(1 - v, 1.2), ro = .07 * noise(u * 13, sd, 3) + .05 * Math.abs(Math.sin(u * 19)), y = p[1] + (y0 + ro - p[1]) * k; return [p[0] * (1 + fl * k), y, p[2] * (1 + fl * k) - .05 * k]; }, { close: 1, flip: f, cf: (x, y, z, u, v, q) => { const e = lana(c2, 1)(x, y, z, u, v, q); return f ? e : [e[0] * .35, e[1] * .35, e[2] * .35, e[3] || 0]; } }); });
+      g.skin(sk2(1, 1, 0), () => { g.at(.03, 1.50, -.235, -.22, 0, .30, () => g.pieza('er_astro', { s: .37 })); g.mat('#2a2018', 0, .8, 0, 1); for (const s of [1, -1]) g.tube([[s * .05, 1.46, -.20], [s * .15, 1.47, -.10], [s * .17, 1.40, .09], [s * .06, 1.24, .19]], .012, { seg: 5, sub: 3 }); });
+      g.mat('#6a5630', 0, .9, 0, 2); for (let k = 0; k < 2; k++) g.tube(Array.from({ length: 13 }, (_, i) => { const p = P(i / 12 * 6.2832, .27 + .022 * k, .085); return [p[0], p[1] + .008 * Math.sin(i), p[2]]; }), .015, { seg: 5, sub: 2 });
+    } });
+}
