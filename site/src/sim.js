@@ -219,8 +219,8 @@ export class World {
   tele(o) { this.ar.push({ id: EID++, k: 'tele', t: 0, ...o }); }
   lose(v, self) { const p = this.p, C = this.C; if (p.sh > 0) { const s = Math.min(p.sh, v); p.sh -= s; v -= s; } if (C.life <= 1 && p.sh > 0) return; p.life -= v; if (p.life <= 0) this.die(self); }
   hurt(v, e, src, melee) {
-    const p = this.p, C = this.C, F = C.F; if (p.dead || p.inv > 0) return; if (src && chance(this.mod.crit || 0)) v *= 1.5; if (chance(C.evaCh * 100)) { this.emit('evade', {}); if (F.has('evadeFoam')) this.foam(1); return; }
-    if (e === 'p' || F.has('armorEle')) { const r = C.armor / (C.armor + v * 9); v *= 1 - Math.min(.75, r * (e === 'p' ? 1 : .5)); } if (e !== 'p') v *= 1 - C.res[e] / 100; v *= C.taken; if (F.has('calm') && p.still > .4) v *= .8; if (F.has('minionShare') && this.al.some(a => a.k === 'fish')) v *= .8;
+    const p = this.p, C = this.C, F = C.F; if (p.dead || p.inv > 0 || !(v > 0)) return; if (src && chance(this.mod.crit || 0)) v *= 1.5; if (chance(C.evaCh * 100)) { this.emit('evade', {}); if (F.has('evadeFoam')) this.foam(1); return; }
+    if (e === 'p' || F.has('armorEle')) { const r = C.armor / (C.armor + v * 9 || 1); v *= 1 - Math.min(.75, r * (e === 'p' ? 1 : .5)); } if (e !== 'p') v *= 1 - C.res[e] / 100; v *= C.taken; if (F.has('calm') && p.still > .4) v *= .8; if (F.has('minionShare') && this.al.some(a => a.k === 'fish')) v *= .8;
     if (F.has('breathTank')) { const b = Math.min(p.br, v * .4); p.br -= b; v -= b; } p.shT = this.t + 3; p.act?.sk.s.k === 'spin' || 0; this.emit('hurt', { v, e, f: v / (C.life + C.shield), a: src ? Math.atan2(src.z - p.z, src.x - p.x) : p.a, mel: melee }); this.took = (this.took || 0) + v; if (src && src.mods?.includes('vampiro')) src.hp = Math.min(src.mx, src.hp + src.mx * .06);
     if (e === 'c') p.slow = Math.max(p.slow, .9); if (e === 'f') { p.burn = v * .18; p.burnT = 2; } if (melee && C.thorns && src && !src.dead) { const L = F.has('setCoral') ? this.mobs.filter(m => !m.dead && D(m, p) < 3.5) : [src]; for (const m of L) { if (m.inv > 0) continue; m.hp -= C.thorns; this.tope(m); m.fl = .1; if (m.hp <= 0) this.kill(m, null); } } this.lose(v);
   }
