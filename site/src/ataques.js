@@ -30,6 +30,8 @@ Object.assign(PROPS, {
   // horca de labriego y lanza de mármol: el arma que de verdad lleva en la mano
   fx_horca: g => { g.mat('#6b5236', 0, .82, 0, WOO).tube([[0, 0, -.85], [.012, 0, 0], [0, 0, .5]], .024, { seg: 6 }); g.mat('#8a8680', .85, .36, 0, RUS).tube([[-.17, 0, .58], [0, 0, .5], [.17, 0, .58]], .02, { seg: 6, sub: 3 }); for (const x of [-.17, 0, .17]) g.tube([[x, 0, .56], [x * 1.05, .02, .78], [x * .95, 0, 1.02]], [.018, .015, .002], { seg: 5 }); },
   fx_lanza: g => { g.mat('#e8dcc8', 0, .4, 0, SMO).tube([[0, 0, -.8], [0, 0, .5]], .02, { seg: 7 }); g.mat('#d8a850', .95, .22).tube([[0, 0, .46], [0, 0, .56], [0, 0, .92]], [.02, .062, .001], { seg: 6, fl: .3 }); g.mat('#a8384a', 0, .8, 0, CLO).tube([[0, 0, .44], [.05, -.04, .3], [.02, -.06, .1]], [.02, .03, .004], { seg: 5, fl: .4 }); },
+  // armas del héroe, esculpidas en tools/escultor/armas.py
+  fx_rayo: g => g.pieza('ha_rayo', { s: .25 }), fx_sentencia: g => g.pieza('ha_sentencia', { s: .25 }), fx_luz: g => g.pieza('ha_luz', { s: .25, gl: .5 }), fx_ala: g => g.pieza('ha_luz', { s: .25, c: '#e2b878', k: .5, m: .25, r: .4, gl: .05, sube: 1 }),
   fx_alma: g => { g.mat('#cfd6c4', 0, .5, .35, BON).ball(0, .02, 0, .13, .15, .16, { seg: 12 }); g.ball(0, -.1, .07, .075, .05, .07, { seg: 8 }); g.mat('#04100e', 0, .9); for (const s of [1, -1]) g.ball(s * .055, .02, .13, .038, .044, .034, { seg: 7 }); g.ball(0, -.05, .155, .016, .024, .012, { seg: 5 }); },
 });
 // piezas que puede necesitar cada enemigo: se construyen al entrar en la zona para que no haya tirón
@@ -39,12 +41,15 @@ export const piezas = k => USA[k] || [];
 // material con el que responde el suelo a cada uno
 const brote = (k, e) => k === 'cangreja' ? 'fx_sal' : EL[e] || 'fx_roca';
 const FOE = { arponero: 'fx_horca', lancera: 'fx_lanza', medusa: 'fx_alma', rape: 'fx_moneda' }, CAE = { almirante: 'fx_grillete', rapero: 'fx_pluma', rape: 'fx_moneda', ascuero: 'fx_canto' };
+const ORO = [1, .70, .26], TOR = [.55, .74, 1], _x = new T.Vector3(), _y = new T.Vector3(), _z = new T.Vector3();
+// plumas de un ala: x e y de la raíz, ángulo, largo, ancho y fila (0 remeras, 1 cobertoras)
+const PLU = [...Array(8)].map((_, i) => { const v = i / 7; return [.92 - .10 * v, .78 - .04 * i, 1.32 - 1.30 * v, 1.75 - .42 * v * v, 1.05, 0]; }).concat([...Array(5)].map((_, i) => { const v = i / 4; return [.74 - .60 * v, .52 - .36 * v, -.16 - .50 * v, 1.18 - .42 * v, 1.0, 0]; }), [...Array(7)].map((_, i) => { const v = i / 6; return [.95 - .85 * v, .84 - .56 * v, .95 - 1.25 * v, .72 - .14 * v, .92, 1]; }));
 const ACERO = [.62, .66, .68], HUESO = [.62, .5, .38];
 const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], cangrejo: [.6, .5, .42], cangreja: [.7, .66, .6], calcinado: [1, .36, .08], encerado: [.95, .62, .24], delator: ACERO };
 
 export class Ataques {
-  constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; this.j = []; }
-  clear() { this.b.length = this.j.length = 0; this.tr.clear(); }
+  constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; this.j = []; this.al = []; }
+  clear() { this.b.length = this.j.length = this.al.length = 0; this.tr.clear(); }
   // algo brota del suelo: h alto, w ancho, a hacia dónde se inclina, ti cuánto, dl retardo, L vida
   brota(k, x, z, o = {}) { if (this.b.length > 220 || Math.abs(x - this.R.cx) > 19 || Math.abs(z - this.R.cz) > 17) return; this.b.push({ k, x, z, t: -(o.dl || 0), h: 1, w: 1, a: R1() * TAU, ti: .1, L: .9, g: R1() * TAU, ...o }); }
   // estela del arma: recorre el arco que de verdad hace la mano en el esqueleto
@@ -124,6 +129,35 @@ export class Ataques {
   caida(a, u, dt) { const k = a.src?.k, h = (1 - u) * a.d * 15, F = this.R.fx; if (h > 13) return 1; const y = h + .4, x = a.x + h * .22, z = a.z, an = dt > .001, est = (c, n, s0) => { if (an && R1() < dt * n) F.s({ x: x + (R1() - .5) * .3, y: y + 1, z, vx: .6, vy: 2, L: .45, s0, s1: s0 * 2.1, ty: 8, no: 1, c, a: .34, r: R1() * 6 }); };
     if (a.roca) { this.pon('fx_canto', x, y, z, u * 5 + a.id, u * 7, 0, 1.35); est([.4, .35, .3], 34, .5); return 1; }
     const m = CAE[k]; if (!m) return 0; if (k === 'rapero') { this.pon(m, x, y, z, a.id, 0, -.2, 1.15); est([.05, .05, .09], 46, .35); } else if (k === 'rape') { this.pon(m, x, y + .5, z, a.id, u * 9 + a.id, .2, 1.75); F.ad.add(x, y + .5, z, 2.4, 2.4, 0, 0, ...EC.c, .16); est([.72, .87, .97], 40, .7); if (an && R1() < dt * 40) F.s({ x, y: y + 1.2, z, vy: 2.4, L: .4, s0: 1, s1: .3, ty: 20, c: [.1, .32, .7], a: .42 }); } else if (k === 'almirante') { this.pon(m, x, y + .3, z, a.id, .25, -.2, 1.25); est([.34, .3, .27], 30, .5); } else { this.pon(m, x, y, z, u * 5 + a.id, u * 8, 0, .85); return 0; } return 1; }
+  // ---------- lo que lanza el héroe ----------
+  // Sentencia y sus lanzas de luz, y el Pararrayos
+  lanza(q, dt, t) {
+    const R = this.R, F = R.fx, A = F.ad, k = q.mdl, c = Math.cos(q.a), s = Math.sin(q.a), an = dt > .001; if (q.foe) return 0;
+    if (k === 'sentencia') { this.pon('fx_sentencia', q.x, 1.1, q.z, H - q.a, .05, Math.sin(t * 7) * .25, 1.35); A.add(q.x - c * 1.6, 1.1, q.z - s * 1.6, 1, .42, 1, 2, ...ORO, .8, c * 3.4, s * 3.4); A.add(q.x + c * .9, 1.1, q.z + s * .9, 1.5, 1.5, 0, 0, ...ORO, .55);
+      if (an) { for (let i = 0; i < 2; i++) F.s({ x: q.x - c * R1() * 1.2, y: 1.1 + (R1() - .5) * .25, z: q.z - s * R1() * 1.2, vx: -c * 2 + (R1() - .5), vz: -s * 2 + (R1() - .5), vy: R1() * .7, dr: 1.5, L: .45 + R1() * .35, s0: .13, s1: .03, ty: 0, c: ORO }); if (R1() < .3) R.light(q.x, q.z, ORO, 26, .18); } return 1; }
+    if (k === 'luz') { const u = Math.min(1, q.life * 5); this.pon('fx_luz', q.x, 1, q.z, H - q.a, 0, q.id + t * 3, 1.25 * (.4 + .6 * u), 1.25 * (.4 + .6 * u), 1.35); A.add(q.x - c * .9, 1, q.z - s * .9, 1, .34, 1, 2, ...ORO, .65 * u, c * 2, s * 2); if (an && R1() < .6) F.s({ x: q.x - c * .4, y: 1, z: q.z - s * .4, vx: c * 2, vz: s * 2, vy: .5 + R1(), dr: 2, L: .5, s0: .11, s1: .02, ty: 0, c: ORO }); return 1; }
+    if (k === 'rayo') { const y = 1.45 + .16 * Math.sin(t * 5 + q.id), ba = q.al === undefined ? 0 : Math.max(-1, Math.min(1, ((q.a - q.al + 9.4248) % TAU - Math.PI) * 9)), u = Math.min(1, q.life * 4); if (an) q.al = q.a; q.ba = (q.ba || 0) + (ba - (q.ba || 0)) * .2; this.pon('fx_rayo', q.x, y, q.z, H - q.a, 0, t * 9 + q.ba, 1.1 * (.5 + .5 * u)); A.add(q.x, y, q.z, 2.1, 2.1, 0, 0, ...TOR, .2);
+      if (an) { (R.beams ||= []); const w = (d, a) => [q.x + c * d + Math.cos(a) * .35 * R1(), q.z + s * d + Math.sin(a) * .35 * R1()], a = R1() * TAU, [ax, az] = w(-1.15, a), [bx, bz] = w(1.3, a + 2); if (R1() < .55) R.beams.push({ ax, az, bx, bz, y: y + (R1() - .5) * .2, t: 0, L: .09, w: .75, c: TOR, s: R1() * 9 }); if (R1() < .22) { const d = 1 + R1() * 1.3, b = R1() * TAU; R.beams.push({ ax: q.x, az: q.z, bx: q.x + Math.cos(b) * d, bz: q.z + Math.sin(b) * d, y: y - .2, t: 0, L: .12, w: .6, c: TOR, s: R1() * 9 }); }
+        if (R1() < .5) F.s({ x: q.x - c * 1.2, y: y + (R1() - .5) * .3, z: q.z - s * 1.2, vx: c * 1.5, vz: s * 1.5, vy: .3, dr: 1.5, L: .7, s0: .45, s1: 1.2, ty: 8, no: 1, c: [.10, .11, .16], a: .42, r: R1() * 6 }); if (R1() < .5) F.sparks(q.x - c, y, q.z - s, 1, TOR, q.a + Math.PI, 1.2, 5); if (R1() < .12) R.light(q.x, q.z, TOR, 24, .16); } return 1; }
+    return 0;
+  }
+  // la jabalina se clava y se abren las alas: cada pluma es una lanza de luz, las mismas que salen volando
+  sentencia(e) {
+    const R = this.R, F = R.fx, y = R.env.hgt(e.x, e.z); if (this.al.length > 3) this.al.shift(); this.al.push({ x: e.x, z: e.z, y, a: e.a, t: 0, L: 1.25 });
+    F.s({ x: e.x, y: 1, z: e.z, L: .12, s0: .9, s1: 2.1, ty: 14, c: ORO, a: .7 }); F.sparks(e.x, .8, e.z, 14, ORO, 0, 6.3, 9); F.chunks(e.x, e.z, 5, [.36, .3, .24], .25, 3, 5, .13); F.dust(e.x, e.z, .9, 5, [.5, .42, .3], .34);
+    for (let i = 0; i < 20 * F.q; i++) { const b = R1() * TAU, d = R1() * 1.3; F.s({ x: e.x + Math.cos(b) * d, y: .2 + R1() * 1.2, z: e.z + Math.sin(b) * d, vx: Math.cos(b) * .5, vz: Math.sin(b) * .5, vy: 1.2 + R1() * 2.6, dr: .8, L: .8 + R1() * .8, s0: .07 + R1() * .09, s1: .02, ty: 0, c: ORO }); }
+    R.light(e.x, e.z, ORO, 42, .5, 1.8); R.shake = Math.max(R.shake, .1); const S = R.snd(e.x, e.z, R.w0.p); sfx('bolt', { ...S, v: S.v * .45, p: 1.35, gap: 120 }); sfx('shrine', { ...S, v: S.v * .4, p: 1.5, gap: 260 }); sfx('stick', { ...S, v: S.v * .7, gap: 60 });
+  }
+  alas(dt) {
+    const R = this.R, A = R.fx.ad, B = this.al; let j = 0; for (const b of B) { b.t += dt; if (b.t > b.L) continue; B[j++] = b; const t = b.t, ab = 1 - Math.pow(1 - Math.min(1, t / .2), 3), f = Math.max(0, (t - .34) / .36), hu = Math.max(0, (t - b.L + .3) / .3);
+      this.pon('fx_sentencia', b.x - Math.cos(b.a) * .35, b.y + 1.02 - hu * hu * 1.6 + .02 * Math.sin(t * 60) * Math.exp(-t * 8), b.z - Math.sin(b.a) * .35, H - b.a, H - .30, 0, 1.3);
+      const lu = Math.max(0, 1 - t / .75); A.add(b.x, b.y, b.z, 1.5 * (1 - .4 * t), 9, 13, 3, ...ORO, .42 * lu * lu, .3); A.add(b.x, b.y, b.z, .5, 9, 13, 3, 1, .85, .55, .45 * lu * lu, .7); A.add(b.x, b.y + 1.3, b.z, 3.8, 3.2, 0, 0, ...ORO, .16 * lu);
+      if (f < 1) for (const s of [1, -1]) for (let i = 0; i < PLU.length; i++) { const [bx, by, a0, l0, w0, fi] = PLU[i], th = 1.5 - ab * (1.5 - a0) - f * .18 * (1 - i / 15), l = l0 * (.3 + .7 * ab), w = w0 * (1 - f * f), X = bx * (.25 + .75 * ab), Y = by * (.6 + .4 * ab); // hombro, brazo y puño; las plumas largas salen del puño y las cortas cuelgan del brazo
+        _z.set(Math.cos(th) * s, Math.sin(th), -.12).normalize(); _x.set(0, .5, .87); _y.crossVectors(_z, _x).normalize(); _x.crossVectors(_y, _z); M.makeBasis(_x, _y, _z).scale(_s.set(w * 1.3, w * 2.1, l)); const o = l * .46 + f * (.35 + .05 * i); M.setPosition(b.x + s * (.10 + X) + _z.x * o, b.y + 1.05 + Y + _z.y * o, b.z - .35 + fi * .07 + _z.z * o); R.I('fx_ala').add(M, O, O); } } B.length = j;
+  }
+  rayo(e) { const R = this.R, F = R.fx; R.fx.sparks(e.x, 1.4, e.z, 16, TOR, 0, 6.3, 10); (R.beams ||= []).push({ ax: e.x, az: e.z, bx: e.x, bz: e.z, up: 1, y: 0, t: 0, L: .26, w: 1.5, c: TOR, s: R1() * 9 }); F.s({ x: e.x, y: 1.4, z: e.z, L: .14, s0: 1.2, s1: 2.8, ty: 14, c: TOR, a: .9 }); for (let i = 0; i < 6 * F.q; i++) { const b = R1() * TAU; F.s({ x: e.x, y: 1.3 + R1(), z: e.z, vx: Math.cos(b) * 2.4, vz: Math.sin(b) * 2.4, vy: .4, dr: 2.2, L: .7 + R1() * .4, s0: .6, s1: 1.7, ty: 8, no: 1, c: [.10, .11, .16], a: .5, r: b }); } R.light(e.x, e.z, TOR, 46, .3, 2); R.shake = Math.max(R.shake, .12); sfx('bolt', { v: .6, gap: 120 }); }
+  rayoDa(e) { const R = this.R, F = R.fx; F.sparks(e.x, 1.1, e.z, 9, TOR, e.a, 1.1, 10); F.s({ x: e.x, y: 1.1, z: e.z, L: .1, s0: .7, s1: 1.7, ty: 14, c: TOR, a: .8 }); for (let i = 0; i < 2; i++) { const b = e.a + (R1() - .5) * 2.4; (R.beams ||= []).push({ ax: e.x, az: e.z, bx: e.x + Math.cos(b) * 1.5, bz: e.z + Math.sin(b) * 1.5, y: .9, t: 0, L: .13, w: .6, c: TOR, s: R1() * 9 }); } R.light(e.x, e.z, TOR, 34, .16); sfx('zap', { ...R.snd(e.x, e.z, R.w0.p), v: .5, gap: 90 }); }
+  rayoFin(e) { const F = this.R.fx; F.sparks(e.x, 1.4, e.z, 10, TOR, 0, 6.3, 7); F.chunks(e.x, e.z, 6, [.3, .3, .33], .3, 3, 4, .1); F.smoke(e.x, 1.3, e.z, 3, [.12, .12, .16], .9, .4); }
   // Andanada: jabalina de verdad que baja, se clava donde ha herido, vibra un momento y acaba venciéndose
   jabalina(e) { if (this.j.length > 80) this.j.shift(); this.j.push({ x: e.x, z: e.z, d: e.d, el: e.el, t: 0, a: R1() * TAU, ti: .1 + R1() * .16, L: 1.5 + R1() * .5, y: this.R.env.hgt(e.x, e.z) }); }
   lluvia(dt) {
@@ -143,7 +177,7 @@ export class Ataques {
   // brotes vivos: suben de golpe con un poco de rebote, aguantan y se hunden
   frame(dt, t) {
     const R = this.R, B = this.b; let j = 0; for (const b of B) { const t0 = b.t; b.t += dt; if (b.t > b.L) continue; B[j++] = b; if (b.t < 0) continue; if (t0 <= 0 && !b.on) { b.on = 1; b.y = R.env.hgt(b.x, b.z); if (b.fn) b.fn(b.x, b.z); } const u = Math.min(1, b.t / .1), g = 1 + 1.9 * Math.pow(u - 1, 3) + .9 * (u - 1) * (u - 1), f = Math.max(0, (b.t - b.L + .32) / .32), y = b.y - f * f * b.h * 1.05;
-      M.makeRotationY(H - b.a); _M.makeRotationX(b.ti); M.multiply(_M); _M.makeRotationY(b.g); M.multiply(_M); M.scale(_s.set(b.w, Math.max(.02, b.h * g), b.w)); M.setPosition(b.x, y, b.z); R.I(b.k).add(M, O, O); } B.length = j; this.lluvia(dt); this.tr.update(dt);
+      M.makeRotationY(H - b.a); _M.makeRotationX(b.ti); M.multiply(_M); _M.makeRotationY(b.g); M.multiply(_M); M.scale(_s.set(b.w, Math.max(.02, b.h * g), b.w)); M.setPosition(b.x, y, b.z); R.I(b.k).add(M, O, O); } B.length = j; this.lluvia(dt); this.alas(dt); this.tr.update(dt);
   }
 }
 const _M = new T.Matrix4();

@@ -90,9 +90,9 @@ export const QU = Object.fromEntries([...QUESTS, ...MAIN].map(q => [q.id, q]));
 // ---------- gemas: cada clase aprende en este orden ----------
 const L = (sk, sup) => ({ sk: sk.split(' '), sup: sup.split(' ') });
 export const LEARN = {
-  rompe: L('maremoto bramido remolino paso tajo salto boya vigia nova bengala arpon abanico orbe tinta andanada haz cardumen', 'brutal veloz critico sangui espuma ejec eco conc fuego area pacto segundo frio rayo cadaver corros gatillo perfora multi cadena banco'),
-  arpon: L('abanico andanada paso bramido vigia arpon boya remolino bengala tajo salto maremoto orbe nova haz tinta cardumen', 'multi critico veloz brutal cadena espuma sangui eco fuego ejec segundo rayo frio perfora area conc pacto cadaver gatillo corros banco'),
-  farera: L('cardumen bengala orbe tinta haz nova vigia boya bramido paso abanico arpon andanada tajo maremoto remolino salto', 'area cadena frio critico eco banco fuego corros conc veloz gatillo rayo multi sangui pacto segundo ejec cadaver espuma perfora brutal'),
+  rompe: L('maremoto bramido remolino paso tajo salto boya vigia nova bengala arpon abanico sentencia pararrayos orbe tinta andanada haz cardumen', 'brutal veloz critico sangui espuma ejec eco conc fuego area pacto segundo frio rayo cadaver corros gatillo perfora multi cadena banco'),
+  arpon: L('abanico andanada sentencia paso bramido vigia arpon boya remolino bengala tajo salto maremoto orbe nova haz pararrayos tinta cardumen', 'multi critico veloz brutal cadena espuma sangui eco fuego ejec segundo rayo frio perfora area conc pacto cadaver gatillo corros banco'),
+  farera: L('cardumen bengala pararrayos orbe tinta haz nova vigia boya bramido paso sentencia abanico arpon andanada tajo maremoto remolino salto', 'area cadena frio critico eco banco fuego corros conc veloz gatillo rayo multi sangui pacto segundo ejec cadaver espuma perfora brutal'),
 };
 export const nextGem = (h, k) => LEARN[h.cls][k].find(s => !h[k].includes(s));
 // a qué nivel toca la siguiente de cada tipo: habilidades en los múltiplos de 4, apoyos en el resto de pares

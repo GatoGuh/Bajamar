@@ -10,14 +10,14 @@ A=cv2.imdecode(np.frombuffer(base64.b64decode(box['d'].split(',')[1]),np.uint8),
 def js2(pg): pg.wait_for_function('window.done',timeout=90000);box['r']=pg.evaluate("document.getElementById('o').toDataURL()");box['k']=pg.evaluate('window.keys')
 shot.run('tools/icr.html',None,300,300,js2,500)
 RR=cv2.cvtColor(cv2.imdecode(np.frombuffer(base64.b64decode(box['r'].split(',')[1]),np.uint8),-1),cv2.COLOR_BGRA2RGBA).astype(float)/255
-K='cleave,slam,spin,flicker,leap,harpoon,fan,rain,mine,arc,fire,nova,orb,ink,fish,turret,cry,dash,pot'.split(',')
+K='cleave,slam,spin,flicker,leap,harpoon,fan,rain,mine,arc,fire,nova,orb,ink,fish,turret,cry,dash,pot,sent,rod'.split(',')
 # color de fondo, color de energía
 P=dict(p=([.23,.10,.05],[1,.62,.28]),f=([.26,.06,.02],[1,.42,.08]),c=([.03,.13,.22],[.35,.85,1]),l=([.16,.11,.03],[1,.86,.3]),v=([.10,.04,.20],[.68,.38,1]),g=([.09,.13,.04],[.74,.92,.38]),r=([.22,.02,.02],[1,.25,.2]),s=([.07,.11,.13],[.75,.92,1]))
-E=dict(cleave='p',slam='p',spin='s',flicker='v',leap='p',harpoon='s',fan='g',rain='s',mine='f',arc='l',fire='f',nova='c',orb='l',ink='v',fish='v',turret='g',cry='r',dash='s',pot='r')
-AN=dict(cleave=-40,slam=90,spin=0,flicker=0,leap=-30,harpoon=-45,fan=90,rain=90,fire=90,fish=0,dash=0,arc=30,turret=90,cry=0)
+E=dict(cleave='p',slam='p',spin='s',flicker='v',leap='p',harpoon='s',fan='g',rain='s',mine='f',arc='l',fire='f',nova='c',orb='l',ink='v',fish='v',turret='g',cry='r',dash='s',pot='r',sent='l',rod='c')
+AN=dict(cleave=-40,slam=90,spin=0,flicker=0,leap=-30,harpoon=-45,fan=90,rain=90,fire=90,fish=0,dash=0,arc=30,turret=90,cry=0,sent=135,rod=135)
 def ico(i,k):
     N=256;m=A[:,i*256:i*256+256];rd=None
-    if k in ('slam','leap','cry','mine','turret','rain','fan'): j=box['k'].index(k);rd=RR[:256,j*256:j*256+256];tr=RR[256:,j*256:j*256+256,:3].mean(2)*RR[256:,j*256:j*256+256,3];m=rd[...,3]
+    if k in ('slam','leap','cry','mine','turret','rain','fan','sent','rod'): j=box['k'].index(k);rd=RR[:256,j*256:j*256+256];tr=RR[256:,j*256:j*256+256,:3].mean(2)*RR[256:,j*256:j*256+256,3];m=rd[...,3]
     bg,en=map(np.array,P[E[k]]);y,x=np.mgrid[0:N,0:N].astype(float);X,Y=(x-128)/128,(y-128)/128;R=np.hypot(X,Y);an=np.arctan2(Y,X)
     a=fbm(N,N,2.4,1,30,s=i*3+5);b=fbm(N,N,1.6,4,110,s=i*3+6);sw=fbm(N,N,2,2,40,s=i+90)
     # fondo pintado: humo del elemento, rayos desde el centro y viñeta
@@ -41,6 +41,8 @@ def ico(i,k):
     for _ in range(26):
         px,py=r.randint(20,236,2);s=r.uniform(.8,2.6);c+=np.exp(-((x-px)**2+(y-py)**2)/(2*s*s))[...,None]*(en*.6+.4)*r.uniform(.3,.9)
     c*=(1-.62*sm(.55,1.02,R))[...,None];return cv2.resize(np.clip(c,0,1),(128,128),interpolation=cv2.INTER_AREA)
+if 'nuevos' in sys.argv: # solo añade los dos últimos al atlas que ya hay, sin volver a pintar los demás
+    V=cv2.cvtColor(cv2.imread('/home/claude/bajamar/site/ui/ico.webp'),cv2.COLOR_BGR2RGB)[:,:19*128].astype(float)/255;save('ico',np.hstack([V]+[ico(i,k) for i,k in enumerate(K) if i>18]),None,92);sys.exit()
 if 'solo' not in sys.argv: save('ico',np.hstack([ico(i,k) for i,k in enumerate(K)]),None,86)
 # ---------- consola: placa forjada que une los dos orbes ----------
 def console():
