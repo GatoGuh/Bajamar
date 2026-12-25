@@ -1,6 +1,6 @@
 # python3 esculpe.py ver familia pieza [salida.jpg] [yaw,alt] -> lámina paso a paso. python3 esculpe.py hornea [familia] -> guarda en caché. python3 esculpe.py junta -> site/data/piezas.bin
 import sys,importlib,pickle,glob;from base import *
-FAM=['rocas','silleria','carpinteria','arboles','tumbas','varios','mar']
+FAM=['rocas','silleria','carpinteria','arboles','tumbas','varios','mar','fauna','golems','espectros']
 def fam(f): return importlib.import_module(f).PIEZAS
 def guarda(p): O=p.hornea();O[0]['pts']=getattr(p,'pts',None);[o.update(uvf=[o['uvf'](o['P'],o['N'],np.full(len(o['P']),i)) for i in range(3)] if o.get('uvf') else None) for o in O];pickle.dump((p.n,p.kit,O),open(f'{CACHE}/{p.n}.pk','wb'));return sum(len(o['F']) for o in O)
 def une_piezas():
