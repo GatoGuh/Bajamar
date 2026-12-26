@@ -48,6 +48,12 @@ def js(pg):
         pg.evaluate("zona('n7')");f('n7_lona',"const o=P().st.L[0];ir(o.x+1.5,o.z+4);__g.w.viento.Z[0].t=3.9;vivo(30)");f('n7_suelta',"P().usa(P().st.L[0]);vivo(75)")
         f('n7_rodillos',"mata();P().st.L.slice(1).forEach(o=>P().usa(o));const c=P().st.c;ir(c.x,c.z+2);P().st.to=99;vivo(6)");f('n7_racha',"const c=P().st.c,Z=P().st.Z;ir(c.x,c.z+1);P().on=1;P().st.to=0;vivo(20);const L=__g.w.mobs.filter(m=>!m.dead&&m.ms);L.forEach((m,i)=>{m.x=c.x+Math.cos(Z.a)*(1+i)-Math.sin(Z.a)*(i-1)*1.2;m.z=c.z+Math.sin(Z.a)*(1+i)+Math.cos(Z.a)*(i-1)*1.2;m.rise=0;m.awake=1});Z.t=3.9;vivo(26)")
         f('n7_maestro',"P().n=7;P().suma();vivo(30);const m=P().st.m;m.x=__g.w.p.x+2.2;m.z=__g.w.p.z-1;m.rise=0;m.cd=0;for(let k=0;k<60&&!(m.w>0&&m.w<m.wm*.35);k++)vivo(1)");f('n7_balas',"mata();vivo(5);const p=__g.w.obj.find(o=>/^q_balas/.test(o.k));const M=__g.w.ter.rooms.filter(r=>!r.side),r=M[M.length-2],d=Math.hypot(r.x-p.x,r.z-p.z);ir(p.x+(r.x-p.x)/d*4,p.z+(r.z-p.z)/d*4+1);vivo(3)")
+    if 'n8' in Z:
+        pg.evaluate("zona('n8')");f('n8_gnomon',"const c=P().st.c;ir(c.x-3.5,c.z+3.6);__g.w.calm=1;run(3)");f('n8_arranca',"const c=P().st.c;vivo(9)");f('n8_sigue',"const p=__g.w.p;vivo(150,(w,I)=>{w.p.inv=9;I.mx=.9;I.mz=-.1})")
+        f('n8_sello',"mata();const o=P().st.L[0];ir(o.x+.6,o.z+2);P().usa(o);vivo(6)");f('n8_golpe',"const o=P().st.L[0];ir(o.x+4.5,o.z+3.5);const E=__g.w.eco;E.T=E.T.filter(q=>Math.hypot(q.x-o.x,q.z-o.z)<4);vivo(400,(w,I)=>{});".replace('400','108'))
+        f('n8_enemigos',"mata();const c=P().st.c;ir(c.x+4,c.z+3);P().salen(__g.w.p,['sombra','hermana','marmol','marmol'],3,4.5);vivo(100)")
+        f('n8_puerta',"mata();const p=P().st.pu;ir(p.x-p.nx*4.5,p.z-p.nz*4.5+1);vivo(3)");f('n8_duelo',"mata();P().n=2;P().suma();const m=P().st.m;ir(m.x-2,m.z+2.6);vivo(40)")
+        f('n8_anda',"mata();vivo(20);__g.R.hr=.999;vivo(6)")
     while len(I)%3:I.append(I[0]*0)
     cv2.imwrite('/tmp/c.png',np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]))
 shot.run('site/index.html',None,W,Hh,js,500)
