@@ -2,12 +2,13 @@
 
 ARPG 3D para móvil de Jan (GitHub: GatoGuh), fantasía oscura inspirada en Path of Exile 1/2 y Diablo 2, pero **original, no un clon**. Lee esto entero antes de tocar nada; no hace falta la conversación anterior.
 
-## Por dónde seguir (26-12-2026)
-- **Lo primero: enseñarle a Jan la propuesta del acto II** (`notas/plan-1.0.md`, «Propuestas pendientes»). Está escrita, pero no la ha visto. No construyas las zonas hasta que la apruebe.
-- **Todo en la misma tanda (Jan, 26-12-2026):** pelo, cejas y barba de los tres héroes, efectos de las habilidades antiguas, sonidos y acto II. Lo primero ya está aprobado: hazlo mientras Jan revisa la propuesta del acto II, sin esperar. El detalle está en «Pendiente» (6, 7 y 8).
-- Todo está subido a `diezmo`; no hay nada a medias. `main` va por detrás y aún tiene el fallo de la vida `NaN` al empezar un personaje.
-- Sin confirmar por Jan: qué tal la dificultad, cómo suenan los efectos nuevos, si va fluido en su Oppo y qué le parecen los cuatro únicos que se combinan (la Sortija es la más floja).
+## Por dónde seguir (26-12-2026, tarde)
+- **Hecho y subido a `diezmo`, a falta de que Jan lo juegue:** acto II entero (6 zonas), pelo, cejas y barba de los héroes, efectos de todas las habilidades y sonidos. Lo primero es preguntarle qué tal.
+- **Sin confirmar por Jan:** cómo suenan los efectos (nadie los ha oído: se comprobaron por nivel y espectro), si va fluido en su Oppo (los enemigos nuevos gastan unos 11.000 triángulos cada uno, casi el doble que los viejos) y la dificultad del acto II (medida solo con el bot).
+- **Siguiente:** propuesta del acto III (`notas/plan-1.0.md`), y hablar con él de más clases y del árbol grande. No construyas nada de eso sin que lo apruebe.
+- `main` va por detrás y aún tiene el fallo de la vida `NaN` al empezar un personaje.
 - Al clonar, trae la rama: `git clone -b diezmo https://github.com/GatoGuh/Bajamar.git /home/claude/bajamar`. Antes de cada commit, `node tools/pwa.mjs`. La caché de esculturas de `/tmp/escultor` no se guarda: si hay que esculpir, toca hornear todo una vez.
+- `node --check` no ve los errores de sintaxis de los `.js` con `import`: cópialos a `.mjs` antes de comprobarlos.
 
 ## Cómo trabajar con Jan
 - En español y breve: suele leer desde el móvil.
@@ -26,10 +27,11 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 ## Decisiones de diseño
 - Horizontal, apuntado asistido. Gemas libres más árbol común, 3 clases con juramentos (ascendencias). Todo se consigue jugando, sin comercio.
 - **Sin elementos roguelike:** lo único aleatorio son el botín y los mapas. Habilidades y apoyos llegan por nivel en orden fijo (`LEARN`), por zona, de Urraca o del botín. Se muere sin límite; se vuelve a la entrada.
-- **Campaña (la 1.0 será de 6 actos × 6 zonas, ver `notas/plan-1.0.md`; hoy):** el acto I ya tiene 6 zonas y los otros tres siguen con 3; cada acto con pueblo, secundarias y jefe. Se camina de zona a zona; hito de viaje en cada una y portal al pueblo. Los enemigos vuelven al entrar de nuevo desde el pueblo, no al usar el portal.
-  - I Horca Vieja: páramo `a1`, portazgo `n1`, barbechos `a2`, aldea `n2`, cerería `n3`, camposanto `a3` (El Alguacil). II Puerto Tregua: playa, quillas, salina (Reina Cangreja). III El Claustro: escalinata, osario, jardín alto (Serafín). IV La Fragua Fría: hornos, bóvedas, firmamento (El Acreedor).
+- **Campaña (la 1.0 será de 6 actos × 6 zonas, ver `notas/plan-1.0.md`; hoy):** los actos I y II ya tienen 6 zonas y los otros dos siguen con 3; cada acto con pueblo, secundarias y jefe. Se camina de zona a zona; hito de viaje en cada una y portal al pueblo. Los enemigos vuelven al entrar de nuevo desde el pueblo, no al usar el portal.
+  - I Horca Vieja: páramo `a1`, portazgo `n1`, barbechos `a2`, aldea `n2`, cerería `n3`, camposanto `a3` (El Alguacil). II Puerto Tregua: playa `a4`, lonja `n4`, faro `n5`, quillas `a5`, almacén de agosto `n6`, salina `a6` (Reina Cangreja). III El Claustro: escalinata, osario, jardín alto (Serafín). IV La Fragua Fría: hornos, bóvedas, firmamento (El Acreedor).
 - **Misiones secundarias:** recompensa fija, permanente y visible antes de hacerlas (`QUESTS` en `story.js`).
-- **Misiones por fases (`mision.js`, 24-12-2026):** cada misión es una lista `f` de fases; `MAIN` (story.js) tiene la principal de cada zona, que es la que abre la salida, y `QUESTS` con `f` las secundarias. Tipos en `FASE`: `usar` (con `dur`, quedarse al lado; `trampa`), `matar` (`campana` levanta a los caídos, `hasta` huye), `guarda`, `buscar`, `cruzar`, `escoltar`, `aguantar` (con `luz` o `aliado`), `elegir`, `romper`, `velas`, `testigos`, `varios` (a la vez) y `jefe`. Las secundarias de los actos II a IV siguen con el sistema viejo (`use`/`kill`) hasta que se rehagan.
+- **Misiones por fases (`mision.js`, 24-12-2026):** cada misión es una lista `f` de fases; `MAIN` (story.js) tiene la principal de cada zona, que es la que abre la salida, y `QUESTS` con `f` las secundarias. Tipos en `FASE`: `usar` (con `dur`, quedarse al lado; `trampa`), `matar` (`campana` levanta a los caídos, `hasta` huye), `guarda`, `buscar`, `cruzar`, `escoltar`, `aguantar` (con `luz` o `aliado`), `elegir`, `romper`, `velas`, `testigos`, `varios` (a la vez) y `jefe`. Las secundarias de los actos III y IV siguen con el sistema viejo (`use`/`kill`) hasta que se rehagan.
+  - **Fases del acto II (`mision2.js`):** `marea`, `subasta`, `haz`, `lente`, `cubierta`, `tinajas`, `marineros`, `rastro`, y `elegir` delante de un objeto (`o`). Lo que cambia el mundo va en `w.marea`, `w.haz`, `w.cub` y `w.calor`; se dibuja en `acto2.js`. Las sombras del faro son los objetos con `sm`, iguales para la regla (`enSombra`) y para la luz (`sombrasHaz` en env.js). Ojo: un objeto con `r` y sin `ask` se usa solo al pisarlo; protege `usa` contra repeticiones. Una principal también puede tener `ops` (premio a elegir, guardado en `h.qd`).
   - **Solo se falla muriendo:** la misión empezada vuelve a su primera fase. Una fase `fija` (el jefe) no se pierde: contra el Alguacil solo se repite el Alguacil. Las personas no mueren, caen y se levantan quedándote a su lado.
   - Personas en `w.gente`, rejas en `w.puertas` (se comprueban por el lado del que vienes), oscuridad en `w.luz` (`noche` en render.js, sin luces nuevas). `m.guia()` es el texto en pantalla y `m.meta()` adónde ir (lo usa el bot).
   - Partidas viejas: con el jefe de un acto hecho, el acto cuenta como cerrado aunque falten zonas nuevas; esas quedan abiertas en Caminos (`abrir`).
@@ -88,6 +90,10 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `deco4.js` | Decorados rehechos con piezas esculpidas; **manda sobre los del mismo nombre** en env, deco, deco3 y relieve |
 | `arenas.js`, `deco5.js` | Arenas de los jefes: qué lleva cada una y con qué se choca (datos, también los usa `world.js`); y sus piezas (`ar_…`) |
 | `mobs3.js` | Enemigos rehechos con piezas esculpidas; **manda sobre los del mismo nombre** en mobs y mobs2 (cangrejos, gólems, coloso, ánima, zarza, polilla, prisma y el Errante; alas y cabeza del Serafín) |
+| `mision2.js`, `acto2.js` | Acto II: reglas de sus fases; y su aspecto y sonido (eventos en `acto2`, lo continuo en `mundo`) |
+| `deco6.js`, `mobs4.js` | Acto II: piezas de la Lonja, el Faro y el Almacén, y las de sus misiones; Salado (`salado_` es sin costra), Estibador, Pujador y marineros |
+| `pelo.js` | Cráneo, cara, melena, barba, cejas y ojos de héroes y gente (`RASGO` en hero.js, uno por clase) |
+| `habiles.js` | Lo visual de las habilidades del héroe, cada una con su materia (se mezcla en `Ataques`) |
 | `mar.js` | Oleaje de la playa, compartido por agua, arena y piedra (`OLA`): `ola` da la fase de la ola, `alza` el vaivén y `sube` lo que trepa por la arena. `Mar` corta cada roca a ras de agua y hornea un mapa (r distancia a la roca, g cuánto da al mar abierto, b franja que barre la ola, a si llega el mar); también lanza las salpicaduras |
 | `mat.js`, `geo.js` | Material común y constructor de geometría. Brillo -1/-2/-3 = lava/estrellas/oro |
 | `ataques.js` | Todo lo visual de los ataques enemigos: piezas 3D (`PROPS.fx_*`), lo que brota del suelo (`brota`), impactos (`golpe`), golpe y disparo de los normales (`pega`, `dispara`, `clava`), proyectiles (`vuela`), lo que cae (`caida`), cadena, embestida y onda |
@@ -96,7 +102,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `main.js`, `ui.js`, `menu.js`, `icons.js` | Bucle, controles, HUD, paneles y menú |
 | `save.js` | Partida en `localStorage`; se guarda al subir de nivel, al terminar zona, al cambiar equipo, al salir y cada 15 s; se exporta e importa con un código en Ajustes |
 
-`data/`: `m0`–`m13` materiales (`tools/mats.py`), `m14`–`m22` suelos (`tools/grounds.py`), `m23`–`m33` piedra, madera, tejas y hojas del entorno (`tools/escultor/texturas.py`), `piezas.bin` (`tools/escultor`), `bodies.bin`, `anims.bin` (`tools/anim.py`), `sfx.mp3/json` (`tools/sfx.py`).
+`data/`: `m0`–`m13` materiales (`tools/mats.py`), `m14`–`m22` suelos (`tools/grounds.py`), `m23`–`m33` piedra, madera, tejas y hojas del entorno (`tools/escultor/texturas.py`), `piezas.bin` (`tools/escultor`), `bodies.bin`, `anims.bin` (`tools/anim.py`), `ligeros.bin` (triángulos aligerados de los cuerpos para enemigos en grupo, `lig: 1`; `tools/cuerpos_ligeros.py`), `sfx.mp3/json` (`tools/sfx.py` y encima `tools/sfx2.py`), `amb?.mp3` (`tools/ambientes.py`; qué bioma usa cuál, en `AMB` de render.js).
 
 ## Añadir cosas
 - **Bioma:** entrada en `LOOK` (env.js) y en `BIOMES` (data.js), símbolo y color en `BC` (ui.js) y en la lista de `makeSonda` (items.js).
@@ -142,14 +148,12 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 
 **Jugabilidad**
 - **Aguante de los jefes: hecho en `diezmo` (25-12-2026), a falta de que Jan lo juegue.** El Alguacil duraba 14–25 s con la Montera pegada; ahora unos 48 s como mínimo con Abanico. **Por vigilar:** el Verdugo, que sigue siendo quien más muere en los jefes.
-5. **Campaña 1.0 y misiones: en marcha.** Motor de fases y acto I completo hechos en `diezmo` (24-12-2026, noche). Jan lo jugó entero el 25-12-2026: «bastante mejor que antes», salvo el jefe (arriba). Las misiones le gustaron todas: «no son de triple A pero están bien» (26-12-2026). Sigue el acto II: la propuesta está en el plan, **a falta de que la apruebe**. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
+5. **Campaña 1.0 y misiones: en marcha.** Motor de fases y acto I completo hechos en `diezmo` (24-12-2026, noche). Jan lo jugó entero el 25-12-2026: «bastante mejor que antes», salvo el jefe (arriba). Las misiones le gustaron todas: «no son de triple A pero están bien» (26-12-2026). El acto II, aprobado y construido el 26-12-2026, a falta de que lo juegue. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
 
 - **Acto VI:** Jan quiere un final demencial con un jefe enorme y arena propia; El Acreedor se queda en el IV. Está en `notas/plan-1.0.md`; primero propuestas.
 
 **Aspecto y sonido**
-6. **Pelo, cejas y barba de los tres héroes** (`hero.js`): flequillo en zigzag y barba de tubos. **Aprobado por Jan.** Usar el sistema de `gente.js` (`melena`, `barba`, cejas pintadas, iris y pupila propios); mirar los héroes sin casco y en el menú.
-7. **Efectos:** los de los ataques enemigos, **hechos en `diezmo` (25-12-2026), a falta de que Jan los juegue**. Sentencia, Pararrayos y Andanada ya los tienen; faltan los de las demás habilidades del héroe; las piezas de `ataques.js` (`brota`, `hiela`, `arde`, `rompe`) sirven de base.
-8. **Sonidos:** «bastante mejorables».
+6–8. **Pelo, efectos de habilidades y sonidos:** hechos en `diezmo` (26-12-2026), a falta de que Jan los vea y los oiga. Las cabezas se miran con `tools/caras.py salida.jpg [clases] [zoom]`; las habilidades, con `habil.py` (`ELE=f|c|l` fuerza el elemento).
 - **El Acreedor:** modelo rehecho entero (25-12-2026), a falta de la opinión de Jan.
 
 - **Arenas y enemigos (25-12-2026):** las cuatro arenas, la Reina Cangreja y los enemigos de `mobs3.js`, hechos en `diezmo` a falta de que Jan los juegue. Siguen con modelo antiguo: Colgado, Encerado, Calcinado, Rezador de Ascuas, Labriego, Escribano, Centinela y Lancera (cuerpos correctos, ropa y cabezas mejorables), El Alguacil (sombrero) y Leviatán.
@@ -157,7 +161,7 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 - **Entorno:** todos los decorados de los 4 actos rehechos en `diezmo` (25-12-2026), a falta de que Jan lo vea en el móvil. **Por vigilar:** la fluidez en su Oppo con las hojas recortadas y las texturas nuevas (unos 15 MB más de memoria de vídeo).
 
 **De antes, sin empezar**
-9. Actos 2 a 4: faltan enemigos exclusivos y composiciones propias (`SCENES`).
+9. Actos 3 y 4: faltan enemigos exclusivos y composiciones propias (`SCENES`).
 10. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
 11. **Jefes como objetivo final del Catastro (decidido por Jan, 25-12-2026):** cada catastro del endgame se completa venciendo a un jefe final. Falta concretar cuáles, cómo se llega a ellos y qué dan.
 12. **Por hablar con Jan más adelante (25-12-2026; no construir nada sin esa conversación):**
@@ -167,4 +171,4 @@ Su resumen: «parece más una alpha de testing que un juego completo».
     - mecánicas para que el jugador personalice el contenido de sus catastros.
 13. Más actividades de endgame; paneles de inventario y habilidades sin rediseñar.
 
-Orden (Jan, 26-12-2026): 5, 6, 7 y 8 en la misma tanda.
+

@@ -30,6 +30,7 @@
 Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar al II casi igual que antes; al añadir zonas a los demás actos hay que repartirla de nuevo.
 
 ## Acto II
+**Construido el 26-12-2026 en `diezmo`, a falta de que Jan lo juegue.** El Estibador sustituye al Buzo de Embargos en las Quillas. Fuera de las peñas, con pleamar, pierdes vida poco a poco; en el Faro, estar en la luz también quita vida.
 **Aprobado por Jan el 26-12-2026.** Los Recaudadores guardan aquí el último agosto del reino: el sol no se pone y todo se conserva en sal.
 | Zona | Principal |
 |---|---|
