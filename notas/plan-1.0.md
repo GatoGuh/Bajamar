@@ -39,7 +39,7 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos bajo ataque.
 
 ## Propuestas pendientes de que Jan las apruebe
-- **Acto II (26-12-2026, enviada a Jan).** Los Recaudadores guardan aquí el último agosto del reino: el sol no se pone y todo se conserva en sal.
+- **Acto II (26-12-2026, escrita por Claude; Jan aún no la ha visto: enséñasela lo primero).** Los Recaudadores guardan aquí el último agosto del reino: el sol no se pone y todo se conserva en sal.
   | Zona | Principal |
   |---|---|
   | Playa Larga | La marea sube y baja: cruzar los bancos de arena con bajamar y resistir en las peñas con pleamar |
@@ -67,7 +67,8 @@ Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos
 - Sin avisos en el suelo ni aros: el objetivo se entiende por el mundo (rastro, humo, sonido, gente que se mueve).
 - Cada zona nueva necesita su aspecto (`LOOK`, `CIERRE`, `SCENES`), no un bioma repetido, y capturas antes de entregarla.
 
-## Orden propuesto
-1. Que Jan juegue el acto I con un personaje nuevo y diga qué tal: duración, dificultad, Paso Hondo y cada misión.
-2. Proponerle el acto VI.
-3. Actos II a VI, de uno en uno.
+## Orden
+1. Enseñar a Jan la propuesta del acto II y ajustarla con él.
+2. Construir el acto II, zona a zona, con sus dos secundarias aprobadas.
+3. Proponerle el acto VI.
+4. Actos III a VI, de uno en uno.

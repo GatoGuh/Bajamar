@@ -2,6 +2,13 @@
 
 ARPG 3D para móvil de Jan (GitHub: GatoGuh), fantasía oscura inspirada en Path of Exile 1/2 y Diablo 2, pero **original, no un clon**. Lee esto entero antes de tocar nada; no hace falta la conversación anterior.
 
+## Por dónde seguir (26-12-2026)
+- **Lo primero: enseñarle a Jan la propuesta del acto II** (`notas/plan-1.0.md`, «Propuestas pendientes»). Está escrita, pero no la ha visto. No construyas las zonas hasta que la apruebe.
+- Después del acto II, en este orden: pelo y barba de los héroes, efectos de las habilidades antiguas y sonidos. El detalle está en «Pendiente».
+- Todo está subido a `diezmo`; no hay nada a medias. `main` va por detrás y aún tiene el fallo de la vida `NaN` al empezar un personaje.
+- Sin confirmar por Jan: qué tal la dificultad, cómo suenan los efectos nuevos, si va fluido en su Oppo y qué le parecen los cuatro únicos que se combinan (la Sortija es la más floja).
+- Al clonar, trae la rama: `git clone -b diezmo https://github.com/GatoGuh/Bajamar.git /home/claude/bajamar`. Antes de cada commit, `node tools/pwa.mjs`. La caché de esculturas de `/tmp/escultor` no se guarda: si hay que esculpir, toca hornear todo una vez.
+
 ## Cómo trabajar con Jan
 - En español y breve: suele leer desde el móvil.
 - Prefiere calidad y detalle a rapidez. Nada de aspecto genérico ni «de IA».
@@ -159,4 +166,4 @@ Su resumen: «parece más una alpha de testing que un juego completo».
     - mecánicas para que el jugador personalice el contenido de sus catastros.
 13. Más actividades de endgame; paneles de inventario y habilidades sin rediseñar.
 
-Orden (confirmado por Jan): sigue 5, luego 6, 7 y 8. Antes, preguntar qué tal la dificultad.
+Orden (confirmado por Jan): sigue 5, luego 6, 7 y 8.
