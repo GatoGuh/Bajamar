@@ -15,9 +15,10 @@ export const ACT = [
   { id: 'a5', act: 2, n: 'Cementerio de Quillas', b: 'pecios', lv: 9, num: 32, size: 6, xp: .5, intro: 'La flota que vino a reclamar el verano. Llegó entera.', goal: 'Ábrete paso entre los barcos hasta el Almacén', rew: { sk: 1 } },
   { id: 'n6', act: 2, n: 'El Almacén de Agosto', b: 'almacen', lv: 10, num: 32, size: 6, xp: .5, intro: 'Treinta y un días en tinajas. No abras más de una.', goal: 'Encuentra el verano y decide qué haces con él' },
   { id: 'a6', act: 2, n: 'La Salina', b: 'salinas', lv: 10, num: 34, size: 6, xp: .55, boss: 'cangreja', intro: 'Donde acaba el verano empieza el sello. Lo cuida una reina.', goal: 'Rompe el sello que guarda la Reina Cangreja', rew: { pt: 1, asc: 1 } },
-  { id: 'a7', act: 3, n: 'Escalinata Rota', b: 'jardin', lv: 11, num: 52, size: 7, intro: 'Embargaron el cielo por partes. Este trozo todavía tiene flores.', goal: 'Sube por la escalinata hasta el Osario' },
-  { id: 'a8', act: 3, n: 'Osario de Gigantes', b: 'costillar', lv: 13, num: 54, size: 7, intro: 'Los que sostenían el cielo. Nadie les pagó.', goal: 'Cruza el Osario hasta el Jardín Alto', rew: { sup: 1 } },
-  { id: 'a9', act: 3, n: 'El Jardín Alto', b: 'jardin', lv: 15, num: 56, size: 7, boss: 'serafin', intro: 'El contrato original está arriba. Su guardián también.', goal: 'Recupera el contrato que custodia el Serafín', rew: { pt: 1 } },
+  { id: 'a7', act: 3, n: 'Escalinata Rota', b: 'jardin', lv: 11, num: 52, size: 7, xp: .8, intro: 'Embargaron el cielo por partes. Este trozo todavía tiene flores.', goal: 'Sube por la escalinata hasta el Osario' },
+  { id: 'n7', act: 3, n: 'La Esquila', b: 'esquila', lv: 12, num: 36, size: 6, xp: .5, intro: 'El viento venía con el cielo. Aquí lo tienen trabajando.', goal: 'Cruza el esquileo de nubes hasta el Osario', rew: { pt: 1 } },
+  { id: 'a8', act: 3, n: 'Osario de Gigantes', b: 'costillar', lv: 13, num: 54, size: 7, xp: .85, intro: 'Los que sostenían el cielo. Nadie les pagó.', goal: 'Cruza el Osario hasta el Jardín Alto', rew: { sup: 1 } },
+  { id: 'a9', act: 3, n: 'El Jardín Alto', b: 'jardin', lv: 15, num: 56, size: 7, xp: .85, boss: 'serafin', intro: 'El contrato original está arriba. Su guardián también.', goal: 'Recupera el contrato que custodia el Serafín', rew: { pt: 1 } },
   { id: 'a10', act: 4, n: 'Los Hornos', b: 'ceniza', lv: 16, num: 59, size: 7, intro: 'Aquí se funde lo embargado. Mira bien lo que arde: hay calles enteras.', goal: 'Atraviesa los Hornos hasta las Bóvedas' },
   { id: 'a11', act: 4, n: 'Las Bóvedas', b: 'fosa', lv: 18, num: 62, size: 7, intro: 'Todas las noches que faltan están aquí, bien dobladas.', goal: 'Baja por las Bóvedas hasta el Firmamento', rew: { pt: 1 } },
   { id: 'a12', act: 4, n: 'El Firmamento', b: 'cosmos', lv: 19, num: 65, size: 7, boss: 'rape', intro: 'El libro mayor no tiene tapas. Es esto.', goal: 'Borra tu nombre del libro del Acreedor', rew: { pt: 1, asc: 1, chart: 1 } },
@@ -114,6 +115,12 @@ export const MAIN = [
   { id: 'p12', main: 1, zone: 'a6', n: 'Las tres compuertas', f: [
     { k: 'usar', o: 'q_compuerta', num: 3, salas: [1, 2, 3], ask: 'Levantar la compuerta', dur: 7.5, mas: 1, amb: 2, sale: ['salado', 'cangrejo', 'morena'], rs: 1.6, r: 3.2, reja: -1, rejaK: 'q_salmuro', t: 'Compuertas abiertas', lejos: 'Vuelve a la compuerta: sin ti se cierra' },
     { k: 'jefe', fija: 1, t: 'Derrota a la Reina Cangreja' }] },
+  // ---- acto III
+  { id: 'p14', main: 1, zone: 'n7', n: 'Lana de nube', f: [
+    { k: 'lonas', num: 3, salas: [1, 2, 3], ask: 'Soltar la lona', sale: ['esquilador', 'carnero'], t: 'Suelta las lonas: el viento se dará la vuelta' },
+    { k: 'cardar', num: 8, sala: -2, ask: 'Girar la lona', reja: -1, rejaK: 'q_balas', olas: [['marmol', 'esquilador', 'carnero'], ['carnero', 'carnero', 'esquilador'], ['esquilador', 'lancera', 'marmol', 'lancera']], t: 'Que el viento los meta en los rodillos', lejos: 'Vuelve a los rodillos' },
+    { k: 'maestro', mob: 'esquilador', name: 'El Maestro Esquilador', sc: 1.5, hp: 2.1, sale: 1, ask: 'Girar la lona', con: [['carnero', 2]], t: 'Acaba con el Maestro: gira la lona y se quedará sin viento' },
+    { k: 'guarda', t: 'Acaba con los que quedan en la salida' }] },
 ];
 export const QU = Object.fromEntries([...QUESTS, ...MAIN].map(q => [q.id, q]));
 

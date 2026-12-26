@@ -1,7 +1,7 @@
 # Capturas de las misiones por fases en su momento clave: python3 misiones.py [n1,n2] -> out/m_*.png y /tmp/c.png con todas
 import sys;sys.path.insert(0,'/home/claude/bajamar/tools')
 import shot,play2,cv2,numpy as np
-Z=(sys.argv[1] if len(sys.argv)>1 else 'a1,n1,a2,n2,n3,a3').split(',');W,Hh=844,390;I=[]
+Z=(sys.argv[1] if len(sys.argv)>1 else 'a1,n1,a2,n2,n3,a3').split(',');W,Hh=(660,360) if '--movil' in sys.argv else (844,390);I=[]
 PRE="""()=>{const h=mk('rompe',5,[],'plate','anchor',[{s:'tajo',sup:[]},{s:'maremoto',sup:[]},null,null]);for(const s in h.eq){delete h.eq[s].v;h.eq[s].b=h.eq[s].b.replace(/2$/,'0')}h.asc=null;h.done={};h.qd={};h.qs={};h.way={a1:1};h.name='J';__g.st.heroes.push(h);__g.start(h);__g.ui.toast=()=>{};window.H=h;
 window.zona=(z,s)=>import('./src/story.js').then(S=>{let q=s||77;Math.random=()=>{q=q*16807%2147483647;return q/2147483647};H.done={};H.qd={};__g.go({...S.ZONE[z]});const w=__g.w;w.nodrop=1;for(const m of w.mobs)if(!m.ms){m.dead=1;m.dt=9}document.querySelector('#big').innerHTML='';run(2)});
 window.ir=(x,z)=>{const w=__g.w;w.p.x=x;w.p.z=z;for(let k=0;k<9;k++)w.ter.push(w.p,1);__g.R.cx=w.p.x;__g.R.cz=w.p.z;__g.R.env.t=0;run(2)};
@@ -43,6 +43,11 @@ def js(pg):
         pg.evaluate("zona('n6')");f('n6_tinaja',"const o=P().st.L[0];ir(o.x+1.5,o.z+3.6);vivo(4)");f('n6_rota',"P().usa(P().st.L[0]);vivo(7)");f('n6_salados',"vivo(50)");f('n6_pelados',"for(const m of __g.w.mobs)if(m.cor>0&&!m.dead)__g.w.descorteza(m);vivo(8)");f('n6_calor',"mata();P().usa(P().st.L[1]);P().usa(P().st.L[2]);vivo(30);mata();__g.w.calor.t=.05;vivo(26)");f('n6_ultima',"mata();const g=P().st.g;ir(g.x+1,g.z+4);vivo(5)")
     if 'a6' in Z:
         pg.evaluate("zona('a6')");f('a6_compuerta',"const o=P().st.L[0];ir(o.x+1,o.z+3);__g.w.useObj(o);vivo(60)");f('a6_abierta',"P().st.L[0].pr=9;vivo(9)");f('a6_muro',"mata();const p=P().st.pu;ir(p.x-p.nx*4,p.z-p.nz*4);vivo(3)");f('a6_reina',"mata();P().sigue();const b=__g.w.bossM;ir(b.x-1,b.z+6);vivo(60)")
+    # acto III
+    if 'n7' in Z:
+        pg.evaluate("zona('n7')");f('n7_lona',"const o=P().st.L[0];ir(o.x+1.5,o.z+4);__g.w.viento.Z[0].t=3.9;vivo(30)");f('n7_suelta',"P().usa(P().st.L[0]);vivo(75)")
+        f('n7_rodillos',"mata();P().st.L.slice(1).forEach(o=>P().usa(o));const c=P().st.c;ir(c.x,c.z+2);P().st.to=99;vivo(6)");f('n7_racha',"const c=P().st.c,Z=P().st.Z;ir(c.x,c.z+1);P().on=1;P().st.to=0;vivo(20);const L=__g.w.mobs.filter(m=>!m.dead&&m.ms);L.forEach((m,i)=>{m.x=c.x+Math.cos(Z.a)*(1+i)-Math.sin(Z.a)*(i-1)*1.2;m.z=c.z+Math.sin(Z.a)*(1+i)+Math.cos(Z.a)*(i-1)*1.2;m.rise=0;m.awake=1});Z.t=3.9;vivo(26)")
+        f('n7_maestro',"P().n=7;P().suma();vivo(30);const m=P().st.m;m.x=__g.w.p.x+2.2;m.z=__g.w.p.z-1;m.rise=0;m.cd=0;for(let k=0;k<60&&!(m.w>0&&m.w<m.wm*.35);k++)vivo(1)");f('n7_balas',"mata();vivo(5);const p=__g.w.obj.find(o=>/^q_balas/.test(o.k));const M=__g.w.ter.rooms.filter(r=>!r.side),r=M[M.length-2],d=Math.hypot(r.x-p.x,r.z-p.z);ir(p.x+(r.x-p.x)/d*4,p.z+(r.z-p.z)/d*4+1);vivo(3)")
     while len(I)%3:I.append(I[0]*0)
     cv2.imwrite('/tmp/c.png',np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]))
 shot.run('site/index.html',None,W,Hh,js,500)

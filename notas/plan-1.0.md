@@ -44,6 +44,7 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 Enemigos nuevos: Salado (coraza de sal que se rompe), Estibador (garfio y soga: te engancha y te arrastra; sustituye al Buzo de Embargos), Pujador (se queda con un lote y lo usa).
 
 ## Acto III: aprobado por Jan el 26-12-2026 (todo)
+**Construida: La Esquila (`n7`).** Faltan `a7`, `a8`, `n8`, `n9`, `a9` y las dos secundarias. La experiencia de `a7`–`a9` está rebajada de forma provisional; repartirla de verdad cuando estén las seis.
 Al Claustro le embargaron el cielo por partes: el viento, la sombra y la tormenta. Orden de juego y principal de cada zona. Unos 38 enemigos por zona, como en el acto II.
 | # | Zona | Aspecto | Principal por fases | Qué cambia |
 |---|---|---|---|---|
@@ -61,7 +62,12 @@ Al Claustro le embargaron el cielo por partes: el viento, la sombra y la torment
 ## Clases nuevas (Jan, 26-12-2026)
 **Decidido por él:** El Moroso, y otra **de estilo paladín que mezcle hechizos de auras y cuerpo a cuerpo, y que se pueda buildear de las dos maneras**. El Moroso tiene que ser **dinámico, nunca tosco**. El Campanero queda **para más adelante**. Hay que añadir **únicos relacionados con las clases** y **ampliar un poco el árbol** para hacerles hueco. Dio autonomía, comprobándolo todo y enseñándole los progresos.
 - **El Moroso (sable), lo propuesto y aprobado:** duelista que lleva cien años a crédito; para golpes y deja el daño para luego. Juramentos *del Impago* (aplazar) y *de la Esgrima* (paradas y críticos). *Parada* (anula un golpe y contraataca), *Aplazar* (4 s sin recibir daño; luego se paga poco a poco y matar rebaja la cuenta), *Estocada a Crédito* (golpe enorme, los siguientes flojos), *Tres Firmas* (al tercer corte se abren todos), *Cambio de Acera* (cambias tu sitio por el del enemigo). Build rara: con el Candil Ciego, lo que pagas de Aplazar llama a `culpa` y aviva hechizos de fuego.
-- **Paladín:** falta diseñarlo (nombre, arma, auras, juramentos, únicos).
+- **Paladín, diseño de Claude con la autonomía que dio Jan (enseñado el 26-12-2026; cambiar si él lo pide): El Fiador.** Responde con su cuerpo de las deudas de otros. **Maza** (familia nueva: sirve igual para ataques y hechizos, sin el 40 % de castigo). Sus auras son **avales**: reservan Voluntad mientras están puestos y dan pulsos que cuentan como hechizo.
+  - Lo que une las dos mitades: cada golpe de maza hace saltar un pulso extra de los avales encendidos. Quien va de hechizos sube el pulso; quien va de cuerpo a cuerpo, el ritmo de golpes.
+  - Habilidades: *Aval de Brasa* (pulso de fuego), *Aval de Hierro* (menos daño y devuelve parte), *Aval de Vigilia* (pulso de rayo más ancho cuanto menos te mueves), *Mazazo de Ley* (golpe que hace saltar los pulsos), *Carga del Fiador* (embestida que arrastra los avales) y *Ejecutar la Fianza* (apaga los avales en un estallido).
+  - Juramentos: *del Aval* (dos avales a la vez, pulsos más fuertes) y *del Cobro* (cada golpe de maza cobra pulsos y cura).
+- **Únicos nuevos (propuestos, sin números cerrados):** Moroso: *Pagaré Eterno* (anillo: Aplazar no termina solo, pero la cuenta crece mientras dura) y *Guante del Desafío* (parar no gasta la parada si el golpe era de élite o jefe, pero fallarla te hiere). Fiador: *Fianza Ajena* (pecho: tus avales no te sirven a ti, solo a tus invocaciones, y los pulsos salen de ellas) y *Maza sin Badajo* (la maza no hace daño; cada golpe da tres pulsos).
+- **Árbol:** cada clase nueva sale de un sector libre (Moroso, 1; Fiador, 3) con grupos nuevos de aplazar, paradas, avales y maza.
 - **Para más adelante, El Campanero (campana con cadena):** colocar campanas (hasta 3) y hacerlas sonar entre sí; Badajazo, Colgar Campana, Volteo, Arrebato y Toque de Difuntos; juramentos del Bronce y del Toque; build rara sin atacar nunca (Mirada del Acreedor + Manos de Levantatumbas). Es la más cara: arma, cadena y casi todas las animaciones.
 - Salidas libres en el árbol: sectores 1, 3 y 5 (`start` en `CLASSES`; hoy se usan 0, 2 y 4). Los sables no son de ninguna clase todavía.
 

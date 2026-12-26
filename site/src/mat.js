@@ -53,7 +53,7 @@ float z=q.z,cu=smoothstep(.55,-.75,z),K=3.5+w*1.6-hit*1.6,f=K*z+ph*1.67+sd,A=(.0
 float dx=A*sin(f)+.035*cu*sin(uT*1.1+sd+z*1.7)*vi, sl=A*K*cos(f); q.x+=dx; q.z=(z+.5)*cz-.5-w*.16+hit*.22;
 float cue=exp(-pow((z-.32)/.34,2.)); q.y+=cue*(w*.20-hit*.12+.018*sin(uT*1.6+sd)*vi)-de*.27*exp(-pow((z-.318)/.24,2.));
 float an=atan(sl)*.8,ca=cos(an),sa=sin(an); n=vec3(n.x*ca+n.z*sa,n.y,-n.x*sa+n.z*ca); }
-else if(k<12.5&&k>11.5){q*=1.+.1*sin(uT*2.4+sd);}
+else if(k<12.5&&k>11.5){q*=k>12.2?1.+.17*w-.09*hit+.012*sin(uT*2.4+sd):1.+.1*sin(uT*2.4+sd);}
 else if(k>12.5&&k<14.5){float g=k<13.5?1.:-1.,a=g*(.35+.75*sin(uT*13.+sd*3.)),c=cos(a),s=sin(a);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);}
 p=q+aL.xyz; if(k>14.5&&k<17.)return; if(k<.5||k>2.5){float b=w*.22-hit*.3; p.z-=b*p.y*.5;} p.y+=abs(sin(ph))*.05*mv; }` };
 export function paint({ inst, heroe, vest, sway, glowK = 1, skel, hoja, mar } = {}) {

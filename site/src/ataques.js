@@ -3,6 +3,7 @@ import * as T from '../lib/three.module.js';
 import { hex, mix, noise } from './geo.js';
 import { PROPS, SKEL, arcoMob, mundoHueso } from './mobs.js';
 import { USA2 } from './acto2.js';
+import { USA3 } from './acto3.js';
 import { EC } from './fx.js';
 import { Trails } from './trail.js';
 import { sfx } from './audio.js';
@@ -43,7 +44,7 @@ Object.assign(PROPS, {
 });
 // piezas que puede necesitar cada enemigo: se construyen al entrar en la zona para que no haya tirón
 const EL = { p: 'fx_roca', f: 'fx_brasa', c: 'fx_hielo', l: 'fx_astro' };
-const USA = { ...USA2, arponero: ['fx_horca'], lancera: ['fx_lanza'], medusa: ['fx_alma'], rapero: ['fx_pluma', 'fx_hielo'], ascuero: ['fx_canto', 'fx_brasa'], coralino: ['fx_roca'], coloso: ['fx_roca'], geodo: ['fx_astro'], basalto: ['fx_brasa'], errante: ['fx_astro'], almirante: ['fx_grillete', 'fx_eslabon', 'fx_garfio', 'fx_roca'], cangreja: ['fx_sal'], serafin: ['fx_brasa', 'fx_roca'], rape: ['fx_moneda', 'fx_hielo'], leviatan: ['fx_astro', 'fx_roca'] };
+const USA = { ...USA2, ...USA3, arponero: ['fx_horca'], lancera: ['fx_lanza'], medusa: ['fx_alma'], rapero: ['fx_pluma', 'fx_hielo'], ascuero: ['fx_canto', 'fx_brasa'], coralino: ['fx_roca'], coloso: ['fx_roca'], geodo: ['fx_astro'], basalto: ['fx_brasa'], errante: ['fx_astro'], almirante: ['fx_grillete', 'fx_eslabon', 'fx_garfio', 'fx_roca'], cangreja: ['fx_sal'], serafin: ['fx_brasa', 'fx_roca'], rape: ['fx_moneda', 'fx_hielo'], leviatan: ['fx_astro', 'fx_roca'] };
 export const piezas = k => USA[k] || [];
 // material con el que responde el suelo a cada uno
 const brote = (k, e) => k === 'cangreja' ? 'fx_sal' : EL[e] || 'fx_roca';
@@ -52,7 +53,7 @@ const ORO = [1, .70, .26], TOR = [.50, .72, 1], VIO = [.52, .40, 1], _x = new T.
 // plumas de un ala: x e y de la raíz, ángulo, largo, ancho y fila (0 remeras, 1 cobertoras)
 const PLU = [...Array(8)].map((_, i) => { const v = i / 7; return [.92 - .10 * v, .78 - .04 * i, 1.32 - 1.30 * v, 1.75 - .42 * v * v, 1.05, 0]; }).concat([...Array(5)].map((_, i) => { const v = i / 4; return [.74 - .60 * v, .52 - .36 * v, -.16 - .50 * v, 1.18 - .42 * v, 1.0, 0]; }), [...Array(7)].map((_, i) => { const v = i / 6; return [.95 - .85 * v, .84 - .56 * v, .95 - 1.25 * v, .72 - .14 * v, .92, 1]; }));
 const ACERO = [.62, .66, .68], HUESO = [.62, .5, .38];
-const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], cangrejo: [.6, .5, .42], cangreja: [.7, .66, .6], calcinado: [1, .36, .08], encerado: [.95, .62, .24], delator: ACERO, pujador: ACERO, salado: [.8, .86, .88], salado_: [.6, .34, .26] };
+const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], cangrejo: [.6, .5, .42], cangreja: [.7, .66, .6], calcinado: [1, .36, .08], encerado: [.95, .62, .24], delator: ACERO, pujador: ACERO, esquilador: ACERO, salado: [.8, .86, .88], salado_: [.6, .34, .26] };
 
 export class Ataques {
   constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; this.j = []; this.al = []; }
