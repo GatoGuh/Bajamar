@@ -4,7 +4,7 @@ import sys,importlib,pickle;from base import *
 import xatlas
 S=512
 # familia -> (primera capa, texeles por metro). Cada familia puede ocupar varias capas seguidas: apunta aquí las que gasta y sube CAPAS en mat.js
-HORNO={'marmol':(35,3,96),'obra':(38,5,120),'enseres':(43,3,120)}
+HORNO={'marmol':(35,3,96),'obra':(38,5,120),'enseres':(43,3,120),'casas':(46,4,120)}
 TEX={}
 def grano(k,P,G):
     """la textura repetida que llevaba el material, para no perder su grano: (tono, rugosidad, normal inclinada)"""
@@ -34,7 +34,7 @@ def cuece(fam):
         for c,h in zip(p.c,alta):
             b=getattr(c,'bajo',None);full=c.pasos
             if b is not None: c.pasos=[full[i] for i in b];h=c.malla();c.pasos=full
-            h.vertices+=al(7).normal(size=h.vertices.shape)*c.res*.05;m=ligera(h,c.tri,c.agr);m=ligera(m,c.tri,3);m=sin_base(m) if c.suelo else m;V,N,F=parte_normales(m,c.pliegue);M.append(dict(p=p,c=c,V=V,N=N,F=F,T=T))
+            h.vertices+=al(7).normal(size=h.vertices.shape)*c.res*.05;m=ligera(h,c.tri,c.agr);m=ligera(m,c.tri,3);m=sin_base(m) if c.suelo else m;m=c.quita(m) if getattr(c,'quita',None) else m;V,N,F=parte_normales(m,c.pliegue);M.append(dict(p=p,c=c,V=V,N=N,F=F,T=T))
         print(p.n,sum(len(q['F']) for q in M if q['p'] is p),'tri',round(time.time()-t,1),'s',flush=True)
     # la mayor densidad que quepa en las capas reservadas
     co=xatlas.ChartOptions();co.max_cost=4.;co.normal_deviation_weight=1.4;co.normal_seam_weight=1.;co.straightness_weight=4.;co.max_iterations=3
