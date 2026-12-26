@@ -22,7 +22,7 @@ export async function loadAtlas(base, size = 512, onp) {
   const t = new T.DataArrayTexture(d, size, size, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return U.arr.value = t;
 }
 const TILE = 'float tl(int i){return i==0?.34:i==1?.16:i==2?.13:i==3?.15:i==4?.26:i==5?.22:i==6?.3:i==7?.1:i==8?.15:i==9?.32:i==10?.2:i==11?.12:i==12?.11:i<14?.34:i==23?1.3:i==24?2.4:i==25?.9:i==26?1.:i==27||i==33?1.:i==28?2.:i==29?2.4:i==30?1.:i==31?.7:i==32?.6:i==34?.2:i==15?1.3:i==21?2.:2.9;}';
-export function paint({ inst, vest, sway, glowK = 1, skel, hoja, mar } = {}) {
+export function paint({ inst, heroe, vest, sway, glowK = 1, skel, hoja, mar } = {}) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, envMap: U.env, envMapIntensity: .9 });
   m.onBeforeCompile = s => {
     // hojas de una sola lámina: la luz viene de la forma de la copa, no de qué cara se ve
@@ -87,12 +87,12 @@ if(vF.y>0.){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.72,.95)*(.22+2.2*dot
       .replace('#include <normal_fragment_maps>', `{ vec2 nn=(mp.xy*2.-1.)*1.25; vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vU),s1=dFdy(vU); vec3 N=normal, q1p=cross(q1,N), q0p=cross(N,q0); vec3 Tt=q1p*s0.x+q0p*s1.x, Bb=q1p*s0.y+q0p*s1.y; float dd=max(dot(Tt,Tt),dot(Bb,Bb)); float k=dd==0.?0.:inversesqrt(dd); normal=normalize(Tt*(nn.x*k)+Bb*(nn.y*k)+N*sqrt(max(.1,1.-dot(nn,nn)*.6))); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-float fr=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=diffuseColor.rgb*(1.-mt*.55)*vL; totalEmissiveRadiance+=gl+uRim*fr*(${sway !== undefined ? 'mi>=0?(mi==27||mi==33?0.:.09):' : ''}${skel ? 'mi==2?.22:' : ''}mi>=14?.12:mi==5?.4:(mi==7||mi==12)?.6*clamp(dot(diffuseColor.rgb,vec3(1.6)),.06,1.):1.)*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
+float fc0=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.), fr=pow(1.-fc0,3.); if(vM.z>.28){ float mg=max(gl.r,max(gl.g,gl.b))+1e-4; vec3 ho=gl*gl/mg; gl=mix(ho*.42,mix(ho,gl,.6)*1.05,smoothstep(.05,.95,fc0))*(.55+.85*dt.r); mg=max(gl.r,max(gl.g,gl.b)); gl/=1.+.30*mg; } totalEmissiveRadiance+=diffuseColor.rgb*(1.-mt*.55)*vL; totalEmissiveRadiance+=gl+uRim*fr*${heroe ? '1.55*' : ''}(${sway !== undefined ? 'mi>=0?(mi==27||mi==33?0.:.09):' : ''}${skel ? 'mi==2?.22:' : ''}mi>=14?.12:mi==5?.4:(mi==7||mi==12)?.6*clamp(dot(diffuseColor.rgb,vec3(1.6)),.06,1.):1.)*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
 ${inst ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1,.7,.7)*smoothstep(.14,0.,dt.r-vF.z)*1.6; } if(vF.w>0.){ vec3 ec=vF.w<1.5?vec3(.25,.5,1.):vec3(1.,.72,.15); totalEmissiveRadiance+=ec*fr*1.6; }' : ''}`);
     // lo que flota en el vacío se pierde hacia el color del cielo y sin borrarse del todo: con la niebla de la zona quedaba una silueta plana de otro color
     if (sway !== undefined) { s.uniforms.uCi = U.ci; s.fragmentShader = s.fragmentShader.replace('uniform vec3 uH;', 'uniform vec3 uH; uniform vec4 uCi;').replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat vz=vF.w*uCi.w; gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uCi.rgb,vz),smoothstep(fogNear,fogFar,vFogDepth)*(1.-.4*vz));\n#endif'); }
   };
-  m.customProgramCacheKey = () => ['p', inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0, hoja ? 1 : 0, mar ? 1 : 0].join(); return m;
+  m.customProgramCacheKey = () => ['p', heroe ? 1 : 0, inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0, hoja ? 1 : 0, mar ? 1 : 0].join(); return m;
 }
 
 // sombra de lo que lleva hojas recortadas: sin esto cada ramillete proyectaría un cuadrado
