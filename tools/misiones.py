@@ -29,6 +29,20 @@ def js(pg):
     if 'a3' in Z:
         pg.evaluate("zona('a3')");f('a3_sangre',"const h=P().st.h[0],o=h.st.o;ir(o.x+1,o.z+3.2);vivo(20)");f('a3_piedra',"const h=P().st.h[1],o=h.st.o;ir(o.x+1.5,o.z+2.6);vivo(66)");f('a3_velas',"mata();const h=P().st.h[2];ir(h.st.o.x+1,h.st.o.z+3);h.usa(h.st.L[0]);h.usa(h.st.L[1]);vivo(40)");f('a3_verja',"const p=P().st.pu;ir(p.x-p.nx*4,p.z-p.nz*4);vivo(3)")
         f('a3_jefe',"mata();const M=P();M.sigue();const b=__g.w.bossM;ir(b.x-1,b.z+6);vivo(60)")
+    # acto II
+    if 'a4' in Z:
+        pg.evaluate("zona('a4')");f('a4_pena',"P().on=1;const o=P().st.L[0];ir(o.x+1,o.z+1.5);vivo(3)");f('a4_sube',"__g.w.marea.t=.1;const o=P().st.L[0];ir(o.x+6,o.z+4);vivo(80,(w,I)=>{w.p.inv=9})");f('a4_alta',"const o=P().st.L[0];ir(o.x+.5,o.z+1.5);vivo(95)")
+        f('a4_jaula',"__g.w.marea.f='baja';__g.w.marea.k=0;__g.w.marea.t=99;mata();const o=Q().st.L[0];ir(o.x+1.5,o.z+2.4);vivo(5)");f('a4_marineros',"mata();Q().st.L.forEach(o=>Q().usa(o));Q().st.G.forEach((g,i)=>{g.x=__g.w.p.x+i*1.2-1;g.z=__g.w.p.z+1.4});vivo(50);mata();vivo(12,(w,I)=>{I.mx=.6})")
+    if 'n4' in Z:
+        pg.evaluate("zona('n4')");f('n4_entrada',"const r=__g.w.ter.rooms[1];ir(r.x,r.z);vivo(4)");f('n4_estrado',"const c=P().st.c;ir(c.x,c.z+1.5);vivo(4)");f('n4_puja',"vivo(60)");f('n4_rematante',"P().st.go=2;P().st.tg=.1;vivo(34)");f('n4_campana',"mata();vivo(4);P().st.ro=1;P().st.es=0;vivo(100)")
+    if 'n5' in Z:
+        pg.evaluate("zona('n5')");f('n5_noche',"P().on=1;const o=__g.w.obj.find(o=>o.sm),H=__g.w.haz;ir(o.x+1,o.z+3);H.a=Math.atan2(o.z-H.z,o.x-H.x);H.v=0;vivo(40)");f('n5_visto',"const H=__g.w.haz,p=__g.w.p;H.a=Math.atan2(p.z-H.z,p.x-H.x);vivo(20)");f('n5_faro',"mata();const o=P().st.o;ir(o.x+1,o.z+7);__g.w.haz.a=1.2;vivo(12)");f('n5_lente',"mata();if(P().f.k==='haz')P().sigue();P().usa(P().st.o);__g.R.hzk=1;const o=P().st.o;ir(o.x+2,o.z+4);vivo(80)")
+    if 'a5' in Z:
+        pg.evaluate("zona('a5')");f('a5_cubierta',"const c=P().st.c;ir(c.x-__g.w.cub.nx*4,c.z-__g.w.cub.nz*4);vivo(12);mata();vivo(20)");f('a5_fuego',"mata();const C=__g.w.cub;for(let k=0;k<300&&Math.abs(C.can.s)>.4;k++)vivo(1);P().usa(P().st.o);vivo(5)");f('a5_barricada',"mata();const p=P().st.pu;ir(p.x-p.nx*4,p.z-p.nz*4);vivo(3)");f('a5_abierta',"P().n=2;P().st.cd=0;P().w.cub.can.s=0;P().suma();vivo(12)");f('a5_partebarcas',"mata();const m=Q().st.L[0];ir(m.x+3,m.z+2);vivo(14)");f('a5_rastro',"const m=Q().st.L[0];m.inv=0;m.hp=m.mx*.3;vivo(8);mata();const o=Q().st.L[2];o&&ir(o.x+.5,o.z+2);vivo(6)")
+    if 'n6' in Z:
+        pg.evaluate("zona('n6')");f('n6_tinaja',"const o=P().st.L[0];ir(o.x+1.5,o.z+3.6);vivo(4)");f('n6_rota',"P().usa(P().st.L[0]);vivo(7)");f('n6_salados',"vivo(50)");f('n6_pelados',"for(const m of __g.w.mobs)if(m.cor>0&&!m.dead)__g.w.descorteza(m);vivo(8)");f('n6_calor',"mata();P().usa(P().st.L[1]);P().usa(P().st.L[2]);vivo(30);mata();__g.w.calor.t=.05;vivo(26)");f('n6_ultima',"mata();const g=P().st.g;ir(g.x+1,g.z+4);vivo(5)")
+    if 'a6' in Z:
+        pg.evaluate("zona('a6')");f('a6_compuerta',"const o=P().st.L[0];ir(o.x+1,o.z+3);__g.w.useObj(o);vivo(60)");f('a6_abierta',"P().st.L[0].pr=9;vivo(9)");f('a6_muro',"mata();const p=P().st.pu;ir(p.x-p.nx*4,p.z-p.nz*4);vivo(3)");f('a6_reina',"mata();P().sigue();const b=__g.w.bossM;ir(b.x-1,b.z+6);vivo(60)")
     while len(I)%3:I.append(I[0]*0)
     cv2.imwrite('/tmp/c.png',np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]))
 shot.run('site/index.html',None,W,Hh,js,500)

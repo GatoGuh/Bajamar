@@ -5,6 +5,7 @@ export const PZ = {};
 export async function loadPiezas(base) {
   const B = await (await fetch(base + 'piezas.bin')).arrayBuffer(), n = new Uint32Array(B, 0, 1)[0], Hd = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 4, n))), o0 = 4 + n;
   for (const k in Hd) { const h = Hd[k], v = h.v; let o = o0 + h.o; const ps = new Uint16Array(B, o, v * 3); o += v * 6; const uv = new Int16Array(B.slice(o, o + v * 4)); o += v * 4; const nn = new Int8Array(B, o, v * 4); o += v * 4; const co = new Uint8Array(B, o, v * 4); o += v * 4; const ma = new Uint8Array(B, o, v * 4); o += v * 4; const ix = new Uint16Array(B.slice(o, o + h.i * 2)); PZ[k] = { p: h.p, ps, uv, nn, co, ma, ix, v, a: h.a, e: h.e }; }
+  PZ.viga1 = PZ.viga2; // la viga1 horneada quedó en cuña al simplificarla
 }
 export const hay = k => !!PZ[k];
 const R = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }, V = new T.Vector3(), N3 = new T.Matrix3(), M2 = new T.Matrix4();

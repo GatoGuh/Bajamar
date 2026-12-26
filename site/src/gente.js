@@ -1,6 +1,7 @@
 // La gente de los pueblos: cabeza, cuello, manos y ropa salen de la malla anatómica real (la misma de los héroes);
 // el pelo, las barbas y las telas son láminas continuas, no tubos sueltos.
 import { hex, mix, noise } from './geo.js';
+import { mobs4 } from './mobs4.js';
 import { craneo, cara, melena, barba, pts, frente } from './pelo.js';
 const PI = Math.PI, H = PI / 2, TAU = PI * 2, ME = 0, LEA = 1, CLO = 2, WOO = 6, SKI = 7, ENG = 8, RUS = 9, HAI = 12, SMO = 13;
 export function gente(MODEL, SKEL, { human, gs, sst }) {
@@ -12,10 +13,10 @@ export function gente(MODEL, SKEL, { human, gs, sst }) {
     const def = o.def && ((x, y, z, b) => { if (b !== 'head' || y < hy - .02) return [x, y, z]; const q = o.def(x, (y - y0) / fh, z - hz, gs); return [x * q[0], y + q[1], z + q[2]]; });
     const face = cara(o, B);
     const brazo = b => b.startsWith('arm'), fore = b => b.startsWith('fore'), mano = b => b.startsWith('hand');
-    g.mat(o.piel, 0, .56, 0, SKI).malla(B.body, BN, hu, (b, x, y, z) => b === 'head' ? !o.tapa || z - hz > .02 || (y - y0) / fh < .62 : b === 'chest' || mano(b) || (o.tela ? fore(b) && Math.abs(x) > .4 : brazo(b) || fore(b)), { cf: face, def, uvc: .17, uvy: 1.9, cz: hz });
+    g.mat(o.piel, 0, .56, 0, SKI).malla(B.body, BN, hu, (b, x, y, z) => b === 'head' ? !o.tapa || z - hz > .02 || (y - y0) / fh < .62 : b === 'chest' || mano(b) || (o.tela ? fore(b) && Math.abs(x) > .4 : brazo(b) || fore(b)), { lig: o.lig, cf: face, def, uvc: .17, uvy: 1.9, cz: hz });
     { const E = B.eyes, ec = [-1, 1].map(s => { let a = 0, b = 0, n = 0, zm = -9; for (let i = 0; i < E.p.length; i += 3) if (E.p[i] * s > 0) { a += E.p[i]; b += E.p[i + 1]; n++; zm = Math.max(zm, E.p[i + 2]); } return [a / n, b / n, zm]; }), ir = hex(o.ojo); g.mat('#cdc3b6', 0, .12, 0, SMO).malla(E, BN, hu, () => 1, { def, cf: (x, y, z, b, q) => { const e = ec[x > 0 ? 1 : 0]; return k3(q, .2 + .5 * sst(e[1] + .006, e[1] - .002, y) - 12 * Math.max(0, Math.abs(x - e[0]) - .008)); } }); const J0 = g.L; g.bone(2, g.M.clone(), () => { for (const e of ec) { const q = def ? def(e[0], e[1], e[2], 'head') : e, [X, Y, Z] = q; g.mat(o.ojo, 0, .1, 0, SMO).ball(X, Y, Z - .0012, .0068, .0068, .0019, { seg: 16, cf: (x, y, z, u, v, k) => { const d = Math.hypot(x - X, y - Y) / .0068; return k3(k, (d > .84 ? .25 : .5 + .8 * d * noise(u * 40, 1, 1) + .25 * d) * sst(Y + .0066, Y + .001, y)); } }); g.mat('#020202', 0, .05, 0, SMO).ball(X, Y, Z + .0001, .0027, .0027, .0012, { seg: 10 }); g.mat('#dfe8ee', 0, .1, .5, SMO).ball(X + .002, Y + .0022, Z + .0008, .0007, .0007, .0005, { seg: 5 }); } }); }
-    if (o.tela) g.mat(o.tela, 0, .9, 0, o.telaId ?? CLO).malla(B.suit, BN, hu, (b, x, y) => b === 'chest' && y < hy - (o.escote ?? .05) || b === 'hips' || brazo(b) || fore(b), { off: (x, y, z) => .009 + .006 * noise(x * 14, y * 9, z * 14) - (o.fino || 0) * sst(.15, .2, Math.abs(x)), fold: o.pliegue ?? .009, uvc: .15, cz: J.hips[2], cf: (x, y, z, b, q) => k3(q, .66 + .5 * noise(x * 12, y * 12, z * 12)) });
-    else g.mat(o.piel, 0, .56, 0, SKI).malla(B.suit, BN, hu, (b, x, y) => b === 'chest' || b === 'hips' || brazo(b), { off: (x, y, z) => -.0012 - .003 * sst(.15, .22, Math.abs(x)), uvc: .15, cf: face, cz: J.hips[2] });
+    if (o.tela) g.mat(o.tela, 0, .9, 0, o.telaId ?? CLO).malla(B.suit, BN, hu, (b, x, y) => b === 'chest' && y < hy - (o.escote ?? .05) || b === 'hips' || brazo(b) || fore(b), { lig: o.lig, off: (x, y, z) => .009 + .006 * noise(x * 14, y * 9, z * 14) - (o.fino || 0) * sst(.15, .2, Math.abs(x)), fold: o.pliegue ?? .009, uvc: .15, cz: J.hips[2], cf: (x, y, z, b, q) => k3(q, .66 + .5 * noise(x * 12, y * 12, z * 12)) });
+    else g.mat(o.piel, 0, .56, 0, SKI).malla(B.suit, BN, hu, (b, x, y) => b === 'chest' || b === 'hips' || brazo(b), { lig: o.lig, off: (x, y, z) => -.0012 - .003 * sst(.15, .22, Math.abs(x)), uvc: .15, cf: face, cz: J.hips[2] });
   };
   // ---- tela sobre la cabeza: capucha, pañuelo, toca o velo ----
   // el perfil se ajusta al cráneo por arriba y cae a los hombros; ab: apertura de la cara (ángulo), ho: holgura, cae: hasta dónde baja, vu: vuelo abajo
@@ -60,4 +61,5 @@ export function gente(MODEL, SKEL, { human, gs, sst }) {
   M('npc7', eva(0)); M('delator', eva(1));
   const N = { walk: ['walk', 1.757], run: ['walk', 1.757], atk: [['cast', 0, .43, 1.2]], hit: ['hit'], kb: ['hit'], die: ['dC'], up: ['zu'], k: 1 };
   Object.assign(SKEL, { npc1: { ...N, body: 'arpon', idle: ['npcP'] }, npc2: { ...N, body: 'rompe', idle: ['npc'] }, npc3: { ...N, body: 'farera', idle: ['npcV'], k: .97 }, npc4: { ...N, body: 'rompe', idle: ['npc'], k: 1.06 }, npc5: { ...N, body: 'arpon', idle: ['npcM'], k: .98 }, npc6: { ...N, body: 'rompe', idle: ['npc'], run: ['runP', 2.55], k: .98 }, npc7: { ...N, body: 'rompe', idle: ['npc'], run: ['runP', 2.55], atk: [['saB', 0, .24, .53]], k: .97 }, delator: { ...N, body: 'rompe', idle: ['idS'], run: ['runP', 2.55], atk: [['saB', 0, .24, .53], ['saC', .25, .68, 1.6]], kb: ['kb'], die: ['dB', 'dC'] }, encerado: { ...N, body: 'rompe', idle: ['zi'], walk: ['zw', 1.7], run: ['zr', 2.57], atk: [['zs', .1, .72, 1.6]], kb: ['kb'], die: ['dB', 'dC'], k: 1.03 } });
+  mobs4(MODEL, SKEL, { M, tela, gorro, cuello, melena, barba, cinta, jiron, puno, falda, sst, gs });
 }

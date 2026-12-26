@@ -1,7 +1,7 @@
 // Campaña de Diezmo: actos, pueblos, zonas, misiones y orden en que se aprenden las gemas. Todo fijo: aquí no hay nada al azar.
 import { SK, SU, supOk } from './data.js';
 
-// act: lv nivel, num enemigos previstos, xp parte de la experiencia normal (el acto 1 ya tiene 6 zonas y los demás 3: así se llega al 2 con el mismo nivel que antes), size salas, goal lo que pide la misión principal, rew recompensa al despejarla
+// act: lv nivel, num enemigos previstos, xp parte de la experiencia normal (los actos 1 y 2 ya tienen 6 zonas y los demás 3: así se llega al siguiente con el mismo nivel que antes), size salas, goal lo que pide la misión principal, rew recompensa al despejarla
 export const ACT = [
   { id: 'a1', act: 1, n: 'Camino de la Horca', b: 'paramo', lv: 1, num: 34, size: 6, xp: .7, intro: 'Cien años sin entierros. Esta mañana han vuelto a sonar las sogas.', goal: 'Sigue el camino hasta el Portazgo', rew: { sk: 1 } },
   { id: 'n1', act: 1, n: 'El Portazgo', b: 'portazgo', lv: 2, num: 32, size: 6, xp: .4, intro: 'Se paga al entrar y se paga al salir. Hoy cobran en piedras.', goal: 'Cruza el Portazgo hacia los Barbechos', rew: { pt: 1 } },
@@ -9,9 +9,12 @@ export const ACT = [
   { id: 'n2', act: 1, n: 'La Aldea Precintada', b: 'aldea', lv: 4, num: 32, size: 6, xp: .4, intro: 'Lacre en todas las puertas. Los muebles, en la calle. Los dueños, también.', goal: 'Atraviesa la aldea hasta la Cerería', rew: { pt: 1 } },
   { id: 'n3', act: 1, n: 'La Cerería', b: 'cereria', lv: 5, num: 32, size: 6, xp: .4, intro: 'De aquí sale el lacre de todos los contratos. Y las velas de los que firmaron.', goal: 'Cruza la Cerería hasta el Camposanto', rew: { sup: 1 } },
   { id: 'a3', act: 1, n: 'El Camposanto', b: 'camposanto', lv: 6, num: 32, size: 6, xp: .4, boss: 'almirante', intro: 'Aquí no queda nadie enterrado. Aquí se firma.', goal: 'Encuentra al Alguacil y quítale el contrato del pueblo', rew: { pt: 1 } },
-  { id: 'a4', act: 2, n: 'Playa Larga', b: 'cala', lv: 7, num: 46, size: 6, intro: 'El último agosto del reino está guardado aquí, con la marea y todo.', goal: 'Recorre la playa hasta el cementerio de barcos' },
-  { id: 'a5', act: 2, n: 'Cementerio de Quillas', b: 'pecios', lv: 9, num: 48, size: 6, intro: 'La flota que vino a reclamar el verano. Llegó entera.', goal: 'Ábrete paso entre los barcos hasta la Salina', rew: { sk: 1 } },
-  { id: 'a6', act: 2, n: 'La Salina', b: 'salinas', lv: 10, num: 50, size: 7, boss: 'cangreja', intro: 'Donde acaba el verano empieza el sello. Lo cuida una reina.', goal: 'Rompe el sello que guarda la Reina Cangreja', rew: { pt: 1, asc: 1 } },
+  { id: 'a4', act: 2, n: 'Playa Larga', b: 'cala', lv: 7, num: 32, size: 6, xp: .5, intro: 'El último agosto del reino está guardado aquí, con la marea y todo.', goal: 'Cruza la playa hasta la Lonja' },
+  { id: 'n4', act: 2, n: 'La Lonja', b: 'lonja', lv: 8, num: 32, size: 6, xp: .5, intro: 'Aquí se vendía pescado. Ahora se vende lo que era tuyo.', goal: 'Para la subasta y sigue hasta el Faro', rew: { sup: 1 } },
+  { id: 'n5', act: 2, n: 'El Faro', b: 'faro', lv: 8, num: 30, size: 6, xp: .5, intro: 'Antes avisaba a los barcos. Ahora avisa de ti.', goal: 'Llega al Faro sin que te vea su luz', rew: { pt: 1 } },
+  { id: 'a5', act: 2, n: 'Cementerio de Quillas', b: 'pecios', lv: 9, num: 32, size: 6, xp: .5, intro: 'La flota que vino a reclamar el verano. Llegó entera.', goal: 'Ábrete paso entre los barcos hasta el Almacén', rew: { sk: 1 } },
+  { id: 'n6', act: 2, n: 'El Almacén de Agosto', b: 'almacen', lv: 10, num: 32, size: 6, xp: .5, intro: 'Treinta y un días en tinajas. No abras más de una.', goal: 'Encuentra el verano y decide qué haces con él' },
+  { id: 'a6', act: 2, n: 'La Salina', b: 'salinas', lv: 10, num: 34, size: 6, xp: .55, boss: 'cangreja', intro: 'Donde acaba el verano empieza el sello. Lo cuida una reina.', goal: 'Rompe el sello que guarda la Reina Cangreja', rew: { pt: 1, asc: 1 } },
   { id: 'a7', act: 3, n: 'Escalinata Rota', b: 'jardin', lv: 11, num: 52, size: 7, intro: 'Embargaron el cielo por partes. Este trozo todavía tiene flores.', goal: 'Sube por la escalinata hasta el Osario' },
   { id: 'a8', act: 3, n: 'Osario de Gigantes', b: 'costillar', lv: 13, num: 54, size: 7, intro: 'Los que sostenían el cielo. Nadie les pagó.', goal: 'Cruza el Osario hasta el Jardín Alto', rew: { sup: 1 } },
   { id: 'a9', act: 3, n: 'El Jardín Alto', b: 'jardin', lv: 15, num: 56, size: 7, boss: 'serafin', intro: 'El contrato original está arriba. Su guardián también.', goal: 'Recupera el contrato que custodia el Serafín', rew: { pt: 1 } },
@@ -26,7 +29,7 @@ export const ACTS = [
     hola: 'Enterré al último hace cien años, cuando el rey firmó. Desde esta mañana no doy abasto: vienen andando.', main: 'Alguien firmó por todo el pueblo, y el Alguacil lleva el papel encima. Está en el Camposanto, y para llegar hay que pasar el Portazgo, los Barbechos, la aldea y la Cerería. Sin ese papel, lo nuestro es suyo.',
     fin: 'Ese es el papel. Y mira la firma: es de un niño. Sigue el rastro del verano, que fue lo primero que se llevaron.' },
   { id: 2, n: 'El verano robado', sub: 'Acto II', town: 'Puerto Tregua', b: 'cala', npc: { k: 'npc2', n: 'Baltasar', o: 'Patrón sin barco' },
-    hola: 'Aquí siempre es agosto. Suena bien hasta que cuentas los días y te salen los mismos.', main: 'El verano está sellado en la Salina, detrás de los barcos hundidos. Lo guarda una cangreja del tamaño de una ermita. Rompe el sello y que corra el aire.',
+    hola: 'Aquí siempre es agosto. Suena bien hasta que cuentas los días y te salen los mismos.', main: 'El verano está sellado en la Salina, y lo que ya han sacado lo guardan en tinajas. Para llegar tienes que cruzar la playa, la Lonja, el Faro y los barcos hundidos. Lo cuida una cangreja del tamaño de una ermita. Rompe el sello y que corra el aire.',
     fin: '¿Lo notas? Refresca. Si han dejado salir el verano, el contrato original ya no está en la tierra. Mira arriba.' },
   { id: 3, n: 'El cielo embargado', sub: 'Acto III', town: 'El Claustro', b: 'jardin', npc: { k: 'npc3', n: 'Sor Leocadia', o: 'La única hermana que queda' },
     hola: 'Éramos cuarenta. A cada una le embargaron algo distinto. A mí, el sueño: por eso sigo aquí.', main: 'El contrato original está en el Jardín Alto. El Serafín lo custodia porque nadie le dijo que podía dejar de hacerlo. Inténtalo tú, aunque sea a golpes.',
@@ -50,8 +53,10 @@ export const QUESTS = [
       ops: [
         { b: 'Perdonarlo', p: 'Lo defiendes de sus vecinos, y pelea a tu lado. Premio: +4% de vida máxima y +5% a todas las resistencias.', f: [{ k: 'aguantar', aliado: 'npc7', name: 'Evaristo', t: 'Defiende a Evaristo de sus vecinos', lejos: 'Evaristo se ha quedado solo: vuelve', cada: 11, pri: 2.2, sale: 1, olas: [['ahogado', 'ahogado', 'ahogado'], ['ahogado', 'rapero', 'ahogado', 'ahogado'], ['ahogado', 'ahogado', 'erizo', 'ahogado', 'rapero']] }] },
         { b: 'Cobrárselo', p: 'Paga con lo suyo, y no se va a dejar. Premio: +10% de daño.', f: [{ k: 'matar', mob: 'delator', name: 'Evaristo', el: 2, sc: 1.12, hp: 1.5, t: 'Cóbrale a Evaristo lo que debe', con: [['rapero', 1], ['ahogado', 2]], sale: 1 }] }] }] },
-  { id: 'q3', act: 2, zone: 'a4', n: 'Redes de otro', d: 'Mis tres marineros están en jaulas, en la playa. Con cebo dentro. El cebo son ellos.', k: 'use', o: 'q_jaula', ask: 'Abrir la jaula', num: 3, t: 'Marineros libres', r: '+10% de resistencia al frío', m: { resC: 10 }, amb: 2, fin: 'Los tres. Y uno hasta ha engordado, el muy sinvergüenza.' },
-  { id: 'q4', act: 2, zone: 'a5', n: 'La bestia de la cala', d: 'Entre las quillas vive un cangrejo viejo que ya se ha comido dos barcas. Con gente.', k: 'kill', mob: 'cangrejo', name: 'Partebarcas', num: 1, t: 'Partebarcas muerto', r: '1 punto de árbol', pts: 1, fin: 'Encontré un remo mío dentro. Mi remo.' },
+  { id: 'q3', act: 2, zone: 'a4', n: 'Redes de otro', d: 'Mis tres marineros están en jaulas, en la playa. Con cebo dentro. El cebo son ellos. Sácalos y no los dejes atrás.', t: 'Abre las jaulas de los marineros', r: '+10% de resistencia al frío', m: { resC: 10 }, fin: 'Los tres. Y uno hasta ha engordado, el muy sinvergüenza.',
+    f: [{ k: 'marineros', num: 3, ask: 'Abrir la jaula', nombres: ['Telmo', 'Bastián', 'El Zurdo'], sale: ['cangrejo', 'ahogado'], t: 'Marineros libres', lleva: 'Llévalos hasta la salida: si caen, levántalos' }] },
+  { id: 'q4', act: 2, zone: 'a5', n: 'La bestia de la cala', d: 'Entre las quillas vive un cangrejo viejo que ya se ha comido dos barcas. Con gente. Cuando le duele, cava y se va: sigue lo que arrastra.', t: 'Encuentra a Partebarcas', r: '1 punto de árbol', pts: 1, fin: 'Encontré un remo mío dentro. Mi remo.',
+    f: [{ k: 'matar', mob: 'cangrejo', name: 'Partebarcas', sc: 1.7, hp: 1.1, sala: 1, hasta: .5, huye: 'cava', con: [['cangrejo', 1]], t: 'Acaba con Partebarcas' }, { k: 'rastro', sala: -3, t: 'Partebarcas ha huido: sigue las tablas y la baba' }, { k: 'matar', mob: 'cangrejo', name: 'Partebarcas', sc: 1.78, hp: 1, hasta: .45, huye: 'cava', con: [['cangrejo', 2]], t: 'Acaba con Partebarcas' }, { k: 'rastro', sala: 'lado', t: 'Vuelve a huir, y cojea: sigue el rastro' }, { k: 'matar', mob: 'cangrejo', name: 'Partebarcas', sc: 1.9, hp: 1.15, dmg: 1.2, con: [['cangrejo', 2], ['morena', 1]], t: 'Ya no tiene a dónde ir: acaba con él' }] },
   { id: 'q5', act: 3, zone: 'a7', n: 'Estatuas leales', d: 'Tres centinelas de la escalinata aún no han cambiado de amo. Despiértalos antes de que los convenzan.', k: 'use', o: 'q_estatua', ask: 'Despertar', num: 3, t: 'Centinelas despiertos', r: '+10% de resistencia al rayo', m: { resL: 10 }, amb: 2, fin: 'He oído pasos de piedra en la puerta. De los nuestros, esta vez.' },
   { id: 'q6', act: 3, zone: 'a8', n: 'El árbol negro', d: 'En el Osario crece un árbol que no plantamos. Da frutos. No mires los frutos: córtalo.', k: 'use', o: 'q_arbol', ask: 'Talar', num: 1, t: 'Árbol talado', r: '+5% de vida máxima', m: { lifeP: 5 }, amb: 10, fin: 'Esta noche casi he cerrado los ojos.' },
   { id: 'q7', act: 4, zone: 'a10', n: 'Apagar los hornos', d: 'Quedan tres bocas encendidas. Mientras ardan, seguirán trayendo cosas que fundir.', k: 'use', o: 'q_horno', ask: 'Cegar el horno', num: 3, t: 'Hornos apagados', r: '+5% a todas las resistencias', m: { resAll: 5 }, amb: 3, fin: 'Qué silencio. Ya no me acordaba.' },
@@ -84,6 +89,31 @@ export const MAIN = [
       { k: 'romper', o: 'q_sello_p', num: 3, sala: 2, mob: 'coralino', name: 'El Lapidario', hp: 1.6, t: 'Sello de piedra: que lo golpee el gólem, no tú' },
       { k: 'velas', o: 'q_velon', sello: 'q_sello_c', num: 4, sala: 3, seg: 15, ask: 'Encender', sale: ['medusa', 'medusa'], t: 'Sello de cera: las cuatro velas encendidas a la vez' }] },
     { k: 'jefe', fija: 1, t: 'Derrota al Alguacil' }] },
+  // ---- acto II
+  { id: 'p7', main: 1, zone: 'a4', n: 'La marea', f: [
+    { k: 'marea', num: 3, salas: [1, 2, -2], baja: 17, alta: 11, cada: 5, olas: [['cangrejo', 'ahogado', 'ahogado'], ['ahogado', 'ahogado', 'erizo'], ['cangrejo', 'cangrejo']], t: 'Aguanta la pleamar en las peñas', sube: 'Sube el agua: súbete a una peña', fuera: 'El agua te ahoga: ¡a la peña!' },
+    { k: 'guarda', t: 'Echa a quien guarda el final de la playa' }] },
+  { id: 'p8', main: 1, zone: 'n4', n: 'A la una, a las dos', f: [
+    { k: 'subasta', sala: -2, golpe: 6.5, t: 'Llega a la subasta y mata a los que pujan antes del tercer martillazo', rondas: [
+      { n: 'un mandoble del rey', pujan: 2, con: ['ahogado'], hp: 1.5, dmg: 1.45 },
+      { n: 'la campana de la ermita', pujan: 2, con: ['ahogado', 'estibador'], hp: 1.7, dmg: 1.1, llama: 1 },
+      { n: 'la coraza de un santo', pujan: 3, con: ['estibador'], hp: 1.9, dmg: 1.15, mod: 'blindado', arm: .3 }] },
+    { k: 'matar', mob: 'rapero', name: 'El Subastador', sc: 1.35, hp: 1.35, sale: 1, con: [['pujador', 1], ['estibador', 1]], t: 'No queda nada que vender: acaba con el Subastador' }] },
+  { id: 'p9', main: 1, zone: 'n5', n: 'La luz que delata', f: [
+    { k: 'haz', vel: .46, ancho: .12, sombras: 3, salen: [['ahogado', 'estibador'], ['cangrejo', 'ahogado'], ['medusa', 'ahogado']], t: 'Llega al Faro: detrás de las rocas y los cascos no te ve', visto: 'Te ha visto: escóndete del haz' },
+    { k: 'lente', ask: 'Subir a girar la lente', cada: 11, olas: [['ahogado', 'ahogado', 'estibador', 'ahogado'], ['cangrejo', 'medusa', 'estibador', 'ahogado'], ['estibador', 'estibador', 'cangrejo', 'ahogado', 'ahogado', 'medusa']], t: 'El Faro es tuyo: su luz va hacia donde miras y los quema', lejos: 'Vuelve al pie del Faro' }] },
+  { id: 'p10', main: 1, zone: 'a5', n: 'Fuego de través', f: [
+    { k: 'cubierta', sala: -2, num: 3, vaiven: 7.5, carga: 3.4, cada: 10, ask: 'Dar fuego', sale: ['ahogado', 'estibador', 'ahogado'], t: 'Dale fuego al cañón cuando pase por delante de la barricada' },
+    { k: 'guarda', t: 'Acaba con lo que queda de la tripulación' }] },
+  { id: 'p11', main: 1, zone: 'n6', n: 'Treinta y un días', ops: [
+    { n: 'Bebido', r: '+6% de vida máxima', m: { lifeP: 6 } }, { n: 'Devuelto', r: '+8% de velocidad de acción', m: { speedP: 8 } }], f: [
+    { k: 'tinajas', num: 3, salas: [1, 2, 3], estatuas: 3, ask: 'Romper la tinaja', t: 'Tinajas rotas: dentro tiene que estar el verano' },
+    { k: 'elegir', o: 'q_tinajon', sala: -1, ask: 'Mirar dentro', t: 'La última tinaja está al fondo del almacén', ti: 'La última tinaja', d: 'Dentro no hay nada que ver. Hay ruido de chicharras, y huele a la siesta de cuando eras pequeño.', ops: [
+      { b: 'Bebértela', p: 'El verano se queda contigo, y su mayordomo no lo va a consentir. Premio: +6% de vida máxima.', f: [{ k: 'matar', mob: 'salado', name: 'El Mayordomo de Agosto', el: 2, sc: 1.5, hp: 1.35, sale: 1, con: [['salado', 2], ['medusa', 1]], t: 'Acaba con el Mayordomo de Agosto' }] },
+      { b: 'Devolvérsela al puerto', p: 'La inclinas y dejas que corra hacia el mar. Tarda, y van a venir a taparla. Premio: +8% de velocidad de acción.', f: [{ k: 'aguantar', cada: 10, r0: 6, r1: 8.5, olas: [['salado', 'salado', 'medusa'], ['morena', 'salado', 'morena', 'salado'], ['salado', 'salado', 'salado', 'medusa', 'medusa']], t: 'Cubre la tinaja mientras el verano corre hacia el puerto', lejos: 'Vuelve a la tinaja: la van a tapar' }] }] }] },
+  { id: 'p12', main: 1, zone: 'a6', n: 'Las tres compuertas', f: [
+    { k: 'usar', o: 'q_compuerta', num: 3, salas: [1, 2, 3], ask: 'Levantar la compuerta', dur: 7.5, mas: 1, amb: 2, sale: ['salado', 'cangrejo', 'morena'], rs: 1.6, r: 3.2, reja: -1, rejaK: 'q_salmuro', t: 'Compuertas abiertas', lejos: 'Vuelve a la compuerta: sin ti se cierra' },
+    { k: 'jefe', fija: 1, t: 'Derrota a la Reina Cangreja' }] },
 ];
 export const QU = Object.fromEntries([...QUESTS, ...MAIN].map(q => [q.id, q]));
 

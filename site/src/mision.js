@@ -3,6 +3,7 @@
 // Regla de Jan: solo se falla muriendo. Al morir, la misión empezada vuelve a su primera fase; lo ya cobrado no se pierde.
 import { MOBS, mobHp, mobDmg } from './data.js';
 import { rnd, ri, pick, clamp } from './rng.js';
+import { fases2 } from './mision2.js';
 const TAU = Math.PI * 2, D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let OID = 1;
 export class Mision {
@@ -40,7 +41,7 @@ export class Mision {
   // (una fase `fija` no se pierde: contra el jefe solo se repite el jefe)
   // muerte del héroe: se retira todo lo suyo y se vuelve a la primera fase
   tras() { const w = this.w; if (this.fin || (!this.on && !this.i) || this.f.fija) return; this.limpia(); this.q.f = this.q0.f.map(x => ({ ...x })); this.i = 0; this.on = 0; this.op = null; this.gx = null; this.empieza(); w.emit('fase', { m: this }); }
-  limpia() { const w = this.w; for (const h of this.hi) h.limpia(); this.hi = []; const S = new Set(this.ob), M = new Set(this.mo), P = new Set(this.pu); for (const o of S) { o.used = 1; w.emit('quitar', { o }); } w.obj = w.obj.filter(o => !S.has(o)); w.mobs = w.mobs.filter(m => !M.has(m)); w.gente = w.gente.filter(g => g.ms_ !== this && !this.ge.includes(g)); w.puertas = w.puertas.filter(p => !P.has(p)); if (w.luz?.ms === this) w.luz = null; if (w.bossM && M.has(w.bossM)) w.bossM = null; this.ob = []; this.mo = []; this.ge = []; this.pu = []; }
+  limpia() { const w = this.w; for (const h of this.hi) h.limpia(); this.hi = []; const S = new Set(this.ob), M = new Set(this.mo), P = new Set(this.pu); for (const o of S) { o.used = 1; w.emit('quitar', { o }); } w.obj = w.obj.filter(o => !S.has(o)); w.mobs = w.mobs.filter(m => !M.has(m)); w.gente = w.gente.filter(g => g.ms_ !== this && !this.ge.includes(g)); w.puertas = w.puertas.filter(p => !P.has(p)); if (w.luz?.ms === this) w.luz = null; for (const k of ['marea', 'haz', 'cub', 'calor']) if (w[k]?.ms === this) { w[k].fin = 1; if (k === 'cub') w[k] = null; } if (w.bossM && M.has(w.bossM)) w.bossM = null; this.ob = []; this.mo = []; this.ge = []; this.pu = []; }
 }
 const vivos = L => L.filter(m => !m.dead);
 export const FASE = {
@@ -62,7 +63,7 @@ export const FASE = {
     step(f, dt) {
       const L = vivos(this.st.L), w = this.w; if (!this.on && this.st.L.some(m => m.awake)) this.toca();
       if (f.campana && L[0]?.awake && !w.p.dead) { const m = L[0]; for (const c of this.st.co) if (c.dead) c.dt = Math.min(c.dt, 3); if (m.fz > 0 || m.st > 0) return; if ((this.st.tc -= dt) <= 0) { const C = this.st.co.filter(c => c.dead && c.dt > .9 && D(c, m) < 22).slice(0, 2); this.st.tc = C.length ? 5.2 : 1.2; if (C.length) { w.emit('campana', { x: m.x, z: m.z, m }); w.later(.9, () => { for (const c of C) if (c.dead && !m.dead) { c.dead = 0; c.dt = 0; c.hp = c.mx * .6; c.rise = 1.15; c.kx = c.kz = 0; c.st = c.fz = c.bu = c.bl = 0; c.w = 0; c.awake = 1; c.sinB = 1; c.d = { ...c.d, xp: 0 }; w.emit('rise', { x: c.x, z: c.z }); } }); } } }
-      if (f.hasta && L[0] && L[0].hp < L[0].mx * f.hasta) { const m = L[0]; m.dead = 1; w.mobs = w.mobs.filter(q => q !== m); w.emit('paja', { x: m.x, z: m.z, huye: 1 }); this.st.L = []; for (const c of vivos(this.st.co)) c.awake = 1; this.sigue(); } },
+      if (f.hasta && L[0] && L[0].hp < L[0].mx * f.hasta) { const m = L[0]; m.dead = 1; w.mobs = w.mobs.filter(q => q !== m); this.hu = { x: m.x, z: m.z }; w.emit(f.huye === 'cava' ? 'cava' : 'paja', { x: m.x, z: m.z, huye: 1, r: m.r }); this.st.L = []; for (const c of vivos(this.st.co)) c.awake = 1; this.sigue(); } },
     cae(f, m) { if (this.st.L.includes(m)) this.suma(); },
     meta() { const p = this.w.p, m = vivos(this.st.L).sort((a, b) => D(a, p) - D(b, p))[0]; return m && { x: m.x, z: m.z }; },
   },
@@ -113,7 +114,7 @@ export const FASE = {
   elegir: {
     ini(f) { const s = f.en || this.centro(this.sala(f.sala)); this.st.g = this.persona(f.per, s, { name: f.name, quieta: 1, ask: 'Hablar con ' + f.name, r: .5 }); this.st.g.f = () => this.w.emit('elegir', { m: this, f }); this.w.ge2 = 1; },
     step(f) { const g = this.st.g; g.a = Math.atan2(this.w.p.z - g.z, this.w.p.x - g.x); if (!this.on && D(g, this.w.p) < 5) this.toca(); },
-    elige(f, i) { if (this.f !== f) return; const g = this.st.g; this.w.gente = this.w.gente.filter(x => x !== g); this.op = i; this.q.f = [...this.q.f.slice(0, this.i + 1), ...f.ops[i].f.map(x => ({ ...x, en: { x: g.x, z: g.z } }))]; this.sigue(); },
+    elige(f, i) { if (this.f !== f) return; const g = this.st.g; this.w.gente = this.w.gente.filter(x => x !== g); if (!g.per) { g.ask = null; g.used = 1; g.op = i; this.w.emit('qobj', { x: g.x, z: g.z, k: g.k, id: this.q.id }); } this.op = i; this.q.f = [...this.q.f.slice(0, this.i + 1), ...f.ops[i].f.map(x => ({ ...x, en: { x: g.x, z: g.z } }))]; this.sigue(); },
     meta() { const g = this.st.g; return { x: g.x, z: g.z, usa: g }; },
   },
   // ---- una pieza que tus golpes no rompen: tiene que partirla el gólem al fallar contra ti
@@ -147,3 +148,4 @@ function caido(g, dt, f) { const w = this.w, p = w.p; if (g.rise > 0) { g.rise -
 // aliado que pelea: busca al enemigo más cercano, le pega y te sigue
 function aliado(g, dt, f) { const w = this.w, p = w.p; g.an += dt; g.mv = 0; if (caido.call(this, g, dt, f)) return; g.cd -= dt; if (g.w > 0) { const w0 = g.w; g.w -= dt; if (g.w <= 0 && g.tg && !g.tg.dead && D(g, g.tg) < g.tg.r + 2.2 && !(g.tg.inv > 0)) { const m = g.tg; m.hp -= mobHp(w.z.lv) * .75; w.tope(m); m.fl = .12; m.awake = 1; w.emit('hit', { x: m.x, z: m.z, v: 1, crit: 0, el: 'p', id: m.id, r: m.r, a: Math.atan2(m.z - g.z, m.x - g.x), mel: 1, sk: 'cone' }); if (m.hp <= 0) w.kill(m, null); } return; }
   let m = null, bd = 10; for (const o of w.mobs) if (!o.dead && !o.hid && o.awake) { const d = D(o, g); if (d < bd) { bd = d; m = o; } } g.tg = m; if (m && D(g, p) < 13) { if (bd > m.r + 1.3) anda(w, g, null, m, 3.6, dt); else { g.a = Math.atan2(m.z - g.z, m.x - g.x); if (g.cd <= 0) { g.cd = 1.3; g.w = g.wm = .6; g.atkN = (g.atkN || 0) + 1; } } } else if (D(g, p) > 3) anda(w, g, w.ter, p, 3.8, dt); }
+fases2(FASE, { nave, anda, caido });

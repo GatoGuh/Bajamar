@@ -2,6 +2,7 @@
 import * as T from '../lib/three.module.js';
 import { hex, mix, noise } from './geo.js';
 import { PROPS, SKEL, arcoMob, mundoHueso } from './mobs.js';
+import { USA2 } from './acto2.js';
 import { EC } from './fx.js';
 import { Trails } from './trail.js';
 import { sfx } from './audio.js';
@@ -42,7 +43,7 @@ Object.assign(PROPS, {
 });
 // piezas que puede necesitar cada enemigo: se construyen al entrar en la zona para que no haya tirón
 const EL = { p: 'fx_roca', f: 'fx_brasa', c: 'fx_hielo', l: 'fx_astro' };
-const USA = { arponero: ['fx_horca'], lancera: ['fx_lanza'], medusa: ['fx_alma'], rapero: ['fx_pluma', 'fx_hielo'], ascuero: ['fx_canto', 'fx_brasa'], coralino: ['fx_roca'], coloso: ['fx_roca'], geodo: ['fx_astro'], basalto: ['fx_brasa'], errante: ['fx_astro'], almirante: ['fx_grillete', 'fx_eslabon', 'fx_garfio', 'fx_roca'], cangreja: ['fx_sal'], serafin: ['fx_brasa', 'fx_roca'], rape: ['fx_moneda', 'fx_hielo'], leviatan: ['fx_astro', 'fx_roca'] };
+const USA = { ...USA2, arponero: ['fx_horca'], lancera: ['fx_lanza'], medusa: ['fx_alma'], rapero: ['fx_pluma', 'fx_hielo'], ascuero: ['fx_canto', 'fx_brasa'], coralino: ['fx_roca'], coloso: ['fx_roca'], geodo: ['fx_astro'], basalto: ['fx_brasa'], errante: ['fx_astro'], almirante: ['fx_grillete', 'fx_eslabon', 'fx_garfio', 'fx_roca'], cangreja: ['fx_sal'], serafin: ['fx_brasa', 'fx_roca'], rape: ['fx_moneda', 'fx_hielo'], leviatan: ['fx_astro', 'fx_roca'] };
 export const piezas = k => USA[k] || [];
 // material con el que responde el suelo a cada uno
 const brote = (k, e) => k === 'cangreja' ? 'fx_sal' : EL[e] || 'fx_roca';
@@ -51,7 +52,7 @@ const ORO = [1, .70, .26], TOR = [.50, .72, 1], VIO = [.52, .40, 1], _x = new T.
 // plumas de un ala: x e y de la raíz, ángulo, largo, ancho y fila (0 remeras, 1 cobertoras)
 const PLU = [...Array(8)].map((_, i) => { const v = i / 7; return [.92 - .10 * v, .78 - .04 * i, 1.32 - 1.30 * v, 1.75 - .42 * v * v, 1.05, 0]; }).concat([...Array(5)].map((_, i) => { const v = i / 4; return [.74 - .60 * v, .52 - .36 * v, -.16 - .50 * v, 1.18 - .42 * v, 1.0, 0]; }), [...Array(7)].map((_, i) => { const v = i / 6; return [.95 - .85 * v, .84 - .56 * v, .95 - 1.25 * v, .72 - .14 * v, .92, 1]; }));
 const ACERO = [.62, .66, .68], HUESO = [.62, .5, .38];
-const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], cangrejo: [.6, .5, .42], cangreja: [.7, .66, .6], calcinado: [1, .36, .08], encerado: [.95, .62, .24], delator: ACERO };
+const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], cangrejo: [.6, .5, .42], cangreja: [.7, .66, .6], calcinado: [1, .36, .08], encerado: [.95, .62, .24], delator: ACERO, pujador: ACERO, salado: [.8, .86, .88], salado_: [.6, .34, .26] };
 
 export class Ataques {
   constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; this.j = []; this.al = []; }
@@ -124,7 +125,7 @@ export class Ataques {
   pon(k, x, y, z, ry, rx, rz, sx, sy = sx, sz = sx) { M.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz)); this.R.I(k).add(M, O, O); }
   // proyectil enemigo; devuelve true si lo ha dibujado
   vuela(q, dt, t) {
-    const R = this.R, F = R.fx, A = F.ad, k = q.src?.k, m = FOE[k], c = Math.cos(q.a), s = Math.sin(q.a), y = .95, an = dt > .001; if (!q.foe) return 0;
+    const R = this.R, F = R.fx, A = F.ad, k = q.src?.k, m = FOE[k], c = Math.cos(q.a), s = Math.sin(q.a), y = .95, an = dt > .001; if (!q.foe) return 0; if (q.gar) { this.pon('fx_gancho', q.x, y + .1, q.z, H - q.a, 0, t * 7, 1.35); if (q.src && !q.src.dead) R.soga(q.src, q.x - c * .2, y + .1, q.z - s * .2); return 1; }
     if (k === 'arponero' || k === 'lancera') { const u = Math.min(1, q.life / 1.5); this.pon(m, q.x, y + .35 * Math.sin(u * 3.1) - .1, q.z, H - q.a, 0, t * 9, 1.12); F.no.add(q.x - c * 1.25, y + .1, q.z - s * 1.25, 1, .2, 1, 2, .8, .76, .68, .3, c * 2, s * 2); if (an && R1() < .5) F.s({ x: q.x - c, y, z: q.z - s, vx: c * 2, vz: s * 2, vy: .3, g: 3, L: .5, s0: .09, s1: .06, ty: 31, no: 1, c: k === 'lancera' ? [1, .8, .4] : [.78, .6, .26], vr: 9 }); return 1; }
     if (k === 'rape') { this.pon(m, q.x, y, q.z, t * 13 + q.id, 0, .35, 1.05); A.add(q.x, y, q.z, 1.7, 1.7, 0, 0, ...EC.c, .34); if (an) { F.s({ x: q.x, y: y + (R1() - .5) * .3, z: q.z, vx: q.vx * .15, vz: q.vz * .15, vy: .5, L: .45, s0: .7, s1: .2, ty: 20, c: [.1, .34, .72], a: .42 }); if (R1() < .4) F.s({ x: q.x, y, z: q.z, vx: (R1() - .5) * 2, vz: (R1() - .5) * 2, vy: 1, g: 5, L: .5, s0: .22, s1: .1, ty: 25, no: 1, c: [.75, .92, 1], r: R1() * 6 }); } return 1; }
     if (k === 'medusa') { const b = .12 * Math.sin(t * 9 + q.id); this.pon(m, q.x, y + .15 + b, q.z, H - q.a, .15, b, 1.25); if (an) for (let i = 0; i < 2; i++) F.s({ x: q.x - q.vx * dt * i * .5, y: y + .15 + b, z: q.z - q.vz * dt * i * .5, vx: q.vx * .2, vz: q.vz * .2, vy: .4, L: .5, s0: .62, s1: .15, ty: 20, c: [.12, .42, .34], a: .42 }); if (an && R1() < .2) (R.beams ||= []).push({ ax: q.x, az: q.z, bx: q.x - c + (R1() - .5), bz: q.z - s + (R1() - .5), y: y + .1, t: 0, L: .08, w: .35, c: EC.l, s: R1() * 9 }); return 1; }
