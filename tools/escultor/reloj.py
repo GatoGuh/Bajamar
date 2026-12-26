@@ -51,4 +51,4 @@ def es3(p,d):
 def es4(p,d): d=rompe(p,d,[((-1,.6,.3),1.28),((.3,-.2,1),.46)],5,.025,8);return resta(d,elip(p,(-.10,1.78,.06),(.08,.05,.07)),.03)+.006*ruido(p,12,3,4)
 estatua=Pieza('velada',Cuerpo([(-.44,-.02,-.44),(.96,1.88,.46)],.0145,1150,[es1,es2,es3,es4],tinte(4,mu=.35) if 0 else piedra('#a8a298','#4c4848',None,s=4,cl=1.45),pliegue=52),largo=.8)
 # ---- trozo de esfera: laja curva de un cuarto de vuelta entre r=1.0 y 1.9, partida por un lado
-PIEZAS=[gnomon,sol,arena,estatua]
+PIEZAS=[sol,arena]  # la aguja y la estatua velada están en marmol.py

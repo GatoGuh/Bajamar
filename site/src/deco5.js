@@ -15,7 +15,7 @@ const raya = (g, sup, u0, v0, u1, v1, w, c, n = 6) => { const b = g.p.length / 3
 const soga = (g, P, r = .03) => g.mat('#7a6442', 0, .95, 0, 2).tube(P, r, { seg: 6, sub: 4 });
 // cera que chorrea con el sello del Acreedor
 const lacron = (g, x, y, z, r) => { g.at(x, y, z, -H, R(x) * 6, 0, () => g.encaja('lacre', 0, 0, r * .1, r * 2.3, r * 2.4, r * .34, { c: sh('#8e1a10', .62), r: .3 })); };
-const farol = (g, x, y, z) => { g.mat('#2a2422', .7, .5, 0, 31); for (let i = 0; i < 4; i++) { const a = i * H + .78; g.tube([[x + Math.cos(a) * .09, y - .30, z + Math.sin(a) * .09], [x + Math.cos(a) * .11, y - .06, z + Math.sin(a) * .11], [x, y + .04, z]], .012, { seg: 4, sub: 1 }); } g.tube([[x, y, z], [x, y + .12, z]], .010, { seg: 4 }); g.encaja('losa1', x, y - .31, z, .26, .04, .26, { c: sh(HIERRO, .6) }); g.vela(x, y - .29, z, .11, .035, x + z, 1); };
+const farol = (g, x, y, z) => { g.at(x, y - .33, z, 0, 0, 0, .78, () => g.pieza('e_linterna')); g.vela(x, y - .29, z, .11, .035, x + z, 1); };
 export const DECO5 = {
   // fosa suelta del Camposanto, con la misma tierra que las del Alguacil
   fosa: (g, L) => { g.at(0, 0, 0, 0, 0, 0, .60, () => { g.pieza('tumbab', {}); g.mat('#070504', 0, 1, 0, 13).grid(6, 6, (u, v) => { const x = (u - .5) * 1.5, z = (v - .5) * 2.9; return [x, .035 + .02 * noise(x * 3, z * 3, 1), z]; }, { flip: 1 }); }); },

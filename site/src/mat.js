@@ -16,13 +16,14 @@ const VEST = { // tela y pelo lo llevan mucho menos que el metal (`te`); las gri
   abisal: 'float k=smoothstep(.42,.62,dt2.r)*smoothstep(.72,1.,dv.g)*(.55+.45*sin(uT*1.4+vO.y*6.+vO.x*4.))*te; diffuseColor.rgb*=mix(vec3(.75),vec3(.30,.36,.34),te); rg=mix(rg,.3,.6*te); gl+=vec3(.12,.85,.34)*k*1.1;',
   dorado: 'float k=smoothstep(.48,.66,dt2.r+(mp.b-.5)*.30)*te; diffuseColor.rgb=mix(diffuseColor.rgb*.85,vec3(.86,.50,.14)*(.30+mp.b*.75),k*.92); mt=mix(mt,1.,k); rg=mix(rg,.27,k);',
 };
-// atlas de 35 materiales: normal, albedo y rugosidad
+// atlas de materiales: normal, albedo y rugosidad. Hasta la 34 se repiten; desde la 35 son el detalle horneado de las esculturas (tools/escultor/horno.py), con su sitio exacto en cada pieza
+export const CAPAS = 46;
 export async function loadAtlas(base, size = 512, onp) {
-  const n = 35, d = new Uint8Array(size * size * 4 * n), cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const x = cv.getContext('2d', { willReadFrequently: true });
+  const n = CAPAS, d = new Uint8Array(size * size * 4 * n), cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const x = cv.getContext('2d', { willReadFrequently: true });
   for (let k = 0; k < n; k++) { const im = new Image(); im.src = base + 'm' + k + '.webp'; await im.decode(); x.drawImage(im, 0, 0, size * 2, size * 2); const p = x.getImageData(0, 0, size * 2, size * 2).data, W = size * 2; for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const o = (k * size * size + j * size + i) * 4, a = (j * W + i) * 4, b = ((j + size) * W + i) * 4; d[o] = p[a]; d[o + 1] = p[a + size * 4]; d[o + 2] = p[b]; d[o + 3] = p[b + size * 4]; } onp?.((k + 1) / n); }
   const t = new T.DataArrayTexture(d, size, size, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return U.arr.value = t;
 }
-const TILE = 'float tl(int i){return i==0?.34:i==1?.16:i==2?.13:i==3?.15:i==4?.26:i==5?.22:i==6?.3:i==7?.1:i==8?.15:i==9?.32:i==10?.2:i==11?.12:i==12?.11:i<14?.34:i==23?1.3:i==24?2.4:i==25?.9:i==26?1.:i==27||i==33?1.:i==28?2.:i==29?2.4:i==30?1.:i==31?.7:i==32?.6:i==34?.2:i==15?1.3:i==21?2.:2.9;}';
+const TILE = 'float tl(int i){return i>34?1.:i==0?.34:i==1?.16:i==2?.13:i==3?.15:i==4?.26:i==5?.22:i==6?.3:i==7?.1:i==8?.15:i==9?.32:i==10?.2:i==11?.12:i==12?.11:i<14?.34:i==23?1.3:i==24?2.4:i==25?.9:i==26?1.:i==27||i==33?1.:i==28?2.:i==29?2.4:i==30?1.:i==31?.7:i==32?.6:i==34?.2:i==15?1.3:i==21?2.:2.9;}';
 // movimiento de enemigos en el vértice: lo usan el dibujo y su sombra
 const GESTO = { skel: `attribute vec4 aL; attribute vec4 iA; attribute vec4 iB; precision highp sampler2D; uniform highp sampler2D uB;
 mat4 bn(int b,int f){ return transpose(mat4(texelFetch(uB,ivec2(b*3,f),0),texelFetch(uB,ivec2(b*3+1,f),0),texelFetch(uB,ivec2(b*3+2,f),0),vec4(0.,0.,0.,1.))); }
