@@ -5,6 +5,7 @@ import { PROPS, SKEL, arcoMob, mundoHueso } from './mobs.js';
 import { EC } from './fx.js';
 import { Trails } from './trail.js';
 import { sfx } from './audio.js';
+import { HABIL } from './habiles.js';
 const TAU = Math.PI * 2, H = Math.PI / 2, R1 = Math.random, _p = new T.Vector3(), _q = new T.Quaternion(), _e = new T.Euler(0, 0, 0, 'YXZ'), _s = new T.Vector3(), M = new T.Matrix4(), O = [0, 0, 0, 0];
 const BON = 5, WOO = 6, ENG = 8, RUS = 9, POL = 11, HAI = 12, SMO = 13, CLO = 2;
 
@@ -14,6 +15,7 @@ const esq = (g, x, z, h, r, dx, dz, n, sd, cf, ro) => { const P = (i, y, k) => {
 const corona = (n, h, r, col, m, ro, id, cf, rom) => g => { g.mat(col, m, ro, 0, id); esq(g, 0, 0, h, r, .06, .03, rom ? 5 : 6, 1, cf, rom); for (let i = 0; i < n; i++) { const a = i / n * TAU + .6, k = .45 + .35 * noise(i * 2.3, 1, h); esq(g, Math.cos(a) * r * .95, Math.sin(a) * r * .95, h * k, r * (.5 + .2 * k), Math.cos(a) * .42, Math.sin(a) * .42, 5, i + 2, cf, rom); } };
 Object.assign(PROPS, {
   fx_roca: corona(3, .85, .4, '#8a857c', 0, .92, RUS, (x, y, z, u, v, q) => { const k = (.3 + .75 * Math.max(0, y)) * (.7 + .6 * noise(x * 6, y * 5, z * 6)), t = y < .25 ? .55 : 1; return [q[0] * k, q[1] * k * (.9 + .1 * t), q[2] * k * t]; }, 1),
+  fx_terron: corona(4, .62, .27, '#54432f', 0, .96, RUS, (x, y, z) => { const n = noise(x * 13, y * 11, z * 13), k = .30 + .95 * n * n + .25 * Math.max(0, y); return mix([.12 * k, .078 * k, .047 * k], [.25 * k, .185 * k, .10 * k], Math.max(0, Math.min(1, (y - .3) * 3))); }, 1),
   fx_hielo: corona(5, 1, .22, '#9fd4f2', .05, .12, SMO, (x, y, z) => { const k = Math.max(0, y); return [...mix([.05, .16, .30], [.62, .88, 1], k * k), .05 + .22 * k]; }),
   fx_sal: corona(5, 1, .25, '#e8e4dc', 0, .4, SMO, (x, y, z) => { const k = Math.max(0, y); return [...mix([.42, .36, .34], [.92, .88, .84], k), 0]; }),
   fx_brasa: corona(4, 1, .27, '#2c2224', 0, .8, RUS, (x, y, z) => { const k = Math.max(0, 1 - y * 1.7), h = k * k * (.35 + .65 * noise(x * 9, y * 7, z * 9)); return [...mix([.04, .032, .034], [1, .22, .02], h), 1.15 * h]; }),
@@ -53,7 +55,7 @@ const FILO = { marmol: [.8, .62, .3], almirante: ACERO, serafin: [1, .68, .28], 
 
 export class Ataques {
   constructor(R) { this.R = R; this.tr = new Trails(R.S, 5); this.b = []; this.j = []; this.al = []; }
-  clear() { this.b.length = this.j.length = this.al.length = 0; this.tr.clear(); }
+  clear() { this.b.length = this.j.length = this.al.length = 0; this.v = []; this.lu = []; this.tl = []; this.tr.clear(); }
   // algo brota del suelo: h alto, w ancho, a hacia dónde se inclina, ti cuánto, dl retardo, L vida
   brota(k, x, z, o = {}) { if (this.b.length > 220 || Math.abs(x - this.R.cx) > 19 || Math.abs(z - this.R.cz) > 17) return; this.b.push({ k, x, z, t: -(o.dl || 0), h: 1, w: 1, a: R1() * TAU, ti: .1, L: .9, g: R1() * TAU, ...o }); }
   // estela del arma: recorre el arco que de verdad hace la mano en el esqueleto
@@ -210,7 +212,8 @@ export class Ataques {
   // brotes vivos: suben de golpe con un poco de rebote, aguantan y se hunden
   frame(dt, t) {
     const R = this.R, B = this.b; let j = 0; for (const b of B) { const t0 = b.t; b.t += dt; if (b.t > b.L) continue; B[j++] = b; if (b.t < 0) continue; if (t0 <= 0 && !b.on) { b.on = 1; b.y = R.env.hgt(b.x, b.z); if (b.fn) b.fn(b.x, b.z); } const u = Math.min(1, b.t / .1), g = 1 + 1.9 * Math.pow(u - 1, 3) + .9 * (u - 1) * (u - 1), f = Math.max(0, (b.t - b.L + .32) / .32), y = b.y - f * f * b.h * 1.05;
-      M.makeRotationY(H - b.a); _M.makeRotationX(b.ti); M.multiply(_M); _M.makeRotationY(b.g); M.multiply(_M); M.scale(_s.set(b.w, Math.max(.02, b.h * g), b.w)); M.setPosition(b.x, y, b.z); R.I(b.k).add(M, O, O); } B.length = j; this.lluvia(dt); this.alas(dt); this.tr.update(dt);
+      M.makeRotationY(H - b.a); _M.makeRotationX(b.ti); M.multiply(_M); _M.makeRotationY(b.g); M.multiply(_M); M.scale(_s.set(b.w, Math.max(.02, b.h * g), b.w)); M.setPosition(b.x, y, b.z); R.I(b.k).add(M, O, O); } B.length = j; this.lluvia(dt); this.alas(dt); this.sueltos(dt, t); this.trallas(dt); this.tr.update(dt);
   }
 }
 const _M = new T.Matrix4();
+Object.assign(Ataques.prototype, HABIL);
