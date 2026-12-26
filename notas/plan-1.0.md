@@ -16,7 +16,7 @@
 - **El Acreedor se queda en el acto IV**, con el Firmamento (25-12-2026).
 - **El acto VI (25-12-2026, apuntado, no empezado):** «completamente demencial», como el acto 6 de Path of Exile 2 o el acto 4 de Diablo 2. Su jefe tiene que sentirse como el pináculo de la campaña: visuales increíbles, enorme y con una arena que se adapte a él. Pidió que le sorprendamos: llévale propuestas (concepto del acto, jefe y arena) antes de construir.
 
-## Acto I: hecho, a falta de que lo juegue
+## Acto I: hecho y jugado (le gustan todas las misiones; «no son de triple A pero están bien»)
 | Zona | Principal | Secundaria |
 |---|---|---|
 | `a1` Camino de la Horca | El Pregonero levanta con la campanilla a los que ya has matado | Colgados: uno se levanta |
@@ -39,6 +39,17 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos bajo ataque.
 
 ## Propuestas pendientes de que Jan las apruebe
+- **Acto II (26-12-2026, enviada a Jan).** Los Recaudadores guardan aquí el último agosto del reino: el sol no se pone y todo se conserva en sal.
+  | Zona | Principal |
+  |---|---|
+  | Playa Larga | La marea sube y baja: cruzar los bancos de arena con bajamar y resistir en las peñas con pleamar |
+  | La Lonja (nueva) | Subasta de lo embargado: matar a los que pujan antes del tercer martillazo; lo que se adjudican lo usan contra ti |
+  | El Faro (nueva) | Su haz te delata: avanzar por las sombras; arriba lo giras tú y quema a los enemigos |
+  | Cementerio de Quillas | Un barco que aún flota: el oleaje mueve la cubierta y los cañones sueltos; usarlos para abrirse paso |
+  | El Almacén de Agosto (nueva) | Tinajas con el verano dentro: cada una que rompes trae calor y despierta estatuas de sal; elegir la última |
+  | La Salina | Abrir tres compuertas para deshacer la costra de sal que protege a la Reina |
+
+  Enemigos nuevos: Salado (coraza de sal que se rompe), Buzo de Embargos (te arrastra con el cabo), Pujador (se queda con un lote y lo usa).
 - **Acto VI:** falta proponerle mundo, jefe y arena (lo que pide está arriba).
 - **Reparto provisional:** II y III ganan tres zonas. V, la capital, a la que embargaron la voz; allí sigue el rey que firmó.
 - **Principales por acto,** cada una con una mecánica que no se repite. Ejemplo del I: el Alguacil no aparece hasta romper sus tres sellos, cada uno defendido de una forma.

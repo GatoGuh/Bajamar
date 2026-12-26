@@ -121,7 +121,7 @@ Cuidados: el móvil de Jan muestra el juego a unos 660×360. El cuello de botell
 Vercel publica `site/` con cada cambio en `main` y antes ejecuta `tools/pwa.mjs`, que apunta en `sw.js` la huella de cada archivo. Requisito de Jan: **jugar sin internet**; la red solo se usa para actualizar. El juego instalado se sirve siempre desde el dispositivo, baja en segundo plano solo lo que cambió y aplica la versión nueva al volver a abrirlo. No añadas recursos externos (CDN, fuentes web). Prueba: `tools/off.py`.
 
 ## Rama de trabajo
-Diezmo está en `main` desde el 24-12-2026: Jan pidió la fusión. Cada cambio en `main` actualiza su juego instalado, así que **el trabajo nuevo va en la rama `diezmo` y solo se fusiona cuando él lo diga**.
+Diezmo está en `main` desde el 24-12-2026: Jan pidió la fusión. Jan tiene instaladas las dos ramas, así que no hace falta insistirle con la fusión. Cada cambio en `main` actualiza su juego instalado, así que **el trabajo nuevo va en la rama `diezmo` y solo se fusiona cuando él lo diga**.
 
 ## Pendiente (24-12-2026, tras jugar Jan la campaña entera y un mapa del endgame)
 Su resumen: «parece más una alpha de testing que un juego completo». 
@@ -135,7 +135,7 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 
 **Jugabilidad**
 - **Aguante de los jefes: hecho en `diezmo` (25-12-2026), a falta de que Jan lo juegue.** El Alguacil duraba 14–25 s con la Montera pegada; ahora unos 48 s como mínimo con Abanico. **Por vigilar:** el Verdugo, que sigue siendo quien más muere en los jefes.
-5. **Campaña 1.0 y misiones: en marcha.** Motor de fases y acto I completo hechos en `diezmo` (24-12-2026, noche). Jan lo jugó entero el 25-12-2026: «bastante mejor que antes», salvo el jefe (arriba). Falta que diga qué piensa de las misiones antes de seguir con el acto II. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
+5. **Campaña 1.0 y misiones: en marcha.** Motor de fases y acto I completo hechos en `diezmo` (24-12-2026, noche). Jan lo jugó entero el 25-12-2026: «bastante mejor que antes», salvo el jefe (arriba). Las misiones le gustaron todas: «no son de triple A pero están bien» (26-12-2026). Sigue el acto II: la propuesta está en el plan, **a falta de que la apruebe**. **Lee `notas/plan-1.0.md`**: separa lo que Jan ha decidido de lo que falta que apruebe.
 
 - **Acto VI:** Jan quiere un final demencial con un jefe enorme y arena propia; El Acreedor se queda en el IV. Está en `notas/plan-1.0.md`; primero propuestas.
 
