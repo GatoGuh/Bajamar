@@ -43,6 +43,28 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 
 Enemigos nuevos: Salado (coraza de sal que se rompe), Estibador (garfio y soga: te engancha y te arrastra; sustituye al Buzo de Embargos), Pujador (se queda con un lote y lo usa).
 
+## Acto III: aprobado por Jan el 26-12-2026 (todo)
+Al Claustro le embargaron el cielo por partes: el viento, la sombra y la tormenta. Orden de juego y principal de cada zona. Unos 38 enemigos por zona, como en el acto II.
+| # | Zona | Aspecto | Principal por fases | Qué cambia |
+|---|---|---|---|---|
+| 1 | Escalinata Rota `a7` | Más piedra partida y tramos que faltan | Encontrar al coloso que carga un tramo de escalera; que te siga hasta el hueco; tumbarlo allí (en otro sitio se arrodilla y se recupera) | Su cuerpo es el puente. Lanza peldaños |
+| 2 | La Esquila (nueva, `n7`) | Aquí esquilan nubes: blanco, madera, balas, telares y lonas | Soltar tres velas que giran el viento de su sala; meter enemigos en los rodillos de púas con las rachas; el Maestro Esquilador, a favor del viento | El viento empuja a todos y frena o acelera proyectiles; los rodillos también te hieren |
+| 3 | Osario de Gigantes `a8` | Cerrado y ocre, con un gigante a medio montar que sostiene el techo | Llevar tres huesos a hombros (sin habilidades: cada ataque es un mazazo); el gigante se levanta y barre a tu favor; **elección:** pagarle (4 % menos de daño recibido) o dejarlo marchar (+12 % de área) | Cómo peleas al cargar. Cascotes, con polvo antes |
+| 4 | El Reloj de Sol (nueva, `n8`) | Mármol blanco y negro, oro, atardecer parado, sombras larguísimas | Tu sombra repite tus pasos y golpes 4 s después y te hiere; sellos que solo rompe ella; luchar contra ella, que usa tu primera habilidad | Tu rastro es el enemigo |
+| 5 | Los Pararrayos (nueva, `n9`) | Pizarra negra, cobre verde, lluvia y mástiles | El rayo cae en lo más alto: subir y bajar mástiles hasta llevarlo a la puerta; te marca a ti (pelo erizado, arma con chispas); el Capellán se traga los rayos con su vara: quitárselos | Decides dónde cae. Al acabar, escampa |
+| 6 | El Jardín Alto `a9` | Setos altos, rosales y el ábside, para separarlo de la Escalinata | Tres relicarios (ala, espada, aureola), solo se rompen dos; el Serafín pelea sin esos dos ataques y se le nota en el cuerpo | Eliges a qué jefe te enfrentas. Te sobrevuela y tira brasas |
+
+**Secundarias:** Centinelas en `a7` (despiertas a tres mientras las Lanceras intentan quedárselos; luchan contigo el resto de la zona; si caen, los levantas). Árbol negro en `a8` (tres cortes; las raíces tapan la herida y cierran el paso, hay que cambiar de lado; la tierra se levanta antes).
+
+**Enemigos nuevos:** Esquilador (abre unas tijeras enormes, para y cierra; por la espalda no llega), Carnero de Nube (escarba, se le hincha la lana y embiste; si choca, queda aturdido), Sombra sin Dueño (sale de la sombra de una estatua; hunde el brazo y te sale debajo levantando la losa), Hermana Embargada (su velo protege a otro enemigo), Sacristán de Cobre (alza la vara, chispea y el rayo cae donde estabas).
+
+## Clases nuevas (Jan, 26-12-2026)
+**Decidido por él:** El Moroso, y otra **de estilo paladín que mezcle hechizos de auras y cuerpo a cuerpo, y que se pueda buildear de las dos maneras**. El Moroso tiene que ser **dinámico, nunca tosco**. El Campanero queda **para más adelante**. Hay que añadir **únicos relacionados con las clases** y **ampliar un poco el árbol** para hacerles hueco. Dio autonomía, comprobándolo todo y enseñándole los progresos.
+- **El Moroso (sable), lo propuesto y aprobado:** duelista que lleva cien años a crédito; para golpes y deja el daño para luego. Juramentos *del Impago* (aplazar) y *de la Esgrima* (paradas y críticos). *Parada* (anula un golpe y contraataca), *Aplazar* (4 s sin recibir daño; luego se paga poco a poco y matar rebaja la cuenta), *Estocada a Crédito* (golpe enorme, los siguientes flojos), *Tres Firmas* (al tercer corte se abren todos), *Cambio de Acera* (cambias tu sitio por el del enemigo). Build rara: con el Candil Ciego, lo que pagas de Aplazar llama a `culpa` y aviva hechizos de fuego.
+- **Paladín:** falta diseñarlo (nombre, arma, auras, juramentos, únicos).
+- **Para más adelante, El Campanero (campana con cadena):** colocar campanas (hasta 3) y hacerlas sonar entre sí; Badajazo, Colgar Campana, Volteo, Arrebato y Toque de Difuntos; juramentos del Bronce y del Toque; build rara sin atacar nunca (Mirada del Acreedor + Manos de Levantatumbas). Es la más cara: arma, cadena y casi todas las animaciones.
+- Salidas libres en el árbol: sectores 1, 3 y 5 (`start` en `CLASSES`; hoy se usan 0, 2 y 4). Los sables no son de ninguna clase todavía.
+
 ## Secundarias aprobadas (mismas recompensas de `QUESTS`)
 | Acto | Primera | Segunda |
 |---|---|---|
