@@ -161,7 +161,8 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 10. **Dragones**, como una actividad más del endgame y no la principal (inspiración: Hypixel SkyBlock). Ojos de varios tipos que caen en contratos; altar en zona propia; los ojos que pones deciden qué dragón es más probable y, cuantos más, más duro y mejor botín; un set de armadura por dragón con aspecto coherente y bonus; armas y objetos útiles; escamas para fabricar la pieza que falte.
 11. **Jefes como objetivo final del Catastro (decidido por Jan, 25-12-2026):** cada catastro del endgame se completa venciendo a un jefe final. Falta concretar cuáles, cómo se llega a ellos y qué dan.
 12. **Por hablar con Jan más adelante (25-12-2026; no construir nada sin esa conversación):**
-    - más clases;
+    - más clases (**entran en la 1.0**, lo dijo Jan el 26-12-2026);
+    - árbol de pasivas más grande (**entra en la 1.0**, 26-12-2026);
     - jefes del endgame que no salgan en la campaña;
     - mecánicas para que el jugador personalice el contenido de sus catastros.
 13. Más actividades de endgame; paneles de inventario y habilidades sin rediseñar.

@@ -15,6 +15,7 @@
 - La campaña de 12 zonas le duró 28 minutos. Paso Hondo: «se siente bien» (25-12-2026). La dificultad nueva y el acto I: sin probar todavía.
 - **El Acreedor se queda en el acto IV**, con el Firmamento (25-12-2026).
 - **El acto VI (25-12-2026, apuntado, no empezado):** «completamente demencial», como el acto 6 de Path of Exile 2 o el acto 4 de Diablo 2. Su jefe tiene que sentirse como el pináculo de la campaña: visuales increíbles, enorme y con una arena que se adapte a él. Pidió que le sorprendamos: llévale propuestas (concepto del acto, jefe y arena) antes de construir.
+- **También entra en la 1.0 (26-12-2026):** más clases y un árbol de pasivas más grande. Solo apuntado: falta hablar con él cuáles y cuánto antes de construir.
 
 ## Acto I: hecho y jugado (le gustan todas las misiones; «no son de triple A pero están bien»)
 | Zona | Principal | Secundaria |
@@ -28,6 +29,19 @@
 
 Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar al II casi igual que antes; al añadir zonas a los demás actos hay que repartirla de nuevo.
 
+## Acto II
+**Aprobado por Jan el 26-12-2026.** Los Recaudadores guardan aquí el último agosto del reino: el sol no se pone y todo se conserva en sal.
+| Zona | Principal |
+|---|---|
+| Playa Larga | La marea sube y baja: cruzar los bancos de arena con bajamar y resistir en las peñas con pleamar |
+| La Lonja (nueva) | Subasta de lo embargado: matar a los que pujan antes del tercer martillazo; lo que se adjudican lo usan contra ti |
+| El Faro (nueva) | Su haz te delata: avanzar por las sombras; arriba lo giras tú y quema a los enemigos |
+| Cementerio de Quillas | Un barco que aún flota: el oleaje mueve la cubierta y los cañones sueltos; usarlos para abrirse paso |
+| El Almacén de Agosto (nueva) | Tinajas con el verano dentro: cada una que rompes trae calor y despierta estatuas de sal; elegir la última: bebértela da +6 % de vida máxima; devolverla al puerto, +8 % de velocidad de acción (Jan invirtió los premios propuestos) |
+| La Salina | Abrir tres compuertas para deshacer la costra de sal que protege a la Reina |
+
+Enemigos nuevos: Salado (coraza de sal que se rompe), Estibador (garfio y soga: te engancha y te arrastra; sustituye al Buzo de Embargos), Pujador (se queda con un lote y lo usa).
+
 ## Secundarias aprobadas (mismas recompensas de `QUESTS`)
 | Acto | Primera | Segunda |
 |---|---|---|
@@ -39,17 +53,6 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos bajo ataque.
 
 ## Propuestas pendientes de que Jan las apruebe
-- **Acto II (26-12-2026, escrita por Claude; Jan aún no la ha visto: enséñasela lo primero).** Los Recaudadores guardan aquí el último agosto del reino: el sol no se pone y todo se conserva en sal.
-  | Zona | Principal |
-  |---|---|
-  | Playa Larga | La marea sube y baja: cruzar los bancos de arena con bajamar y resistir en las peñas con pleamar |
-  | La Lonja (nueva) | Subasta de lo embargado: matar a los que pujan antes del tercer martillazo; lo que se adjudican lo usan contra ti |
-  | El Faro (nueva) | Su haz te delata: avanzar por las sombras; arriba lo giras tú y quema a los enemigos |
-  | Cementerio de Quillas | Un barco que aún flota: el oleaje mueve la cubierta y los cañones sueltos; usarlos para abrirse paso |
-  | El Almacén de Agosto (nueva) | Tinajas con el verano dentro: cada una que rompes trae calor y despierta estatuas de sal; elegir la última |
-  | La Salina | Abrir tres compuertas para deshacer la costra de sal que protege a la Reina |
-
-  Enemigos nuevos: Salado (coraza de sal que se rompe), Buzo de Embargos (te arrastra con el cabo), Pujador (se queda con un lote y lo usa).
 - **Acto VI:** falta proponerle mundo, jefe y arena (lo que pide está arriba).
 - **Reparto provisional:** II y III ganan tres zonas. V, la capital, a la que embargaron la voz; allí sigue el rey que firmó.
 - **Principales por acto,** cada una con una mecánica que no se repite. Ejemplo del I: el Alguacil no aparece hasta romper sus tres sellos, cada uno defendido de una forma.
@@ -72,3 +75,4 @@ Como solo se falla muriendo, los marineros no mueren: caen y hay que levantarlos
 2. Construir el acto II, zona a zona, con sus dos secundarias aprobadas.
 3. Proponerle el acto VI.
 4. Actos III a VI, de uno en uno.
+5. Más clases y árbol de pasivas ampliado (llevarle propuestas primero).
