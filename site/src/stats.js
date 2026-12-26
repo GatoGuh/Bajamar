@@ -30,11 +30,17 @@ export function compute(h) {
   C.armor = Math.round(g('armor') * P('armorP')); C.eva = Math.round(g('evasion') * P('evasionP'));
   C.evaCh = clamp(C.eva / (C.eva + 60 + h.lv * 22), 0, .6); const mx = 75 + g('resMax'); C.res = { p: 0 }; for (const [e, k] of [['f', 'resF'], ['c', 'resC'], ['l', 'resL']]) C.res[e] = Math.min(mx, g(k) + g('resAll') - Math.min(40, Math.max(0, h.lv - 12) * 1.1));
   C.taken = Math.max(.4, 1 - g('dmgRed') / 100); const crab = F.has('crabStep'); C.move = 5.6 * (crab ? 1 : P('moveP')); C.foamMax = 3 + g('foamMax'); C.presMax = 5 + g('presMax'); C.dashN = F.has('dash2') ? 2 : 1; C.dashCd = (F.has('freeDash') ? .12 : 2.6 / Math.max(.4, 1 + g('dashCd') / 100)) * (F.has('vuelo') ? 1.5 : 1);
-  C.foamDur = F.has('bosun') ? 5 : 10; C.leech = g('leech'); C.loh = g('lifeOnHit'); C.lok = g('lifeOnKill'); C.thorns = g('thorns') * (1 + h.lv * .07); C.crab = crab ? g('moveP') : 0;
+  C.foamDur = F.has('bosun') ? 5 : 10; C.leech = g('leech'); C.loh = g('lifeOnHit'); C.lok = g('lifeOnKill'); C.thorns = g('thorns') * (1 + h.lv * .07) * Math.pow(1.025, h.lv); C.crab = crab ? g('moveP') : 0;
   const ns = sockets(h.lv, F); C.sockets = ns;
+  // Veleta Rota: el elemento de tu resistencia más baja y cuánto más daño haces con él (los empatados cuentan todos)
+  if (F.has('veleta')) { const b = Math.min(C.res.f, C.res.c, C.res.l); C.vel = { e: ['f', 'c', 'l'].filter(e => C.res[e] === b), m: Math.max(0, 75 - b) * .006 }; }
   C.sk = h.bar.map(b => b && b.s ? calcSkill(b, C, ns, h) : null);
+  // Sortija de Plomo: el crítico de la primera habilidad pasa a ser la probabilidad de que un golpe no te haga nada (60 % con un 100 % de crítico)
+  C.anula = F.has('plomo') ? (C.sk.find(Boolean)?.crN || 0) * .006 : 0;
   return C;
 }
+// lo que hiere sin que golpees tú (Manos de Levantatumbas): invocaciones, cepos y charcos
+export const ajeno = s => s.tags.some(t => t === 'invocación' || t === 'trampa' || t === 'prolongado');
 export function calcSkill(b, C, ns, h) {
   const s = SK[b.s], { F, w } = C, sup = (b.sup || []).slice(0, ns).map(x => SU[x]).filter(x => x && supOk(s, x)), L = {}; for (const u of sup) for (const k in u.m || {}) L[k] = (L[k] || 0) + u.m[k];
   const g = k => (C.S[k] || 0) + (L[k] || 0), T = t => s.tags.includes(t), atk = T('ataque'), spell = T('hechizo'), dot = T('prolongado'), sum = T('invocación');
@@ -49,11 +55,12 @@ export function calcSkill(b, C, ns, h) {
   let inc = g('dmgP'); if (melee) inc += g('meleeP'); if (T('proyectil')) inc += g('projP'); if (T('área')) inc += g('areaP'); if (spell) inc += g('spellP'); if (atk) inc += g('attackP'); if (dot) inc += g('dotP'); if (sum) inc += g('summonP') + g('dmgP') * 0;
   const ele = g('eleP'), cross = F.has('crossEle') ? g('fireP') + g('coldP') + g('lightP') : 0, pe = { p: g('physP'), f: cross || g('fireP'), c: cross || g('coldP'), l: cross || g('lightP') };
   let more = s.eff * lvM; for (const u of sup) { if (u.more) more *= u.more; if (u.hitMore && !dot) more *= u.hitMore; if (u.dotMore && dot) more *= u.dotMore; if (u.brutal) more *= u.brutal; }
-  if (F.has('noCrit')) more *= 1.28; if (F.has('bloodMagic')) more *= 1.2; if (F.has('returning') && (s.k === 'proj' || s.k === 'sent')) more *= .82; if (spell && F.has('loudVoice')) more *= 1.25; if (F.has('captain')) more *= sum ? 1.4 : .6; if (F.has('furnace')) d.f *= 1.35;
-  const o = { s, sup, lv: slv, d: {}, tags: s.tags, bad };
+  const tum = F.has('tumba') ? ajeno(s) ? 1.6 : .3 : 1; more *= tum; if (F.has('bloodMagic')) more *= 1.2; if (F.has('returning') && (s.k === 'proj' || s.k === 'sent')) more *= .82; if (spell && F.has('loudVoice')) more *= 1.25; if (F.has('captain')) more *= sum ? 1.4 : .6; if (F.has('furnace')) d.f *= 1.35;
+  const o = { s, sup, tum, lv: slv, d: {}, tags: s.tags, bad };
   for (const e in d) o.d[e] = d[e] * (1 + (inc + pe[e] + (e === 'p' ? 0 : ele)) / 100) * more;
+  if (C.vel) for (const e of C.vel.e) o.d[e] *= 1 + C.vel.m;
   const fg = s.k === 'flicker' && F.has('fangStep'); if (fg) for (const k in o.d) o.d[k] *= .9;
-  o.tot = o.d.p + o.d.f + o.d.c + o.d.l; o.crit = dot || F.has('noCrit') ? 0 : clamp(((atk ? w.crit : 6) + g('critFlat')) * (1 + g('critP') / 100) * (F.has('critX2') ? 2 : 1), 0, 100); o.cm = Math.max(1.1, 1.5 + g('critMulti') / 100);
+  o.tot = o.d.p + o.d.f + o.d.c + o.d.l; o.crN = clamp(((atk ? w.crit : 6) + g('critFlat')) * (1 + g('critP') / 100) * (F.has('critX2') ? 2 : 1), 0, 100); o.crit = dot || F.has('plomo') ? 0 : o.crN; o.cm = Math.max(1.1, 1.5 + g('critMulti') / 100);
   o.spd = s.spd * aps * (1 + (g('speedP') + C.crab) / 100); const blood = F.has('bloodMagic') || g('lifeCost') > 0;
   let cost = s.cost * (1 + h.lv * .022) * (spell && F.has('loudVoice') ? 2 : 1); for (const u of sup) cost *= u.cost || 1; o.cost = blood ? 0 : cost; o.lcost = blood ? cost * .55 : 0;
   o.area = s.r ? s.r * Math.sqrt(Math.max(.3, 1 + g('areaR') / 100)) : 0; o.boom = s.boom ? s.boom * Math.sqrt(Math.max(.3, 1 + g('areaR') / 100)) : 0;
@@ -63,6 +70,11 @@ export function calcSkill(b, C, ns, h) {
   o.foamHit = g('foamHit'); o.foamCrit = g('foamCrit'); o.foamKill = g('foamKill'); o.cull = g('cull'); o.echo = L.echo || 0; o.trigger = L.trigger; o.corpse = L.corpse || 0;
   // estimación para la ficha: golpe medio × ritmo × golpes esperables
   const cr = 1 + o.crit / 100 * (o.cm - 1), rate = s.k === 'cry' ? 0 : dot ? o.max * .7 : s.k === 'summon' ? o.max * 1.1 : s.k === 'turret' ? o.max * 1.4 * suma(1 + (o.shots - 1) * .7) : s.k === 'orb' ? o.spd * s.dur / s.tick * .55 * suma(Math.max(1, o.proj * .8)) : s.k === 'sent' ? o.spd * (1 + s.fr * Math.min(2, o.proj * .2)) : s.k === 'caza' ? (s.max + (o.proj - 1) * .6) * 1.1 : s.k === 'rain' ? o.spd * o.n * .31 : s.k === 'proj' ? o.spd * suma(s.spread ? Math.max(1, o.proj * .6) : 1 + (o.proj - 1) * .5) : s.k === 'flicker' ? o.spd * (s.num + (fg ? 3 : 1)) / ((s.num + (fg ? 3 : 1)) * s.hop + s.pau * (fg ? .8 : 1)) : s.cd ? Math.min(o.spd, 1 / o.cd) : o.spd;
-  o.dps = o.tot * cr * rate * (1 + o.echo * .45); return o;
+  o.dps = o.tot * cr * rate * (1 + o.echo * .45);
+  // Candil Ciego: vida que se pierde por lanzamiento (coste en vida y Corazón de Fragua)
+  if (F.has('culpa') && spell && !sum) o.dps *= 1 + Math.min(3, .15 * ((F.has('furnace') ? 3 / Math.max(.75, o.spd) : 0) + o.lcost / Math.max(C.life, C.shield) * 100));
+  // Levantatumbas: las dolencias de tus golpes no pierden daño, ganan
+  if (tum === .3) o.dps += o.dps / .3 * 1.6 * .28 * o.ail * Math.min(1, (o.d.f > 0 ? o.burn / 100 * o.d.f / o.tot : 0) + (o.d.p > 0 ? o.bleed / 100 * o.d.p / o.tot : 0));
+  return o;
 }
 export const newHero = (cls, name) => { const c = CLASSES[cls]; return { v: 2, cls, name: name || c.n, lv: 1, xp: 0, pts: 0, tree: [TREE.findIndex(n => n.k === 9 && n.s === c.start)], asc: null, ascN: [], ascP: 0, eq: {}, inv: [], stash: [], sk: [...c.sk], sup: [...c.sup], bar: [{ s: c.sk[0], sup: [] }, { s: c.sk[1], sup: [] }, null, null], gold: 0, salts: { gris: 2 }, act: 1, done: {}, way: { a1: 1 }, qd: {}, qs: {}, met: {}, chart: null, sondas: [], stars: {}, kills: 0, deaths: 0, time: 0 }; };

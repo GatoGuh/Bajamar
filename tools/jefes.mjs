@@ -5,7 +5,7 @@ import{build}from'./bot.mjs';import{World}from'../site/src/sim.js';import*as S f
 const ENDG=process.env.CATASTRO,sima=(b,bi,t)=>[{id:'sima',b:bi,lv:tierLv(t),size:0,tier:t,mods:[],boss:b,sima:b,hpM:b==='leviatan'?1.5:1.2},tierLv(t)];
 // CATASTRO=1: los jefes del Catastro, cada uno en su rango, con builds de endgame (juramento, únicos y apoyos completos)
 const Z=ENDG?{almirante:sima('almirante','pecios',5),serafin:sima('serafin','jardin',6),cangreja:sima('cangreja','salinas',7),rape:sima('rape','cosmos',9),leviatan:sima('leviatan','fosa',12)}:{almirante:[S.ZONE.a3,7],cangreja:[S.ZONE.a6,11],serafin:[S.ZONE.a9,16],rape:[S.ZONE.a12,21]};
-const FIN={tajo:{asc:'ancla'},maremoto:{asc:'ancla',u:['lastre']},remolino:{asc:'sangre'},paso:{asc:'sangre',u:['colmillo','perla']},arpon:{asc:'ballenera',u:['aguja']},abanico:{asc:'tramontana'},andanada:{asc:'ballenera'},sentencia:{asc:'tramontana'},haz:{asc:'lampara'},bengala:{asc:'lampara'},nova:{asc:'lampara',u:['faro']},cardumen:{asc:'coro'},pararrayos:{asc:'lampara'}};
+const FIN={tajo:{asc:'ancla'},maremoto:{asc:'ancla'},remolino:{asc:'sangre'},paso:{asc:'sangre',u:['colmillo','perla']},arpon:{asc:'ballenera',u:['aguja']},abanico:{asc:'tramontana'},andanada:{asc:'ballenera'},sentencia:{asc:'tramontana'},haz:{asc:'lampara'},bengala:{asc:'lampara'},nova:{asc:'lampara'},cardumen:{asc:'coro'},pararrayos:{asc:'lampara'}};
 const J=(process.argv[2]||Object.keys(Z).join()).split(','),Q=process.argv[3]?.split(','),N=+process.env.N||3,W={rompe:['anchor','plate'],arpon:['harpoon','scale'],farera:['lantern','veil']};
 const md=a=>[...a].sort((x,y)=>x-y)[a.length>>1],R=Object.fromEntries(J.map(j=>[j,[]]));
 if(ENDG)console.log('(jefes del Catastro)');console.log('habilidad'.padEnd(20)+J.map(j=>j.padStart(10)).join(''));
