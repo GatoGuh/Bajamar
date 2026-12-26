@@ -26,7 +26,7 @@ class Game {
   store(now) { save(this.st, now); } replace(s) { this.st = s; this.h = null; this.pg = 0; save(s, 1); this.title('sel'); }
   changed(eq) { if (!this.h || !this.w) return; this.w.recalc(); this.R.turn = undefined; if (eq) this.R.hero.equip(this.h.eq); this.store(); this.skillHud(); }
   // qué se ve detrás de los paneles
-  view() { const u = this.ui, close = u.tab === 'eq', any = u.tab || !$('#modal').hidden; this.pause = !!any || this.menu; this.R.mode = close ? 'inv' : this.talk && any && !u.tab ? 'talk' : 'game'; this.vo = { off: 1.2, dist: 5.0, focus: .98 }; this.hide = u.tab && !close; if (this.talk && !any) this.talk = null; if (this.w) this.w.talk = this.talk; $('#hud').classList.toggle('talk', !!this.talk && !!any); }
+  view() { const u = this.ui, close = u.tab === 'eq', any = u.tab || !$('#modal').hidden; this.pause = !!any || this.menu; this.R.mode = close ? 'inv' : this.talk && any && !u.tab ? 'talk' : 'game'; { const e = close && $('.eq')?.getBoundingClientRect(); this.vo = { off: e?.width ? (innerWidth / 2 - e.left - e.width / 2) / innerHeight * 2.62 : 1.2, dist: 5.0, focus: .98 }; } this.hide = u.tab && !close; if (this.talk && !any) this.talk = null; if (this.w) this.w.talk = this.talk; $('#hud').classList.toggle('talk', !!this.talk && !!any); }
   // ---------- menús ----------
   // fase: title (plano general) -> sel (personajes junto al fuego) -> cls (elegir clase)
   title(phase) {

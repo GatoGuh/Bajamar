@@ -2,9 +2,10 @@
 
 ARPG 3D para móvil de Jan (GitHub: GatoGuh), fantasía oscura inspirada en Path of Exile 1/2 y Diablo 2, pero **original, no un clon**. Lee esto entero antes de tocar nada; no hace falta la conversación anterior.
 
-## Por dónde seguir (26-12-2026, tarde)
-- **Hecho y subido a `diezmo`, a falta de que Jan lo juegue:** acto II entero (6 zonas), pelo, cejas y barba de los héroes, efectos de todas las habilidades y sonidos. Lo primero es preguntarle qué tal.
-- **Sin confirmar por Jan:** cómo suenan los efectos (nadie los ha oído: se comprobaron por nivel y espectro), si va fluido en su Oppo (los enemigos nuevos gastan unos 11.000 triángulos cada uno, casi el doble que los viejos) y la dificultad del acto II (medida solo con el bot).
+## Por dónde seguir (26-12-2026, noche)
+- **Hecho y subido a `diezmo`, a falta de que Jan lo juegue:** acto II entero (6 zonas), pelo, efectos de habilidades y sonidos; y la segunda tanda del día: armaduras nuevas, luz, escenas en los centros de los actos III y IV, los nueve enemigos antiguos y los paneles. Lo primero es preguntarle qué tal.
+- **Sin confirmar por Jan:** cómo suenan los efectos (nadie los ha oído), si va fluido en su Oppo (un héroe equipado gasta ahora 59–133 mil triángulos, antes 56–109; enemigos nuevos, 5–11 mil) y la dificultad del acto II (medida solo con el bot).
+- **Queda con modelo antiguo:** el Leviatán.
 - **Siguiente:** propuesta del acto III (`notas/plan-1.0.md`), y hablar con él de más clases y del árbol grande. No construyas nada de eso sin que lo apruebe.
 - `main` va por detrás y aún tiene el fallo de la vida `NaN` al empezar un personaje.
 - Al clonar, trae la rama: `git clone -b diezmo https://github.com/GatoGuh/Bajamar.git /home/claude/bajamar`. Antes de cada commit, `node tools/pwa.mjs`. La caché de esculturas de `/tmp/escultor` no se guarda: si hay que esculpir, toca hornear todo una vez.
@@ -64,6 +65,7 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **El Acreedor (`MODEL.rape`):** cobrador alto con esqueleto, balanza por yugo (monedas a un lado, un alma ardiendo al otro), tres coronas apiladas de los reyes que pagaron, máscara de oro partida y manto de contratos. Los gestos de cada patrón están en `SKEL.rape.casts`.
 - **Pantalla discreta** por defecto (`opt.num` 0): sin números, nombres ni barras; el HUD se atenúa en calma (`#hud.calma`) y en pelea se quita lo que no sirve para pelear.
 - **Efectos de materia, no de geometría:** `fuego`, `hielo`, `rayo`, `tierra`, `dust` y `chunks` en fx.js. Evita anillos y formas limpias.
+- **Paneles (26-12-2026):** lo que se lee va en pergamino; lo que se guarda, en bandejas de roble herrado con cuero (`.bolsa`, texto crema). Casillas con marco por rareza (`s0`–`s3`), cabecera grabada (`cab0`–`cab3`) y engarces, todo de `tools/panelart.py`. Se miran con `tools/paneles.py salida.jpg eq,item,sk,sup,tr,as,mi,ra,ca,cf,yq,fil clase` (`ESP=5000` espera a los iconos). Tras tocar estilos comunes, pasa `touch2.py`: no debe decir TAPADO.
 - **Interfaz:** hojas de pergamino con tinta, capitulares rojas, lacre para lo principal y cuero cosido para lo secundario; HUD de hierro: vida y Voluntad son dos ampollas colgadas de una balanza, una agarrada por una mano de hueso y otra por un guantelete; se esculpen con el constructor del juego (`tools/consola.js`, se lanza con `consola.py`) y el líquido se dibuja en `orb` (main.js). Textos sobre pergamino siempre en tinta (`--ti`, `--ti2`, `--rub`), nunca en crema.
 
 ## Estructura
@@ -93,6 +95,9 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 | `mision2.js`, `acto2.js` | Acto II: reglas de sus fases; y su aspecto y sonido (eventos en `acto2`, lo continuo en `mundo`) |
 | `deco6.js`, `mobs4.js` | Acto II: piezas de la Lonja, el Faro y el Almacén, y las de sus misiones; Salado (`salado_` es sin costra), Estibador, Pujador y marineros |
 | `pelo.js` | Cráneo, cara, melena, barba, cejas y ojos de héroes y gente (`RASGO` en hero.js, uno por clase) |
+| `armadura.js` | Todas las armaduras de los héroes (`armar(K)`): placas con relieve (`chapa`), launas, escamas, telas con sus propios pesos (`pano`), únicos con pieza propia y vestigios que crecen del canto (`crece`). **Manda sobre `PC`, `UQ` y `PAL` de hero.js**, que ya solo sirven para lo que aquí falte |
+| `deco7.js` | Escenas bajas (`v_…`) de los centros vacíos de los actos III y IV |
+| `mobs5.js` | Cabezas esculpidas y ropa de Colgado, Labriego, Centinela, Lancera, Encerado, Calcinado, Rezador, Escribano y Alguacil |
 | `habiles.js` | Lo visual de las habilidades del héroe, cada una con su materia (se mezcla en `Ataques`) |
 | `mar.js` | Oleaje de la playa, compartido por agua, arena y piedra (`OLA`): `ola` da la fase de la ola, `alza` el vaivén y `sube` lo que trepa por la arena. `Mar` corta cada roca a ras de agua y hornea un mapa (r distancia a la roca, g cuánto da al mar abierto, b franja que barre la ola, a si llega el mar); también lanza las salpicaduras |
 | `mat.js`, `geo.js` | Material común y constructor de geometría. Brillo -1/-2/-3 = lava/estrellas/oro |
@@ -118,6 +123,8 @@ Hace cien años el rey compró un siglo sin muerte. Ha vencido el plazo y los Re
 - **Arenas de jefe (`arenas.js`):** cada bioma con jefe de campaña tiene su lista de piezas con coordenadas desde el centro de la sala (-z es el fondo). `c` es el choque (círculo o tramo), `b: 1` lo hace bajo (los disparos pasan por encima), `f: 1` marca la pieza principal, que se adelanta si la entrada llega por detrás; las demás se quitan si estorban el paso. El centro (3 m) queda siempre libre para el portal. Entre obstáculos deja 4 m o más: la Reina mide 1,6 de radio. Se comprueban con `tools/arenas.mjs` (paso y centro), `acoso.mjs` (que el jefe te alcance) y `arenas.py salida` (capturas).
 - **Enemigo esculpido:** formas en `tools/escultor/fauna.py`, `golems.py` y `espectros.py`; se montan en `mobs3.js` con `g.pieza`. `pinta` repinta por altura, normal o ruido (sal, barro, lava en las juntas). Las hojas recortadas no se ven en enemigos: usa `hoja`. Se miran con `tools/bestiario.py enemigo,enemigo salida.jpg [columnas] [giro] [altura] [zoom] [ataque]`.
 - **Habilidad nueva:** `S(...)` en data.js, su `k` en `fire` (sim.js), `KIND` (anim.js) y la estimación de `dps` (stats.js), orden en `LEARN` (story.js) e icono: `IO` y `P` en icons.js, `K`/`P` en `tools/icons.html`, `icr.html` e `icons.py`, y el ancho de `.ico` en style.css (100 % × iconos). `python3 icons.py nuevos` añade los últimos al atlas sin repintar los demás. Lo que lanza el héroe se esculpe en `tools/escultor/armas.py` y se dibuja en `lanza`, `sentencia`, `alas` y `rayo` de ataques.js. Se mira con `tools/habil.py salida.jpg clase arma tela habilidad,apoyo zona fotogramas zoom`.
+- **Armaduras (Jan, 26-12-2026): medievales, clásicas del género, y las especiales con detalles alucinantes.** Tres familias por tres grados. Piezas esculpidas en `tools/escultor/armeria.py` (`aq_…`) y cabezas de enemigos en `rostros.py` (`mo_…`). Bordado: `tr: '!' + color` usa la capa 34 (`tools/bordado.py`). Se miran con `tools/armaduras.py` (`--atras --giro= --zoom= --alto=`; da los triángulos por pieza). `esculpe.py hornea familia` conserva lo demás de `piezas.bin`.
+- **Luz sin pegotes (Jan, 26-12-2026):** nada de círculos brillantes. Llamas con `fuego0` (render.js; dibujo 33 de fx.js) y halo con el 32; las brasas y la lava, con el material -4. `tools/luces.py salida.jpg [zonas] [solo=k,k]` recorta todo lo que brilla.
 - **Manos (Jan, 25-12-2026): nunca una bola con palos por dedos.** Se modelan enteras: palma, nudillos, falanges articuladas y pulgar. Hay tres en `tools/escultor/manos.py`: `mano` (relajada), `garra` y `agarre` (puño cerrado sobre un mango a lo largo de z). En `human` se eligen con `man: s => …` y las estampa `mano()` de `mobs3.js`. Quien lleva algo en la mano **tiene que estar agarrándolo**: míralo de cerca con el sexto dato de `bestiario.py` (hueso 8 derecha, 5 izquierda). Vale igual para héroes, personas y estatuas.
 - **Faldas y túnicas:** `toga` cuelga de la cadera y `falda` (mat.js) la aparta por fuera de las piernas, con nueve puntos por fotograma guardados tras los huesos (`BW` en mobs.js). Con `falda: 1` los muslos se recogen mientras está de pie, para que no asomen al correr. Gestos sueltos: `bestiario.py serafin:spr:0.5`.
 - **Composición de escenario:** `SCENES` en `deco.js`. `path` en `LOOK` dibuja el sendero entre salas.
@@ -156,7 +163,7 @@ Su resumen: «parece más una alpha de testing que un juego completo».
 6–8. **Pelo, efectos de habilidades y sonidos:** hechos en `diezmo` (26-12-2026), a falta de que Jan los vea y los oiga. Las cabezas se miran con `tools/caras.py salida.jpg [clases] [zoom]`; las habilidades, con `habil.py` (`ELE=f|c|l` fuerza el elemento).
 - **El Acreedor:** modelo rehecho entero (25-12-2026), a falta de la opinión de Jan.
 
-- **Arenas y enemigos (25-12-2026):** las cuatro arenas, la Reina Cangreja y los enemigos de `mobs3.js`, hechos en `diezmo` a falta de que Jan los juegue. Siguen con modelo antiguo: Colgado, Encerado, Calcinado, Rezador de Ascuas, Labriego, Escribano, Centinela y Lancera (cuerpos correctos, ropa y cabezas mejorables), El Alguacil (sombrero) y Leviatán.
+- **Arenas y enemigos (25-12-2026):** las cuatro arenas, la Reina Cangreja y los enemigos de `mobs3.js`, hechos en `diezmo` a falta de que Jan los juegue. Con modelo antiguo solo queda el Leviatán.
 - **Mar y rocas:** hecho en `diezmo` (25-12-2026), a falta de que Jan lo juegue. En calidad baja (`mino` 0) se apaga la espuma de las rocas. Se mira con `tools/mar_ver.py salida.jpg 3 .7 1.7` (zoom negativo: rocas de la arena).
 - **Entorno:** todos los decorados de los 4 actos rehechos en `diezmo` (25-12-2026), a falta de que Jan lo vea en el móvil. **Por vigilar:** la fluidez en su Oppo con las hojas recortadas y las texturas nuevas (unos 15 MB más de memoria de vídeo).
 
@@ -169,6 +176,6 @@ Su resumen: «parece más una alpha de testing que un juego completo».
     - árbol de pasivas más grande (**entra en la 1.0**, 26-12-2026);
     - jefes del endgame que no salgan en la campaña;
     - mecánicas para que el jugador personalice el contenido de sus catastros.
-13. Más actividades de endgame; paneles de inventario y habilidades sin rediseñar.
+13. Más actividades de endgame.
 
 
