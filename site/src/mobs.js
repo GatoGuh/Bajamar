@@ -9,7 +9,9 @@ const PI = Math.PI, H = PI / 2, ME = 0, LEA = 1, CLO = 2, MAIL = 3, SCA = 4, BON
 // Huesos: hips0 chest1 head2 armL3 foreL4 handL5 armR6 foreR7 handR8 thighL9 shinL10 footL11 thighR12 shinR13 footR14
 const BI = { hips: 0, chest: 1, head: 2, armL: 3, foreL: 4, handL: 5, armR: 6, foreR: 7, handR: 8, thighL: 9, shinL: 10, footL: 11, thighR: 12, shinR: 13, footR: 14 }, sk2 = (a, b, w) => [a, b, w, 20];
 // humanoide ahogado sobre el esqueleto capturado; thin: demacrado
+export const REHECHO = { f: null }; // cabezas esculpidas de mobs5.js: cambian solo lo que devuelven
 function human(g, o) {
+  if (REHECHO.f) { const f = REHECHO.f; REHECHO.f = null; o = { ...o, ...f(o) }; }
   const B = BODY[o.body || 'rompe'], J = B.j, sk = o.skin || '#5f7a78', k = o.thin ?? .8, T = B.maps.torso, cz = T.o[2], cf = o.cf || ((x, y, z, u, v, q) => { const n = noise(x * 16, y * 11, z * 16), m = mix(q, hex(o.rot || '#2f4038'), .75 * sst(.45, .7, n)); return mix(m, hex('#7a2f34'), .5 * sst(.68, .8, noise(x * 9 + 4, y * 9, z * 9))); }), L = (m, a, t, f) => rad(B, m, a, t) * f;
   const y0 = T.h0, y1 = T.h1, by = () => 0, hy = J.hips[1], cy = J.chest[1], ny = J.head[1]; const tw = (x, y, z) => y > ny - .12 ? sk2(1, 2, .6 * sst(ny - .12, ny + .02, y)) : sk2(0, 1, sst(hy - .01, cy + .16, y)), tail = (x, y, z) => y > hy - .06 ? tw(x, y, z) : sk2(0, x > 0 ? 9 : 12, .6 * sst(hy - .06, hy - .5, y) * sst(.0, .09, Math.abs(x)));
   const real = o.real; if (real) real(g, B, BN, BI);

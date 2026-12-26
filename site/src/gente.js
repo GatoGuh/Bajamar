@@ -2,6 +2,7 @@
 // el pelo, las barbas y las telas son láminas continuas, no tubos sueltos.
 import { hex, mix, noise } from './geo.js';
 import { mobs4 } from './mobs4.js';
+import { mobs5 } from './mobs5.js';
 import { craneo, cara, melena, barba, pts, frente } from './pelo.js';
 const PI = Math.PI, H = PI / 2, TAU = PI * 2, ME = 0, LEA = 1, CLO = 2, WOO = 6, SKI = 7, ENG = 8, RUS = 9, HAI = 12, SMO = 13;
 export function gente(MODEL, SKEL, { human, gs, sst }) {
@@ -61,5 +62,5 @@ export function gente(MODEL, SKEL, { human, gs, sst }) {
   M('npc7', eva(0)); M('delator', eva(1));
   const N = { walk: ['walk', 1.757], run: ['walk', 1.757], atk: [['cast', 0, .43, 1.2]], hit: ['hit'], kb: ['hit'], die: ['dC'], up: ['zu'], k: 1 };
   Object.assign(SKEL, { npc1: { ...N, body: 'arpon', idle: ['npcP'] }, npc2: { ...N, body: 'rompe', idle: ['npc'] }, npc3: { ...N, body: 'farera', idle: ['npcV'], k: .97 }, npc4: { ...N, body: 'rompe', idle: ['npc'], k: 1.06 }, npc5: { ...N, body: 'arpon', idle: ['npcM'], k: .98 }, npc6: { ...N, body: 'rompe', idle: ['npc'], run: ['runP', 2.55], k: .98 }, npc7: { ...N, body: 'rompe', idle: ['npc'], run: ['runP', 2.55], atk: [['saB', 0, .24, .53]], k: .97 }, delator: { ...N, body: 'rompe', idle: ['idS'], run: ['runP', 2.55], atk: [['saB', 0, .24, .53], ['saC', .25, .68, 1.6]], kb: ['kb'], die: ['dB', 'dC'] }, encerado: { ...N, body: 'rompe', idle: ['zi'], walk: ['zw', 1.7], run: ['zr', 2.57], atk: [['zs', .1, .72, 1.6]], kb: ['kb'], die: ['dB', 'dC'], k: 1.03 } });
-  mobs4(MODEL, SKEL, { M, tela, gorro, cuello, melena, barba, cinta, jiron, puno, falda, sst, gs });
+  mobs4(MODEL, SKEL, { M, tela, gorro, cuello, melena, barba, cinta, jiron, puno, falda, sst, gs }); mobs5(MODEL);
 }
