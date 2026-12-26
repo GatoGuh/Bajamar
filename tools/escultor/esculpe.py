@@ -1,6 +1,6 @@
 # python3 esculpe.py ver familia pieza [salida.jpg] [yaw,alt] -> lámina paso a paso. python3 esculpe.py hornea [familia] -> guarda en caché. python3 esculpe.py junta -> site/data/piezas.bin
 import sys,importlib,pickle,glob;from base import *
-FAM=['rocas','silleria','carpinteria','arboles','tumbas','varios','mar','fauna','golems','espectros','arenas','manos','errante','armas']
+FAM=['rocas','silleria','carpinteria','arboles','tumbas','varios','mar','fauna','golems','espectros','arenas','manos','errante','armas','armeria']
 def fam(f): return importlib.import_module(f).PIEZAS
 def guarda(p): O=p.hornea();O[0]['pts']=getattr(p,'pts',None);[o.update(uvf=[o['uvf'](o['P'],o['N'],np.full(len(o['P']),i)) for i in range(3)] if o.get('uvf') else None) for o in O];pickle.dump((p.n,p.kit,O),open(f'{CACHE}/{p.n}.pk','wb'));return sum(len(o['F']) for o in O)
 def une_piezas():
@@ -21,7 +21,13 @@ def une_piezas():
         while len(B)%4: B.append(0)
         X=dict(p=PT) if PT else {}
         H[n]=dict(**X,o=len(B),v=n_,i=len(ix),a=[round(float(q),4) for q in a],e=[round(float(q),4) for q in e]);B+=ps.tobytes()+uv.tobytes()+np.concatenate([nn,ax[:,None]],1).tobytes()+co.tobytes()+ma.tobytes()+ix.tobytes()
-    j=json.dumps(H,separators=(',',':')).encode();j+=b' '*((4-len(j)%4)%4);open(f'{AQUI}/../../site/data/piezas.bin','wb').write(np.uint32([len(j)]).tobytes()+j+bytes(B));print(len(H),'piezas',(len(B)+len(j))//1024,'KB')
+    # lo que ya está en piezas.bin y no se ha vuelto a hornear se conserva tal cual: no hace falta rehacer todas las familias
+    f=f'{AQUI}/../../site/data/piezas.bin';b=open(f,'rb').read();k=int(np.frombuffer(b[:4],np.uint32)[0]);V_=json.loads(b[4:4+k]);b=b[4+k:]
+    for n,q in V_.items():
+        if n in H: continue
+        while len(B)%4: B.append(0)
+        l=q['v']*(6+4+4+4+4)+q['i']*2;H[n]={**q,'o':len(B)};B+=b[q['o']:q['o']+l]
+    H=dict(sorted(H.items()));j=json.dumps(H,separators=(',',':')).encode();j+=b' '*((4-len(j)%4)%4);open(f'{AQUI}/../../site/data/piezas.bin','wb').write(np.uint32([len(j)]).tobytes()+j+bytes(B));print(len(H),'piezas',(len(B)+len(j))//1024,'KB')
 if __name__=='__main__':
     c=sys.argv[1]
     if c=='ver':
