@@ -88,3 +88,4 @@ label.op{display:flex;justify-content:space-between;align-items:center;gap:10px;
 .chico{flex:none}.tienda button{border-width:11px 9px!important;border-image-width:12px 14px!important;padding:0!important;font-size:15px}.tg{flex-wrap:nowrap;gap:3px!important}.tg button{border-width:9px 8px;border-image-width:10px 13px;padding:0;font-size:14.5px;min-height:38px}.slot:has(img[src]) .sil{display:none}.slot b{position:relative}.salt:disabled{opacity:.62}
 .tg button{flex:none;font-size:13.5px;border-left-width:7px;border-right-width:7px}.col.bolsa>*{margin-left:3px;margin-right:3px}
 .bolsa h2{white-space:nowrap;font-size:24px}.bolsa .oro{font-size:17px}.bolsa .chico{padding:0;border-left-width:8px;border-right-width:8px}
+#fps{position:absolute;right:max(8px,env(safe-area-inset-right));top:167px;font:600 12px/1 Grenze,serif;color:#efdfb8;background:rgba(10,7,5,.62);padding:3px 7px;border-radius:3px;pointer-events:none;white-space:nowrap}#fps[hidden]{display:none}

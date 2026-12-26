@@ -1,5 +1,6 @@
 // Materiales: un estándar ampliado con metal/rugosidad/brillo por vértice, desgaste, borde de luz, vestigios y animación por instancia.
 import * as T from '../lib/three.module.js';
+import { LZ, viste, clave, apunta } from './luz.js';
 export const U = { time: { value: 0 }, tex: { value: null }, arr: { value: null }, bones: { value: null }, gt: { value: null }, gb: { value: 1 }, hv: { value: new T.Vector3() }, gc: { value: new T.Vector3(1e5, 1e5, 1 / 36) }, rim: { value: new T.Color('#8fd0e8') }, env: null, lm: { value: null }, lb: { value: new T.Vector4(0, 0, 0, 0) }, lk: { value: 0 }, ci: { value: new T.Vector4(0, 0, 0, 0) }, ma: { value: 0 }, hz: { value: new T.Vector4(0, 0, 0, 0) }, hs: { value: null } };
 // luz del faro. uHz: posición (x, z), giro y fuerza; uHs: sombras ya calculadas en polares
 export const HAZ = `uniform vec4 uHz; uniform sampler2D uHs; vec3 luzHaz(vec3 q){ if(uHz.w<.01) return vec3(0.); vec2 d=q.xz-uHz.xy; float r=length(d), a=atan(d.y,d.x), e=abs(mod(a-uHz.z+3.14159,6.28318)-3.14159)*r, an=.13*r+.25; float k=smoothstep(an*1.15,an*.55,e)+.16*smoothstep(an*2.6,an*.8,e); if(k<.004) return vec3(0.); k*=mix(1.,texture2D(uHs,vec2(a/6.28318,r/120.)).r,smoothstep(4.5,1.,q.y))*smoothstep(2.6,6.,r)*smoothstep(116.,74.,r)*(1.5-.5*smoothstep(8.,46.,r)); return vec3(1.,.80,.48)*k*uHz.w; }`;
@@ -89,10 +90,13 @@ if(vF.y>0.){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.72,.95)*(.22+2.2*dot
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float fc0=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.), fr=pow(1.-fc0,3.); if(vM.z>.28){ float mg=max(gl.r,max(gl.g,gl.b))+1e-4; vec3 ho=gl*gl/mg; gl=mix(ho*.42,mix(ho,gl,.6)*1.05,smoothstep(.05,.95,fc0))*(.55+.85*dt.r); mg=max(gl.r,max(gl.g,gl.b)); gl/=1.+.30*mg; } totalEmissiveRadiance+=diffuseColor.rgb*(1.-mt*.55)*vL; totalEmissiveRadiance+=gl+uRim*fr*${heroe ? '1.55*' : ''}(${sway !== undefined ? 'mi>=0?(mi==27||mi==33?0.:.09):' : ''}${skel ? 'mi==2?.22:' : ''}mi>=14?.12:mi==5?.4:(mi==7||mi==12)?.6*clamp(dot(diffuseColor.rgb,vec3(1.6)),.06,1.):1.)*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
 ${inst ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1,.7,.7)*smoothstep(.14,0.,dt.r-vF.z)*1.6; } if(vF.w>0.){ vec3 ec=vF.w<1.5?vec3(.25,.5,1.):vec3(1.,.72,.15); totalEmissiveRadiance+=ec*fr*1.6; }' : ''}`);
+    // algún píxel suelto de los bordes sale con un valor disparatado y el resplandor lo convertía en un fogonazo verde o magenta: se acota aquí
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,24.);');
+    if (LZ.on) return viste(s, { inst, skel, heroe, hoja });
     // lo que flota en el vacío se pierde hacia el color del cielo y sin borrarse del todo: con la niebla de la zona quedaba una silueta plana de otro color
     if (sway !== undefined) { s.uniforms.uCi = U.ci; s.fragmentShader = s.fragmentShader.replace('uniform vec3 uH;', 'uniform vec3 uH; uniform vec4 uCi;').replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat vz=vF.w*uCi.w; gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uCi.rgb,vz),smoothstep(fogNear,fogFar,vFogDepth)*(1.-.4*vz));\n#endif'); }
   };
-  m.customProgramCacheKey = () => ['p', heroe ? 1 : 0, inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0, hoja ? 1 : 0, mar ? 1 : 0].join(); return m;
+  m.customProgramCacheKey = () => ['p', heroe ? 1 : 0, inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0, hoja ? 1 : 0, mar ? 1 : 0].join() + clave(); return apunta(m);
 }
 
 // sombra de lo que lleva hojas recortadas: sin esto cada ramillete proyectaría un cuadrado

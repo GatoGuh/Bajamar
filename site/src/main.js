@@ -22,7 +22,7 @@ class Game {
   // punto tocado en coordenadas de #root, o de `el` si se da. Con el rectángulo real y no con offsetLeft: los <svg> no lo tienen y el Catastro fallaba por el ancho de la barra lateral
   pt(e, el) { let x = e.clientX, y = e.clientY; if (this.rot) [x, y] = [y, innerWidth - x]; if (el) { const r = el.getBoundingClientRect(); x -= this.rot ? r.top : r.left; y -= this.rot ? innerWidth - r.right : r.top; } return [x, y]; }
   icon(it) { return this.R.icon(it, this.h?.cls || 'rompe'); }
-  applyOpt() { const o = this.st.opt; this.R.opt = o; if (this.R.qm !== o.q) this.R.setQ(o.q); setSound(!!+o.snd, +o.snd === 1); if (this.h) this.store(); }
+  applyOpt() { const o = this.st.opt; this.R.opt = o; if (!!this.lz !== !!o.luz) { this.lz = o.luz; this.R.cambiaLuz(); } $('#fps').hidden = !o.fps; if (this.R.qm !== o.q) this.R.setQ(o.q); setSound(!!+o.snd, +o.snd === 1); if (this.h) this.store(); }
   store(now) { save(this.st, now); } replace(s) { this.st = s; this.h = null; this.pg = 0; save(s, 1); this.title('sel'); }
   changed(eq) { if (!this.h || !this.w) return; this.w.recalc(); this.R.turn = undefined; if (eq) this.R.hero.equip(this.h.eq); this.store(); this.skillHud(); }
   // qué se ve detrás de los paneles
@@ -115,7 +115,7 @@ class Game {
   keys() { const k = this.kd, I2 = this.inp, o = { mx: I2.mx, mz: I2.mz, held: I2.held.map((h, i) => h || I2.tap[i] > 0), aim: I2.aim, dash: I2.dash > 0, pot: I2.pot > 0, order: [3, 2, 1, 0] }; const x = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0), y = (k.has('s') || k.has('arrowdown') ? 1 : 0) - (k.has('w') || k.has('arrowup') ? 1 : 0); if (x || y) { o.mx = x; o.mz = y; } ['1', '2', '3', '4'].forEach((n, i) => { if (k.has(n)) o.held[i] = 1; }); return o; }
   // ---------- bucle ----------
   loop(t) {
-    requestAnimationFrame(t => this.loop(t)); let dt = Math.max(0, Math.min(.05, (t - this.last) / 1000)); this.last = t; this.step(dt);
+    requestAnimationFrame(t => this.loop(t)); let dt = Math.max(0, Math.min(.05, (t - this.last) / 1000)); this.last = t; this.step(dt); if (this.st.opt.fps) { this.fn = (this.fn || 0) + 1; this.f0 ??= t; if (t - this.f0 > 700) { $('#fps').textContent = `${Math.round(this.fn * 1000 / (t - this.f0))} fps · ${Math.round(this.R.scale * 100)} % · ${['baja', 'media', 'alta'][this.R.tier]}`; this.fn = 0; this.f0 = t; } } else this.f0 = undefined;
     if (this.R.auto && (this.menu || !this.pause) && dt > 0) { this.ft = (this.ft ?? .016) * .96 + dt * .04; if ((this.fc = (this.fc || 0) + 1) > 90) { this.fc = 0; const f = 1 / this.ft; this.fps = f; if (f < 50 && this.R.scale > .55) { this.R.scale -= f < 32 ? .2 : .1; if (this.R.scale < .72 && this.R.tier) this.R.tier = 0; this.R.applyQ(); } else if (f > 57 && this.R.scale < 1 && !this.nup) { this.R.scale = Math.min(1, this.R.scale + .05); this.R.applyQ(); this.nup = 1; setTimeout(() => this.nup = 0, 15000); } } }
   }
   step(dt) {
