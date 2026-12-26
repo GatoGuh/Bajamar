@@ -24,9 +24,11 @@ export const apunta = m => { LZ.mats.add(m); m.addEventListener('dispose', () =>
 export function pon(on, nivel) { if (LZ.on === on && LZ.nivel === nivel) return; LZ.on = on; LZ.nivel = nivel; for (const m of LZ.mats) m.needsUpdate = true; }
 export const refleja = t => { for (const m of LZ.mats) if (m.envMap !== t) m.envMap = t; };
 const NUBE = 'float nube(vec2 p,float t){ return smoothstep(.27,.47,textureLod(uD,p*.0135+t*vec2(.0030,.0018),2.).r*.8+textureLod(uD,p*.031-t*vec2(.0012,.0026),2.).r*.2); }';
+// Los datos se dan siempre, también con la luz apagada: three guarda un solo juego por material, y si se preparó sin ellos, al volver a encenderla se quedaban los de la zona anterior
+export const datos = s => Object.assign(s.uniforms, { uLI: LZ.li, uLn: LZ.ln, uLe: LZ.le, uNa: LZ.na, uNs: LZ.ns, uNk: LZ.nk, uNd: LZ.nd, uNu: LZ.nu, uPe: LZ.pe });
 // añade la luz a un material ya preparado por mat.js o por el suelo. q: suelo, hoja, heroe, skel, inst
 export function viste(s, q) {
-  const n = LZ.nivel; Object.assign(s.uniforms, { uLI: LZ.li, uLn: LZ.ln, uLe: LZ.le, uNa: LZ.na, uNs: LZ.ns, uNk: LZ.nk, uNd: LZ.nd, uNu: LZ.nu, uPe: LZ.pe });
+  const n = LZ.nivel;
   let v = s.vertexShader, f = s.fragmentShader; const pers = q.skel || q.inst || q.heroe;
   v = v.replace('#include <fog_pars_vertex>', `varying vec4 vNb; varying vec4 vLi; varying float vNu; uniform sampler2D uLI; uniform vec4 uLn,uNk; uniform float uLe,uNu,uPe; uniform vec3 uNa,uNs,uNd;${/uniform float uT;/.test(v) ? '' : ' uniform float uT;'}${/uniform vec4 uLb;/.test(v) ? '' : ' uniform vec4 uLb;'} uniform sampler2D uD; ${NUBE}`)
     .replace('#include <fog_vertex>', `vNb=vec4(0.); vLi=vec4(0.,0.,0.,1.); vNu=1.;
