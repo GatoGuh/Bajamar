@@ -33,7 +33,7 @@ export function compute(h) {
   C.foamDur = F.has('bosun') ? 5 : 10; C.leech = g('leech'); C.loh = g('lifeOnHit'); C.lok = g('lifeOnKill'); C.thorns = g('thorns') * (1 + h.lv * .07) * Math.pow(1.025, h.lv); C.crab = crab ? g('moveP') : 0;
   const ns = sockets(h.lv, F); C.sockets = ns;
   // Veleta Rota: el elemento de tu resistencia más baja y cuánto más daño haces con él (los empatados cuentan todos)
-  if (F.has('veleta')) { const b = Math.min(C.res.f, C.res.c, C.res.l); C.vel = { e: ['f', 'c', 'l'].filter(e => C.res[e] === b), m: Math.max(0, 75 - b) * .006 }; }
+  if (F.has('veleta')) { const b = Math.min(C.res.f, C.res.c, C.res.l); C.vel = { e: ['f', 'c', 'l'].filter(e => C.res[e] === b), m: Math.max(0, 75 - b) * .008 }; }
   C.sk = h.bar.map(b => b && b.s ? calcSkill(b, C, ns, h) : null);
   // Sortija de Plomo: el crítico de la primera habilidad pasa a ser la probabilidad de que un golpe no te haga nada (60 % con un 100 % de crítico)
   C.anula = F.has('plomo') ? (C.sk.find(Boolean)?.crN || 0) * .006 : 0;
