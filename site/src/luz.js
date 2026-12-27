@@ -5,8 +5,7 @@
 import * as T from '../lib/three.module.js';
 import { hex } from './geo.js';
 const sst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-// zonas que ya la tienen y lo que cambia en cada una sobre su LOOK
-export const ZONAS = ['a7', 'a3'];
+// lo que cambia en cada bioma sobre su LOOK; lo que no se diga sale de `luzDe`
 // pe: cuánta luz de cielo de más reciben los personajes, para que se lean
 // lo: cuánto queda de la luz horneada de velas y lámparas
 // na/ns: bruma del lado del cielo y del lado del sol. nk: densidad por altura, metros en que se deshace, dónde empieza, densidad por distancia
@@ -16,7 +15,37 @@ export const LUZ = {
     na: [.44, .36, .66], ns: [1.0, .62, .44], nk: [.012, 2.6, 15, .008], nb: .62, pe: 1.45, reb: 1.3, tr: 1.1, con: .15, va: [.80, .52, .72], rayos: .10, cielo: { ce: [.30, .36, .85], ho: [1.0, .62, .55], su: [.30, .26, .20], sol: [9, 5.4, 2.8] } },
   camposanto: { so: [7, 9.5, -8], sun: '#cddcf4', si: 6.6, hemi: ['#7696b0', '#3c3e3a'], hi: 2.5, re: .4, li: 9, lo: .55, ex: 1.3, gr: [.90, 1.0, 1.10], al: [1, 1, .99], sat: 1.12, vi: .85,
     na: [.036, .074, .096], ns: [.17, .27, .33], nk: [.075, 1.3, 12.5, .010], nb: .55, pe: 2.4, reb: 1.2, tr: .8, con: .20, va: [.02, .03, .05], rayos: 0, cielo: { ce: [.06, .11, .20], ho: [.13, .20, .26], su: [.03, .03, .03], sol: [2.8, 3.4, 4.2] } },
+  // ---- acto I: mañana fría que se va calentando, siempre con sombra azul para que el oro no lo tiña todo ----
+  paramo: { sat: 1.0, sun: '#ffdfb8', si: 7.8, hemi: ['#8fa8e0', '#5c5048'], hi: 2.0, ex: 1.18, gr: [.97, .99, 1.04], na: [.25, .28, .40], ns: [.82, .55, .34], nk: [.022, 2.2, 14, .009], nb: .6, rayos: 0 },
+  portazgo: { sun: '#f6e0b8', si: 6.6, hemi: ['#86acd2', '#4a4a44'], hi: 2.2, ex: 1.12, gr: [.94, 1, 1.05], na: [.24, .33, .42], ns: [.64, .60, .50], nk: [.030, 2.4, 14, .010], nb: .75 },
+  barbecho: { sun: '#ffdcaa', si: 8.2, hemi: ['#86a0ea', '#50443a'], hi: 2.3, ex: 1.14, gr: [.95, 1.0, 1.05], al: [1.02, 1, .96], sat: .94, na: [.30, .30, .46], ns: [.98, .66, .40], nk: [.016, 2.2, 15, .008], nb: .6, tr: 1.2 },
+  aldea: { sat: 1.02, sun: '#ffd2a4', si: 7.8, hemi: ['#8ea6dc', '#4c4848'], hi: 2.0, ex: 1.18, gr: [.99, 1.0, 1.02], na: [.17, .23, .36], ns: [.74, .54, .42], nk: [.030, 1.8, 14, .009], nb: .5, li: 6 },
+  cereria: { sat: 1.0, sun: '#ffe4c0', si: 4.8, hemi: ['#7484c8', '#40342c'], hi: 2.3, ex: 1.16, gr: [.97, .99, 1.03], na: [.055, .045, .075], ns: [.36, .20, .085], nk: [.040, 1.5, 13, .010], nb: .45, lo: .42, li: 8, pe: 1.8 },
+  // ---- acto II ----
+  cala: { reb: .55, sun: '#ffeecb', si: 4.9, hemi: ['#78bcff', '#d8b884'], hi: 1.15, ex: .96, gr: [.98, 1.0, 1.04], na: [.30, .56, .74], ns: [.72, .74, .70], nk: [.002, 2, 18, .005], nb: .5, lo: .8, pe: 1.3, tr: 1.2, vi: .7 },
+  lonja: { sun: '#ffd49a', si: 7.6, hemi: ['#86b6d6', '#5a544a'], hi: 2.2, ex: 1.14, gr: [.97, 1, 1.04], na: [.17, .26, .33], ns: [.72, .56, .38], nk: [.030, 1.8, 14, .009], nb: .6, li: 6 },
+  faro: { sat: 1.0, sun: '#a8c8f4', si: 4.8, hemi: ['#7ea0cc', '#2e3238'], hi: 2.9, ex: 1.36, gr: [.93, 1, 1.09], na: [.030, .062, .105], ns: [.10, .18, .27], nk: [.055, 1.5, 13, .010], nb: .5, lo: .8, li: 11, pe: 1.9 },
+  pecios: { sat: .98, sun: '#ffb27e', si: 8.4, hemi: ['#7694e4', '#383240'], hi: 2.2, ex: 1.2, gr: [.94, 1.0, 1.06], na: [.13, .17, .32], ns: [.80, .47, .32], nk: [.030, 1.8, 14, .009], nb: .6, li: 6 },
+  almacen: { sun: '#ffdc98', si: 7.0, hemi: ['#a4a0c4', '#6a5436'], hi: 1.8, ex: 1.02, gr: [1.0, 1, 1.0], na: [.30, .24, .24], ns: [1.0, .74, .42], nk: [.022, 2.0, 14, .008], nb: .4 },
+  salinas: { sun: '#ffe2b4', si: 4.6, hemi: ['#96ccf2', '#8a969c'], hi: 1.7, ex: .98, gr: [.98, 1, 1.03], na: [.36, .52, .66], ns: [.94, .80, .62], nk: [.014, 1.6, 15, .009], nb: .6, li: 4, vi: .75, pe: 1.3 },
+  // ---- acto III ----
+  esquila: { sun: '#ffeac0', si: 7.6, hemi: ['#a8c4ff', '#9a9478'], hi: 2.0, ex: .98, gr: [.99, 1, 1.03], na: [.52, .66, .88], ns: [1.0, .92, .76], nk: [.010, 2.2, 16, .007], nb: .65, va: [.80, .84, .92], pe: 1.3, vi: .7, li: 2 },
+  costillar: { lo: .5, sun: '#ffe0b6', si: 7.0, hemi: ['#8c88d8', '#4a3c30'], hi: 2.1, ex: 1.12, gr: [.98, .99, 1.04], na: [.11, .10, .17], ns: [.60, .41, .26], nk: [.040, 1.8, 13, .010], nb: .7 },
+  reloj: { sun: '#ffbe7a', si: 9.6, hemi: ['#8a86dc', '#8a6c5c'], hi: 1.9, ex: 1.2, gr: [.98, 1.0, 1.02], na: [.44, .28, .48], ns: [1.0, .58, .33], nk: [.010, 2.2, 16, .007], nb: .45, va: [.80, .47, .33], pe: 1.35, vi: .75, li: 3 },
+  // ---- acto IV ----
+  ceniza: { sun: '#dcdcec', si: 5.6, hemi: ['#7a90d4', '#5a2418'], hi: 2.4, ex: 1.55, na: [.075, .050, .070], ns: [.30, .13, .09], nk: [.050, 1.6, 13, .010], nb: .4, lo: .9, li: 7, pe: 1.9 },
+  fosa: { sat: 1.0, sun: '#a4d2ec', si: 4.8, hemi: ['#4e98c4', '#2c2444'], hi: 2.8, ex: 1.36, na: [.018, .052, .080], ns: [.055, .17, .22], nk: [.070, 1.5, 12.5, .011], nb: .4, lo: .8, li: 13, pe: 2.1 },
+  cosmos: { sat: .96, sun: '#f4e8ff', si: 5.2, hemi: ['#8f9cd0', '#342e46'], hi: 2.4, ex: 1.24, gr: [.98, .99, 1.04], na: [.045, .030, .115], ns: [.26, .16, .42], nk: [.016, 2.2, 15, .008], nb: 0, va: [.10, .07, .22], lo: .8, li: 8, pe: 1.8 },
+  // ---- solo en contratos ----
+  playa: { sun: '#ffd09a', si: 8.0, hemi: ['#80b2e2', '#4a4034'], hi: 2.0, ex: 1.12, na: [.15, .25, .33], ns: [.74, .55, .38], nk: [.026, 1.9, 14, .009], nb: .6 },
+  coral: { sun: '#ffd2b4', si: 5.4, hemi: ['#6cc8dc', '#5a3444'], hi: 2.2, ex: 1.2, na: [.075, .17, .23], ns: [.42, .38, .38], nk: [.040, 1.7, 13, .010], nb: .5 },
 };
+// valores de una zona: los suyos y, para lo que no diga, los de la casa. En los pueblos manda la dirección del sol de cada uno (`SOLP`)
+const BASE = { re: .35, lo: .7, ex: 1.12, gr: [1, 1, 1.02], al: [1, 1, .98], sat: 1.1, vi: .85, nk: [.03, 2, 14, .009], nb: .5, pe: 1.5, reb: 1.25, tr: 1, con: .16, va: [.03, .04, .06], rayos: 0 };
+export function luzDe(z, L0) {
+  const q = LUZ[z.b]; if (!q) return null; const Q = { ...BASE, ...q }; if (z.hub || !Q.so) Q.so = L0.so; if (z.hub) Q.nb *= .45; const h = hex(Q.hemi[0]), s = hex(Q.sun);
+  Q.cielo ||= { ce: h.map(v => v * .30 * Q.hi / 2), ho: Q.ns.map((v, i) => v * .55 + Q.na[i] * .45), su: hex(Q.hemi[1]).map(v => v * .8), sol: s.map(v => v * Q.si * .85) }; Q.li ??= L0.li ?? 6; Q.k = z.b + (z.hub ? 'p' : ''); return Q;
+}
 // estado y datos que comparten todos los materiales
 export const LZ = { on: 0, nivel: 1, mats: new Set(), li: { value: null }, ln: { value: new T.Vector4(0, 1, 1, 0) }, le: { value: 1 }, na: { value: new T.Vector3() }, ns: { value: new T.Vector3() }, nk: { value: new T.Vector4() }, nd: { value: new T.Vector3(0, 1, 0) }, nu: { value: 0 }, pe: { value: 1 } };
 export const clave = () => LZ.on ? 'L' + LZ.nivel : '';

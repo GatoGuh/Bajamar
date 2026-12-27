@@ -3,7 +3,7 @@ import * as T from '../lib/three.module.js';
 import { ligera } from './ligera.js';
 import { Sombras, SOLO_SOMBRA } from './sombras.js';
 import { U, detailTex, loadAtlas, paint, sombraViva } from './mat.js';
-import { LZ, LUZ, ZONAS, pon, refleja, entorno } from './luz.js';
+import { LZ, luzDe, pon, refleja, entorno } from './luz.js';
 import { envMap, Env, decoGeo } from './env.js';
 import { loadBodies } from './body.js';
 import { Hero, piece, heroMat, trozo } from './hero.js';
@@ -33,6 +33,7 @@ class Inst {
   silueta() { if (this.s) return this.s; const g = ligera(this.g, .045, 1), s = this.s = new T.InstancedMesh(g, this.m.material, 1); s.instanceMatrix = this.m.instanceMatrix; s.frustumCulled = false; s.castShadow = true; s.layers.set(SOLO_SOMBRA); s.customDepthMaterial = sombraViva(this.sk); s.visible = false; this.trS = g.index.count / 3; this.sc.add(s); return s; }
   flush() { this.m.count = this.n; if (this.ns) this.silueta(); if (this.s) { this.s.count = this.ns; this.s.visible = this.ns > 0; } this.m.receiveShadow = !!LZ.on; if (this.n) { this.m.instanceMatrix.needsUpdate = this.A.needsUpdate = this.B.needsUpdate = true; } this.n = this.ns = 0; }
 }
+const _na = new T.Vector3(.17, .14, .36), _ns = new T.Vector3(.46, .34, .62); // la tarde del reloj cuando por fin anochece
 const SOMB = 30000; // tope de triángulos de enemigos en la sombra
 const PV = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export class Render {
@@ -80,7 +81,7 @@ export class Render {
   }
   // luz, niebla y tono de la zona. Con «Luz nueva» encendida se mezclan los valores de LUZ sobre los de LOOK; se puede cambiar sin salir de la zona
   aspecto() {
-    const w = this.w0, Q = this.opt?.luz && ZONAS.includes(w.z.id) ? LUZ[w.z.b] : null; this.Q = Q; this.cal = 4; const L = this.L = Q ? { ...this.L0, ...Q } : this.L0; this.env.indirecta(Q); pon(Q ? 1 : 0, this.tier ? 1 : 0); this.envZ = Q ? entorno(this.R, w.z.b, Q.cielo, Q.so) : this.env0;
+    const w = this.w0, Q = this.opt?.luz ? luzDe(w.z, this.L0) : null; this.Q = Q; this.cal = 4; const L = this.L = Q ? { ...this.L0, ...Q } : this.L0; this.env.indirecta(Q); pon(Q ? 1 : 0, this.tier ? 1 : 0); this.envZ = Q ? entorno(this.R, Q.k, Q.cielo, Q.so) : this.env0;
     if (this.env.ray) this.env.ray.visible = !!Q && this.tier > 0;
     this.S.background = new T.Color(L.fog).multiplyScalar(.8); this.S.fog = new T.Fog(L.fog, L.far * .5, L.far * 1.08); this.sun.color.set(L.sun); this.sun.intensity = L.si; { const d = new T.Vector3(...(L.so || [-10, 12, -5])).normalize(), q = new T.Vector3(0, 1, 0).cross(d).normalize(); this.sd = { d, r: q, u: d.clone().cross(q) }; this.back.position.set(-d.x * 8, 5, 9); this.back.color.set(L.hemi[0]); this.back.intensity = L.re ?? .6; } this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.hemi.intensity = L.hi; this.lamp.color.set(L.lamp); U.rim.value.set(L.hemi[0]); this.dust = hex(L.dust); U.gb.value = L.gb || 1; U.ci.value.set(...(L.abyss === 'nubes' ? [.33, .27, .42, 1] : L.abyss === 'marnube' ? [0, 0, 0, 0] : L.abyss ? [.05, .03, .12, 1] : [0, 0, 0, 0])); this.mC.uniforms.gr.value.set(...(L.gr || [.82, .97, 1.12])); this.mC.uniforms.ex.value = L.ex || 1.3; this.mC.uniforms.al.value.set(...(L.al || [1, 1, 1])); this.mC.uniforms.sat.value = L.sat || 1.1; this.mC.uniforms.vi.value = L.vi || 1.05;
     if (Q) { LZ.nd.value.set(...Q.so).normalize(); LZ.nk.value.set(...Q.nk); LZ.nu.value = Q.nb; LZ.pe.value = Q.pe; this.S.background.setRGB(Q.na[0], Q.na[1], Q.na[2]); }
@@ -226,7 +227,7 @@ export class Render {
   }
   draw(S = this.S, C = this.cam) { U.lk.value = S === this.S && this.mode !== 'inv' ? 2.6 * (1 - .97 * (this.nk || 0)) * (1 + .04 * Math.sin(U.time.value * 7) + .03 * Math.sin(U.time.value * 17.3)) : 0; this.luzPinta(S === this.S && this.mode !== 'inv'); if (S === this.S && this.mode === 'game' && this.w0?.p) { C.updateMatrixWorld(); U.hv.value.set(this.w0.p.x, .9, this.w0.p.z).applyMatrix4(C.matrixWorldInverse); } else U.hv.value.set(0, 0, 0); const R = this.R, q = this.q; if (S !== this.S) U.gc.value.x = 1e5; R.setRenderTarget(this.rt); R.render(S, C); const ps = (m, t) => { q.material = m; R.setRenderTarget(t); R.render(q, this.oc); }; if (this.bloom) { this.mB.uniforms.a.value = this.rt.texture; this.mB.uniforms.d.value.set(1 / this.rt.width, 1 / this.rt.height); ps(this.mB, this.b1); for (let i = 0; i < 2; i++) { this.mG.uniforms.a.value = this.b1.texture; this.mG.uniforms.d.value.set((1 + i) / this.b1.width, 0); ps(this.mG, this.b2); this.mG.uniforms.a.value = this.b2.texture; this.mG.uniforms.d.value.set(0, (1 + i) / this.b1.height); ps(this.mG, this.b1); } } const c = this.mC.uniforms; c.a.value = this.rt.texture; c.b.value = this.b1.texture; c.k.value = this.bloom ? .9 : 0; c.hu.value = (this.hu || 0) * (this.opt?.num ? .8 : .45); this.fade = Math.min(1, this.fade + .035); c.fd.value = this.fade; ps(this.mC, null); }
   // valores de la luz nueva para lo que se va a dibujar: el menú, el retrato y los iconos se quedan con la luz de siempre
-  luzPinta(zona) { const Q = this.Q, v = LZ.ln.value; if (!zona || !Q || !LZ.on) { v.x = 0; refleja(this.env0); return; } const k = 1 - .95 * (this.nk || 0); v.set(1, Q.reb * k, Q.con, Q.tr); U.lk.value *= Q.lo; LZ.na.value.set(...Q.na).multiplyScalar(k); LZ.ns.value.set(...Q.ns).multiplyScalar(k); refleja(this.envZ); }
+  luzPinta(zona) { const Q = this.Q, v = LZ.ln.value; if (!zona || !Q || !LZ.on) { v.x = 0; refleja(this.env0); return; } const k = 1 - .95 * (this.nk || 0); v.set(1, Q.reb * k, Q.con, Q.tr); U.lk.value *= Q.lo; LZ.na.value.set(...Q.na).multiplyScalar(k); LZ.ns.value.set(...Q.ns).multiplyScalar(k); if (this.w0.z.b === 'reloj') { const f = this.hr || 0, m = f * f * (3 - 2 * f); LZ.na.value.lerp(_na, m); LZ.ns.value.lerp(_ns, m); LZ.nd.value.copy(this.sd.d); } refleja(this.envZ); }
   // luz de llama: la llama, un resplandor tenue de aire caliente y nada más; el suelo ya lo ilumina el mapa de luz
   fuego0(x, y, z, r, h, k = 1, c = [1, .56, .20]) { const A = this.fx.ad, t = U.time.value, f = 1 + .07 * Math.sin(t * 11 + x * 3) + .05 * Math.sin(t * 23 + z * 5); if (h) A.add(x, y + h * .5, z, h * .52, h * f, 33, 0, 1, .60, .18, .95, 0, x * .37, z * .21); A.add(x, y + h * .5, z + .02, r * f, r * f, 32, 0, ...c, .34 * k, 0, x * .13, z * .17); }
   // la noche del cirio: se apaga todo menos el círculo de luz, que es el farol del héroe llevado a la vela (sin luces nuevas)
