@@ -13,7 +13,7 @@ Object.assign(PROPS, {
   fx_tijera: tij(1), fx_tijera2: tij(-1),
   // tambor de cardar, tres metros a lo largo de X, con púas curvas de hierro y borra enganchada
   fx_rodillo: g => {
-    const q0 = g.q; g.q = 1; g.at(0, 0, 0, 0, 0, H, () => g.tonel([[-1.5, .285], [-.5, .30], [.5, .30], [1.5, .285]], { n: 13, aros: [-1.46, -.72, -.02, .66, 1.40], c: '#6a5038', aw: .06 })); g.q = q0;
+    g.pieza('fo_tambor', { s: [.98, .84, .84] });
     g.mat('#7d756e', .75, .4, 0, 31); for (let i = 0; i < 96; i++) { const a = i * 2.39996, x = -1.4 + 2.8 * ((i * .7548) % 1), c = Math.cos(a), s = Math.sin(a), P = (r, k) => [x, c * r - s * k, s * r + c * k]; g.tube([P(.27, 0), P(.42, .02), P(.53, .10)], [.021, .015, .002], { seg: 4, sub: 1, cap: 0 }); }
     for (let i = 0; i < 9; i++) { const a = i * 2.4, x = -1.25 + i * .31; g.at(x, Math.cos(a) * .30, Math.sin(a) * .30, a, 0, 0, () => g.pieza('vellon3', { s: [.34, .26, .34], c: sh('#f4f4f0', .42) })); } },
   // lona de vela: cuelga de la verga y embolsa hacia +z. Se escala en z según sopla

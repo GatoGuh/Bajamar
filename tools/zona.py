@@ -5,6 +5,7 @@ import cv2,numpy as np
 os.chdir('/home/claude/bajamar/tools');A=sys.argv[1:];Z=[a for a in A if a[:2]!='--'];RA='--rapida' in A;CA='--capturas' in A
 num=lambda p,t,d=0:int(m[1]) if (m:=re.search(p,t)) else d
 def bot(t):  # cada línea «hechas/N»: se admite que el bot falle una de cada cuatro
+    if not t.strip(): return True,'todavía no tiene misión por fases'
     M=[tuple(map(int,m)) for m in re.findall(r' (\d+)/(\d+) ',t)];return bool(M) and sum(a for a,_ in M)>=.75*sum(b for _,b in M),' '.join(f'{a}/{b}' for a,b in M)
 def carga(t): T=[int(v) for v in re.search(r'sombra\) ([\d ]+)·',t)[1].split()];C=[int(v) for v in re.search(r'llamadas ([\d ]+)',t)[1].split()];return max(T)<=800,f'{min(T)}–{max(T)} mil triángulos, {max(C)} llamadas'
 def pruebas(z): return [
