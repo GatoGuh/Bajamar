@@ -73,11 +73,13 @@ uniform vec3 gr,al;uniform float sat,vi;vec3 aces(vec3 x){x*=.62*ex;return clamp
     const mide = async (nom, on, off) => { on?.(); await sp(); uno(3); const v = []; for (let i = 0; i < 3; i++) { v.push(uno(8)); await sp(); } off?.(); v.sort((a, b) => a - b); L.push([nom, v[1]]); aviso(nom); };
     const sin = L => { let v; return [() => { v = vis(L); for (const [o] of v) o.visible = false; }, () => { for (const [o, x] of v) o.visible = x; }]; };
     try {
+      for (let i = 0; i < 6; i++) uno(4); // que la gráfica coja su ritmo antes de apuntar nada
       for (const [q, n] of [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]) { this.setQ(q); this.scale = [.72, 1, 1.25][this.tier]; this.resize(this.w, this.h); await mide(n); }
-      this.setQ('media'); this.scale = 1; this.resize(this.w, this.h);
-      await mide('Media sin héroe', ...sin([this.hero.root])); await mide('Media sin enemigos', ...sin(Object.values(this.inst).flatMap(i => i.s ? [i.m, i.s] : [i.m]))); await mide('Media sin decorados', ...sin(e.pools.flatMap(p => [p.m, ...p.x]))); await mide('Media sin suelo', ...sin(e.grp.children.filter(o => o.trozos)));
-      await mide('Media sin sombra', () => { this.sun.castShadow = false; }, () => { this.sun.castShadow = true; }); await mide('Media sin suavizar bordes', () => { this.mC.uniforms.aa.value = 0; }, () => { this.mC.uniforms.aa.value = 1; }); { const l0 = this.opt.luz; await mide(l0 ? 'Media con la luz antigua' : 'Media con la luz nueva', () => { this.opt.luz = l0 ? 0 : 1; this.cambiaLuz(); }, () => { this.opt.luz = l0; this.cambiaLuz(); }); } await mide('Media con la escena vacía', ...sin(this.S.children.filter(o => !o.isLight)));
-      await mide('Media al 70 % de resolución', () => { this.scale = .7; this.resize(this.w, this.h); });
+      this.setQ('media'); this.scale = Math.max(.74, Math.min(1, s0)); this.resize(this.w, this.h); await mide('Media como la juegas'); this.scale = 1; this.resize(this.w, this.h);
+      // lo que cuesta cada cosa: con y sin ella, alternando, y la mediana de las diferencias. Así no engaña que el móvil acelere o se caliente a mitad de la prueba
+      const cuesta = async (nom, on, off) => { const v = []; for (let i = 0; i < 5; i++) { uno(1); const a = uno(5); on(); uno(1); const b = uno(5); off(); v.push(a - b); await sp(); } v.sort((a, b) => a - b); L.push([nom, v[2]]); aviso(nom); };
+      await cuesta('Decorados', ...sin(e.grp.children.filter(o => !o.trozos))); await cuesta('Suelo', ...sin(e.grp.children.filter(o => o.trozos))); await cuesta('Enemigos', ...sin(Object.values(this.inst).flatMap(i => i.s ? [i.m, i.s] : [i.m]))); await cuesta('Héroe', ...sin([this.hero.root]));
+      await cuesta('Sombra', () => { this.sun.castShadow = false; }, () => { this.sun.castShadow = true; }); await cuesta('Suavizar bordes', () => { this.mC.uniforms.aa.value = 0; }, () => { this.mC.uniforms.aa.value = 1; }); await mide('Escena vacía', ...sin(this.S.children.filter(o => !o.isLight)));
     } finally { this.setQ(q0); this.scale = s0; this.resize(this.w, this.h); this.rm = null; }
     return L;
   }

@@ -48,8 +48,8 @@ export function luzDe(z, L0) {
   Q.cielo ||= { ce: h.map(v => v * .30 * Q.hi / 2), ho: Q.ns.map((v, i) => v * .55 + Q.na[i] * .45), su: hex(Q.hemi[1]).map(v => v * .8), sol: s.map(v => v * Q.si * .85) }; Q.li ??= L0.li ?? 6; Q.k = z.b + (z.hub ? 'p' : ''); return Q;
 }
 // estado y datos que comparten todos los materiales
-export const LZ = { on: 0, nivel: 1, mats: new Set(), li: { value: null }, ln: { value: new T.Vector4(0, 1, 1, 0) }, le: { value: 1 }, na: { value: new T.Vector3() }, ns: { value: new T.Vector3() }, nk: { value: new T.Vector4() }, nd: { value: new T.Vector3(0, 1, 0) }, nu: { value: 0 }, pe: { value: 1 } };
-export const clave = () => LZ.on ? 'L' + LZ.nivel : '';
+export const LZ = { on: 0, nivel: 1, corta: 1, mats: new Set(), li: { value: null }, ln: { value: new T.Vector4(0, 1, 1, 0) }, le: { value: 1 }, na: { value: new T.Vector3() }, ns: { value: new T.Vector3() }, nk: { value: new T.Vector4() }, nd: { value: new T.Vector3(0, 1, 0) }, nu: { value: 0 }, pe: { value: 1 } };
+export const clave = () => LZ.on ? 'L' + LZ.nivel + (LZ.corta ? 'c' : '') : '';
 export const apunta = m => { LZ.mats.add(m); m.addEventListener('dispose', () => LZ.mats.delete(m)); return m; };
 export function pon(on, nivel) { if (LZ.on === on && LZ.nivel === nivel) return; LZ.on = on; LZ.nivel = nivel; for (const m of LZ.mats) m.needsUpdate = true; }
 export const refleja = t => { for (const m of LZ.mats) if (m.envMap !== t) m.envMap = t; };
@@ -85,9 +85,38 @@ if(uLn.x>.5){ reflectedLight.directDiffuse+=max(0.,dot(geometryNormal,directiona
 else { getDirectionalLightInfo( directionalLights[1], directLight ); ${RD} }
 #endif\n${B.slice(i1)}`)
     .replace('#include <lights_fragment_maps>', 'if(uLn.x>.5){ irradiance=irradiance*vLi.a+vLi.rgb;' + (q.suelo ? ' irradiance*=1.-lz.a*.85;' : '') + ' } else irradiance+=getIBLIrradiance( geometryNormal );\n{ float ks=smoothstep(.62,.80,material.roughness)*(1.-smoothstep(.05,.2,metalnessFactor)); radiance+=irradiance*.16*ks; if(ks<.99) radiance+=getIBLRadiance( geometryViewDir, geometryNormal, material.roughness )*(1.-ks)*(uLn.x>.5?.25+.75*vLi.a:1.); }');
+  if (LZ.corta && !q.heroe) f = corta(f, q, tras, con);
   // el suelo: la nube ya no ensucia el color, solo tapa el sol, y el pie de las piezas oscurece sobre todo la luz del cielo
   if (q.suelo) f = f.replace(/diffuseColor\.rgb\*=mix\(1\.,smoothstep\(\.36,\.6,texture2D\(uD,p\*\.017[^;]*;/, '').replace('diffuseColor.rgb*=1.-lz.a;', 'diffuseColor.rgb*=1.-lz.a*(uLn.x>.5?.40:1.);');
   s.vertexShader = v; s.fragmentShader = f;
+}
+// La luz de three, escrita corta: la misma cuenta (GGX del sol con su sombra, cielo, indirecta y reflejo) sin lo que a esta distancia no se ve: tabla de compensación, integral del cielo en el reflejo y brillo de las luces de efectos.
+// En lo que da la espalda al sol ni se lee la sombra. El héroe sigue con la larga: en los paneles se ve de cerca y con las luces de antes
+function corta(f, q, tras, con) {
+  const pers = q.skel || q.inst, i = f.indexOf('vec3 solC=vec3(0.)'), k0 = '#include <lights_physical_fragment>', k1 = '#include <lights_fragment_end>', a = f.indexOf(k0), b = f.indexOf(k1); if (i < 0 || a < 0 || b < 0) { console.warn('corta: no encuentra su sitio'); return f; }
+  return f.slice(0, a) + `vec3 geometryNormal=normal, geometryViewDir=normalize(vViewPosition), solD=directionalLights[0].direction, solC=directionalLights[0].color*vNu;
+{ vec3 dn=max(abs(dFdx(nonPerturbedNormal)),abs(dFdy(nonPerturbedNormal))); float rf=min(max(roughnessFactor,.045)+max(max(dn.x,dn.y),dn.z),1.), nv=saturate(dot(geometryNormal,geometryViewDir)), nl=dot(geometryNormal,solD);
+ mediump vec3 dif=diffuseColor.rgb*((1.-metalnessFactor)*.31831), sp=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
+ vec4 r=rf*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float ro=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y; vec2 ab=vec2(-1.04,1.04)*ro+r.zw; mediump vec3 uno=sp*ab.x+ab.y;
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+ if(${tras ? 'true' : 'nl>0.'}){ if(receiveShadow) solC*=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowIntensity,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]); }${tras ? '' : ' else solC*=.5;'}
+#endif
+ if(nl>0.){ vec3 h=normalize(solD+geometryViewDir); float nh=saturate(dot(geometryNormal,h)), vh=saturate(dot(geometryViewDir,h)), al=rf*rf, a2=al*al, d=nh*nh*(a2-1.)+1., fz=exp2((-5.55473*vh-6.98316)*vh), v=.5/max(mix(2.*nl*nv,nl+nv,al),1e-5);
+  reflectedLight.directSpecular+=solC*nl*mix(sp,vec3(1.),fz)*(v*.31831*a2/(d*d))*(1.+sp*(1./(ab.x+ab.y)-1.)); reflectedLight.directDiffuse+=solC*dif*(nl*(1.-mix(.04,1.,fz))); }
+ // farol del héroe y destellos de los golpes: solo difusa
+ #if NUM_POINT_LIGHTS > 0
+ #pragma unroll_loop_start
+ for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) { if(pointLights[ i ].color.r+pointLights[ i ].color.b>0.){ vec3 lv=pointLights[ i ].position+vViewPosition; float d2=dot(lv,lv), c2=pointLights[ i ].distance*pointLights[ i ].distance; if(d2<c2){ float li=inversesqrt(d2), w=1.-d2*d2/(c2*c2); reflectedLight.directDiffuse+=pointLights[ i ].color*dif*(max(0.,dot(geometryNormal,lv)*li)*w*w*.96/max(pow(d2,.5*pointLights[ i ].decay),.01)${q.suelo ? '*1.' : ''}); } } }
+ #pragma unroll_loop_end
+ #endif
+ #if NUM_DIR_LIGHTS > 1
+ reflectedLight.directDiffuse+=max(0.,dot(geometryNormal,directionalLights[1].direction))*directionalLights[1].color*dif; if(uLn.x>.5){ ${tras} ${con} }
+ #endif
+ mediump vec3 cie=hemisphereLights[0].skyColor, tie=hemisphereLights[0].groundColor, he=ambientLightColor+mix(tie,cie,.5*dot(geometryNormal,hemisphereLights[0].direction)+.5), irr=he*vLi.a+vLi.rgb;${q.suelo ? ' irr*=1.-lz.a*.85;' : ''}
+ mediump float ks=smoothstep(.62,.80,rf)*(1.-smoothstep(.05,.2,metalnessFactor)); mediump vec3 ra=he*.31831+irr*.16*ks;
+ if(ks<.99) ra+=getIBLRadiance(geometryViewDir,geometryNormal,rf)*((1.-ks)*(.25+.75*vLi.a));
+ mediump float mu=1.-ab.x-ab.y; mediump vec3 fa=sp+(1.-sp)*.047619; uno+=uno*fa/(1.-mu*fa)*mu; reflectedLight.indirectDiffuse+=irr*dif*(1.-uno); reflectedLight.indirectSpecular+=ra*uno; }
+` + f.slice(b + k1.length);
 }
 // reflejos de la zona: cielo, horizonte, suelo y el sol donde está de verdad
 const EN = {}; export function entorno(R, k, c, so) {
