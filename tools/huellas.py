@@ -4,7 +4,8 @@ import sys,base64,json;sys.path.insert(0,'/home/claude/bajamar/tools')
 import shot,cv2,numpy as np
 P=20.;Y0,Y1=.35,1.4   # píxeles por metro y franja
 # nada de esto frena: hierba, flores, matas bajas, telas y restos sueltos
-BLANDO=('fx_','ha_','grass','flowers','pasto','trigo','rastrojo','brezo','aulaga','mata','hibis','weed','palm2','s_','isla','colgante','portal','bones','ember','star','glyph','cuervo','red','q_cubierta','polyp','fan','v_','sombra')
+BLANDO=('fx_','ha_','grass','flowers','pasto','trigo','rastrojo','brezo','aulaga','mata','hibis','weed','palm2','s_','isla','colgante','portal','bones','ember','star','glyph','cuervo','q_cubierta','polyp','fan','sombra')
+FINO=('farola',)   # postes de menos de 10 cm que sí frenan
 def corta(T,y,s):
     out=[]
     for t in T:
@@ -15,7 +16,7 @@ def corta(T,y,s):
             if db>=0: r.append(b)
         if len(r)>2: out.append(np.array(r))
     return out
-def planta(V,I):
+def planta(V,I,fino=0):
     T=V[I];lo,hi=T[:,:,1].min(1),T[:,:,1].max(1);T=T[(hi>Y0)&(lo<Y1)]
     if not len(T): return None
     mn=V[:,[0,2]].min(0)-.3;W=((V[:,[0,2]].max(0)+.3-mn)*P).astype(int)+2
@@ -23,7 +24,7 @@ def planta(V,I):
     M=np.zeros((W[1],W[0]),np.uint8);d=(T[:,:,1].min(1)<Y0)|(T[:,:,1].max(1)>Y1);L=list(T[~d])+corta(corta(list(T[d]),Y0,1),Y1,-1)
     for t in L: q=np.round((t[:,[0,2]]-mn)*P*16).astype(np.int32);cv2.fillConvexPoly(M,q,255,cv2.LINE_8,4);cv2.polylines(M,[q],True,255,1,cv2.LINE_8,4)
     M=cv2.morphologyEx(M,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8));C,_=cv2.findContours(M,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);F=np.zeros_like(M);cv2.drawContours(F,C,-1,255,-1)
-    return cv2.morphologyEx(F,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)),mn   # lo de menos de 10 cm (cuerdas, varas) no frena
+    return (F,mn) if fino else (cv2.morphologyEx(F,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)),mn)   # lo de menos de 10 cm (cuerdas, varas) no frena
 def cajas(p,n=0):
     r=cv2.minAreaRect(p.astype(np.float32));(c,(w,h),a)=r;w+=1;h+=1;ar=w*h
     if n>=3 or len(p)/ar>.74 or max(w,h)<.8*P: return [(c,(w,h),a,len(p))],ar
@@ -40,14 +41,14 @@ def cajas(p,n=0):
 def js(pg):
     pg.wait_for_function('window.done',timeout=90000);R={};D={}
     for k in pg.evaluate('claves'):
-        if k.startswith(BLANDO): continue
+        if k.startswith(BLANDO) or k=='red': continue
         f,i=pg.evaluate('saca',k) if 0 else pg.evaluate('k=>saca(k)',k);V=np.frombuffer(base64.b64decode(f),np.float32).reshape(-1,3);I=np.frombuffer(base64.b64decode(i),np.uint32).reshape(-1,3) if i else np.arange(len(V)).reshape(-1,3)
-        m=planta(V,I)
+        m=planta(V,I,k in FINO)
         if m is None: continue
         M,mn=m;n,L=cv2.connectedComponents(M);B=[]
         for j in range(1,n):
             z,x=np.nonzero(L==j)
-            if len(x)<.02*P*P: continue
+            if len(x)<(.004 if k in FINO else .02)*P*P: continue
             p=np.stack([x,z],1);H=0
             for c,(w,h),a,A in cajas(p)[0]:
                 c_=np.array(c)/P+mn;u=np.array([np.cos(np.radians(a)),np.sin(np.radians(a))]);q=V[:,[0,2]]-c_;e=(np.abs(q@u)<w/2/P)&(np.abs(q@np.array([-u[1],u[0]]))<h/2/P);y=float(V[e,1].max()) if e.any() else 1
