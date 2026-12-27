@@ -66,6 +66,14 @@ def js(pg):
         f('a8_despierta',"const G=__g.w.gig;__g.w.p.hueso={i:2};P().usa(G.o);__g.w.p.hueso={i:1};ir(G.x-1,G.z+6);P().usa(G.o);vivo(75)");f('a8_alza',"const G=__g.w.gig;P().st.to=99;P().salen(P().st.c,['ahogado','coralino','ahogado','rapero'],1.5,3);vivo(36);G.b=null;P().st.tb=0;vivo(20)");f('a8_barre',"vivo(9)")
         f('a8_paga',"mata();P().st.ola=9;vivo(40)");f('a8_marcha',"mata();const m=P();m.elige(m.f,1);vivo(48)");f('a8_paso',"mata();const p=__g.w.obj.find(o=>/^q_derrumbe/.test(o.k));const M=__g.w.ter.rooms.filter(r=>!r.side),r=M[M.length-2],d=Math.hypot(r.x-p.x,r.z-p.z);ir(p.x+(r.x-p.x)/d*5,p.z+(r.z-p.z)/d*5+1);vivo(3)")
         pg.evaluate("zona('a8')");f('a8_arbol',"const o=Q().st.o;ir(o.x+Math.cos(Q().st.a)*2.5,o.z+Math.sin(Q().st.a)*2.5);vivo(4)");f('a8_tala',"Q().usa(Q().st.o);vivo(70);");f('a8_raiz',"mata();Q().st.tr=0;vivo(33)");f('a8_corte',"mata();Q().st.ta=1;Q().st.pr=3.4;vivo(8)");f('a8_talado',"mata();Q().n=2;Q().st.ta=1;Q().st.pr=3.4;const o=Q().st.o;ir(o.x+Math.cos(Q().st.a)*2.5,o.z+Math.sin(Q().st.a)*2.5);vivo(10)")
+    if 'a7' in Z:
+        pg.evaluate("zona('a7')");f('a7_estatua',"const o=Q().st.L[0];ir(o.x+1.4,o.z+2.2);Q().usa(o);vivo(40)");f('a7_centinela',"mata();Q().st.L[0].pr=3.7;vivo(50)")
+        f('a7_coloso',"mata();const m=P().st.m;m.dead=0;m.hp=m.mx;m.nomuere=1;ir(m.x-2.5,m.z+4);m.awake=1;vivo(30)");f('a7_lanza',"const m=P().st.m;ir(m.x-5,m.z+4);P().st.tp=0;vivo(20)");f('a7_rodilla',"const m=P().st.m;m.hp=1;vivo(20)");f('a7_tramo',"const p=P().st.pu;ir(p.x-p.nx*4.5,p.z-p.nz*4.5+1);vivo(3)")
+        f('a7_cae',"const S=P().st,m=S.m;S.tr=0;m.inv=0;m.x=S.pie.x+2;m.z=S.pie.z-1;m.hp=1;vivo(23)");f('a7_puente',"vivo(60)")
+    if 'a9' in Z:
+        pg.evaluate("zona('a9')");f('a9_ala',"const o=P().st.L[0];ir(o.x+1.2,o.z+2.8);vivo(4)");f('a9_vuela',"mata();P().on=1;P().st.tv=0;vivo(36)");f('a9_brasas',"vivo(13)");f('a9_rompe',"const o=P().st.L[0];ir(o.x+1,o.z+2.4);P().usa(o);o.pr=3.1;vivo(8)")
+        f('a9_espada',"mata();const o=P().st.L[1];ir(o.x+1.2,o.z+2.8);vivo(4)");f('a9_aureola',"const o=P().st.L[2];ir(o.x+1.2,o.z+2.8);vivo(4)");f('a9_rosal',"const p=P().st.pu;ir(p.x-p.nx*4.5,p.z-p.nz*4.5+1);vivo(3)");f('a9_abierto',"const o=P().st.L[2];ir(o.x+1,o.z+2.4);P().usa(o);o.pr=3.1;vivo(4);const p=__g.w.obj.find(o=>/^q_rosal/.test(o.k));const M=__g.w.ter.rooms.filter(r=>!r.side),r=M[M.length-2],d=Math.hypot(r.x-p.x,r.z-p.z);ir(p.x+(r.x-p.x)/d*4.5,p.z+(r.z-p.z)/d*4.5+1);vivo(3)")
+        f('a9_jefe',"mata();const b=__g.w.bossM;ir(b.x-1,b.z+6);vivo(60)")
     while len(I)%3:I.append(I[0]*0)
     cv2.imwrite('/tmp/c.png',np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]))
 shot.run('site/index.html',None,W,Hh,js,500)

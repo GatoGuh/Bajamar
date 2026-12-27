@@ -64,7 +64,9 @@ export class World {
     const d = MOBS[k], l = this.z.lv, M = this.mod, dn = this.dn, hm = dn.el[el] * dn.hp * (1 + (M.hp || 0) / 100) * (this.z.hpM || 1), m = { id: EID++, k, d, x, z, a: rnd(TAU), r: d.r * [1, 1.18, 1.4][el], el, g, hp: 0, mx: d.hp * hm * mobHp(l) * rnd(.9, 1.1), dmg: mobDmg(l) * d.dmg * dn.dmg * [1, 1.12, 1.3][el] * (1 + (M.dmg || 0) / 100) * (this.z.dmgM || 1), spd: d.spd * (1 + (M.spd || 0) / 100) * (k === 'ahogado' ? (rnd() < .35 ? 1.2 : .62) : 1), poi: 0, kx: 0, kz: 0, cd: rnd(.3, 1.2), st: 0, w: 0, mods: [], res: Math.min(60, (l > 20 ? (l - 20) * .5 : 0) + (M.res || 0)), awake: 0, sl: 0, fz: 0, fzA: 0, sk: 0, bl: 0, bu: 0, an: rnd(9), sc: [1, 1.12, 1.35][el] };
     if (el === 2) { const ks = Object.keys(RMODS), n = l > 25 ? ri(2, 3) : 1; while (m.mods.length < n) { const q = pick(ks); if (!m.mods.includes(q)) m.mods.push(q); } if (m.mods.includes('rapido')) m.spd *= 1.45; } else if (el === 1) m.spd *= 1.15; m.hp = m.mx; if (k === 'salado') m.cor = m.mx * .42; this.mobs.push(m); return m;
   }
-  boss(k, s) { const b = BOSSES[k], l = this.z.lv, M = this.mod, m = { id: EID++, k, boss: b, d: { ...b, k: 'boss', xp: 25, arm: .15 }, x: s.x, z: s.z, a: -Math.PI / 2, r: b.r, el: 3, hp: 0, mx: b.hp * mobHp(l) * (this.z.tier ? 1.2 * Math.pow(.93, this.z.tier) : 1) * (1 + (M.hp || 0) / 100) * (this.z.hpM || 1), dmg: mobDmg(l) * b.dmg * 1.72 * (1 + (M.dmg || 0) / 100) * (this.z.dmgM || 1), spd: b.spd, cd: 1.6, st: 0, w: 0, poi: 0, kx: 0, kz: 0, mods: [], res: Math.min(60, (l > 20 ? (l - 20) * .55 : 0) + (M.res || 0)), awake: 0, sl: 0, fz: 0, fzA: 0, sk: 0, bl: 0, bu: 0, an: 0, sc: 1, pi: 0, q: [] }; m.hp = m.mx; this.mobs.push(m); this.bossM = m; }
+  boss(k, s) { const b = BOSSES[k], l = this.z.lv, M = this.mod, m = { id: EID++, k, boss: b, d: { ...b, k: 'boss', xp: 25, arm: .15 }, x: s.x, z: s.z, a: -Math.PI / 2, r: b.r, el: 3, hp: 0, mx: b.hp * mobHp(l) * (this.z.tier ? 1.2 * Math.pow(.93, this.z.tier) : 1) * (1 + (M.hp || 0) / 100) * (this.z.hpM || 1), dmg: mobDmg(l) * b.dmg * 1.72 * (1 + (M.dmg || 0) / 100) * (this.z.dmgM || 1), spd: b.spd, cd: 1.6, st: 0, w: 0, poi: 0, kx: 0, kz: 0, mods: [], res: Math.min(60, (l > 20 ? (l - 20) * .55 : 0) + (M.res || 0)), awake: 0, sl: 0, fz: 0, fzA: 0, sk: 0, bl: 0, bu: 0, an: 0, sc: 1, pi: 0, q: [] }; m.hp = m.mx; this.mobs.push(m); this.bossM = m;
+    // el Serafín, sin lo que le hayas roto en los relicarios: ni el ataque ni la pieza del cuerpo
+    if (k === 'serafin' && this.sinS?.length) { const Q = { ala: 'charge', espada: 'cleave', aureola: 'cross' }, q = this.sinS.map(x => Q[x]); m.boss = { ...b, pat: b.pat.filter(x => !q.includes(x)) }; m.mk = 'serafin_' + ['ala', 'espada', 'aureola'].filter(x => this.sinS.includes(x)).map(x => x.slice(0, 2)).join(''); } }
   // ---------- bucle ----------
   step(dt, I) {
     this.t += dt; const { p, C, ter: T } = this, F = C.F; if (p.dead) { this.world(dt); return; }
@@ -89,7 +91,7 @@ export class World {
     // acciones
     if (p.flk) this.flick(dt); else if (act) { act.t += dt; if (act.lun && act.t < act.at) { p.x += act.lun.x * dt; p.z += act.lun.z * dt; } if (!act.done && act.t >= act.at) { act.done = 1; act.sk = this.avivado(act.sk); this.fire(act.sk, act, act.m); if (act.sk.echo) this.later(.16, () => { if (!p.dead) this.fire(act.sk, act, act.m * .45); }); } if (act.t >= act.dur) p.act = null; }
     if (!p.act && !p.flk && !p.dsh && !p.leap && !stun && !this.z.hub) for (const i of I.order || [0, 1, 2, 3]) if (I.held?.[i] && (p.hueso ? this.maza(I.aim?.[i]) : this.use(i, I.aim?.[i]))) break;
-    this.world(dt); for (const m of this.mis) m.step(dt);
+    this.world(dt); for (const m of this.mis) m.step(dt); if (this.siguen && !p.dead) for (const f of this.siguen) f(dt);
     // objetos del suelo
     for (const l of this.loot) if (!l.got && l.t < this.t) { const d = D(l, p); if (d < (l.mag || 1.5)) { if (this.onTake && this.onTake(l) === false) continue; l.got = 1; } }
     if (this.loot.some(l => l.got)) this.loot = this.loot.filter(l => !l.got);
@@ -236,7 +238,7 @@ export class World {
   }
   // con Levantatumbas las dolencias se calculan sobre el golpe entero, no sobre el rebajado
   dot(o, e, dps, t, sk) { if (sk?.tum === .3) dps *= 1.6 / .3; const k = e === 'f' ? 'bu' : 'bl'; if (dps >= (o[k] || 0) || o[k + 'T'] <= 0) o[k] = dps; o[k + 'T'] = Math.max(o[k + 'T'] || 0, t); }
-  kill(o, sk) {
+  kill(o, sk) { if (o.nomuere) { o.hp = 1; return; }
     if (o.k === 'hermana') for (const m of this.mobs) if (m.vid === o.id && m.velo > 0) { m.velo = 0; this.emit('velofin', { x: m.x, z: m.z, id: m.id, r: m.r }); }
     if (o.dead) return; o.dead = 1; o.hp = 0; o.dt = 0; const p = this.p, C = this.C, F = C.F, h = this.h; this.kills++; h.kills++; p.sw++; p.swT = 3.5; { const l = Math.hypot(o.kx, o.kz), q = l > .5 ? Math.min(1.9, 6.5 / l) : 1; o.kx *= q; o.kz *= q; } this.emit('die', { x: o.x, z: o.z, r: o.r, k: o.k, el: o.el, id: o.id, fz: o.fz > 0, boss: !!o.boss, a: Math.atan2(o.kz, o.kx), v: Math.hypot(o.kx, o.kz) });
     this.heal(C.lok); if (chance((sk?.foamKill || 0) + 0)) this.foam(1); if (F.has('feast')) p.buff.feast = 4; if (F.has('bell')) { p.bell = Math.min(30, (p.buff.bell ? p.bell : 0) + 1); p.buff.bell = 4; } p.potC += (o.el ? 4 : 1) * (this.dn.xp > 2 ? 2.2 : 1); if (p.potC >= 13) { p.potC = 0; p.pot = Math.min(3, p.pot + 1); }

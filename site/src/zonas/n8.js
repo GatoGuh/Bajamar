@@ -2,7 +2,7 @@
 // Los modelos están en deco9.js (piezas) y mobs6.js (enemigos); las reglas de su misión, en mision3.js, y lo que se ve y se oye, en acto3.js.
 export default {
   id: 'n8', act: 3, tras: 'a8', b: 'reloj',
-  zona: { n: 'El Reloj de Sol', lv: 14, num: 36, size: 6, xp: .5, intro: 'Pararon la tarde para cobrarla por horas.', goal: 'Cruza el reloj hasta el Jardín Alto', rew: { pt: 1 } },
+  zona: { n: 'El Reloj de Sol', lv: 14, num: 36, size: 6, xp: .5, intro: 'Pararon la tarde para cobrarla por horas.', goal: 'Cruza el reloj hasta los Pararrayos', rew: { pt: 1 } },
   mision: { id: 'p16', n: 'La hora que falta', f: [
     { k: 'eco', num: 3, sala: 1, salas: [1, 2, 3], golpes: 2, ask: 'Golpear', reja: 4, rejaK: 'q_puertasol', sale: ['sombra', 'hermana', 'marmol'], t: 'Que tu sombra rompa los sellos: repite todo lo que haces', espera: 'Aparta, tu sombra viene detrás' },
     { k: 'duelo', sala: 4, name: 'Tu sombra', el: 2, hp: 2.3, sale2: ['sombra', 'sombra'], t: 'Acaba con tu sombra' },

@@ -1,6 +1,6 @@
 <!DOCTYPE html><body><script type=module>
 // Construye todos los decorados en todos los biomas y apunta los que fallan: python3 todas.py
-import {detailTex} from '../site/src/mat.js';import {loadPiezas} from '../site/src/piezas.js';import {loadBodies} from '../site/src/body.js';import {decoGeo,LOOK,DECO} from '../site/src/env.js';
+import {detailTex} from '../site/src/mat.js';import {loadPiezas} from '../site/src/piezas.js';import {loadBodies} from '../site/src/body.js';import {decoGeo,LOOK,DECO} from '../site/src/env.js';import '../site/src/mobs.js';
 detailTex();await loadBodies('../site/data/bodies.bin');await loadPiezas('../site/data/');const F={};let n=0;
 for(const b of ['paramo','cala','jardin','ceniza',...Object.keys(LOOK)]){if(!LOOK[b])continue;const L=LOOK[b];L.k=b;for(const k in DECO){try{const g=decoGeo(k,L,'');n++;g.computeBoundingBox();const B=g.boundingBox;if(!(B.max.y-B.min.y<60))F[k]=b+' caja '+(B.max.y-B.min.y)}catch(e){F[k]??=b+' '+e.message}}}
 window.done={n,F};

@@ -4,7 +4,10 @@
 // aspecto (LOOK), luz (LUZ), piedra (PIEDRA), hierba, cierre (CIERRE), escenas (SCENES) y enemigos: { id: { mob (MOBS), detalle, sangre, voz, usa } }
 import n8 from './n8.js';
 import n9 from './n9.js';
-export const FICHAS = [n8, n9];
+import a7 from './a7.js';
+import a9 from './a9.js';
+export const FICHAS = [n8, n9, a7, a9];
+// `vieja`: la zona ya estaba en ACT; no se coloca, solo se le cambia lo que diga `zona`
 // un campo de todas las fichas, por bioma
 export const por = c => Object.fromEntries(FICHAS.filter(f => f[c] !== undefined).map(f => [f.b, f[c]]));
 // un campo de los enemigos de todas las fichas, por enemigo
