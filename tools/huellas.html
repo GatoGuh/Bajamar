@@ -1,0 +1,6 @@
+<!DOCTYPE html><body><script type=module>
+import {detailTex} from '../site/src/mat.js';import {loadPiezas} from '../site/src/piezas.js';import {loadBodies} from '../site/src/body.js';import {decoGeo,LOOK,DECO} from '../site/src/env.js';
+detailTex();await loadBodies('../site/data/bodies.bin');await loadPiezas('../site/data/');
+const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+window.claves=Object.keys(DECO);window.saca=k=>{const L=LOOK.paramo;L.k='paramo';const g=decoGeo(k,L,'');const p=g.attributes.position,F=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){F[i*3]=p.getX(i);F[i*3+1]=p.getY(i);F[i*3+2]=p.getZ(i)}return[b64(F),g.index?b64(new Uint32Array(g.index.array)):'']};window.done=1;
+</script>
