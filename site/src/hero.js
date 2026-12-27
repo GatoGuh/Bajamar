@@ -45,7 +45,7 @@ const LR = f => { f('L', 1); f('R', -1); }, isArm = b => b.startsWith('arm'), is
 const lisa = () => [1, 0, 0];
 const RASGO = {
   // Verdugo: sienes rapadas, el resto echado atrás y atado en la nuca; barba larga con anilla
-  rompe: { piel: '#a8694a', labio: '#7d4232', ojo: '#6a4420', ceja: '#3d190e', cejaG: 1.1, cj: { gr: 1.35, arco: .02, y: .614 }, ojera: .5, vieja: .3, barba: '#4a1f13', pelo: '#46200f', lin: .9,
+  rompe: { capuz: ['#8a3f22', '#5a2514'], piel: '#a8694a', labio: '#7d4232', ojo: '#6a4420', ceja: '#3d190e', cejaG: 1.1, cj: { gr: 1.35, arco: .02, y: .614 }, ojera: .5, vieja: .3, barba: '#4a1f13', pelo: '#46200f', lin: .9,
     peina(g, B, casco) {
       const C = '#8a3f22', C2 = '#5a2514';
       barba(g, B, lisa, C, .135, { c2: C2, g: casco ? .009 : .015, pu: 1.18, casco });
@@ -54,7 +54,7 @@ const RASGO = {
       coleta(g, C, [[n[0], n[1] + .008, n[2] + .004], [n[0], n[1] - .025, n[2] - .03], [n[0] + .004, n[1] - .085, n[2] - .036], [n[0] + .008, n[1] - .15, n[2] - .022]], [.017, .025, .021, .002], { c2: C2, sd: 4, sueltos: 5 });
     } },
   // Montera: coleta alta con cinta de cuero, mechones sueltos en las sienes y pintura de caza
-  arpon: { piel: '#c48a66', labio: '#9c4a42', ojo: '#3f8a64', ceja: '#120e12', cejaG: .8, cj: { gr: .9, arco: .034, y: .62, cae: .02 }, ojera: .32, pelo: '#2a1e1c', lin: .9,
+  arpon: { capuz: ['#231c22', '#3d3138'], piel: '#c48a66', labio: '#9c4a42', ojo: '#3f8a64', ceja: '#120e12', cejaG: .8, cj: { gr: .9, arco: .034, y: .62, cae: .02 }, ojera: .32, pelo: '#2a1e1c', lin: .9,
     pinta: (c, x, v, z, ax, b) => b === 'head' && z > .02 ? mix(c, hex('#6e1a18'), .86 * sst(.024, .013, Math.abs(v - .492 + .03 * noise(x * 60, 1, 2) - .015)) * sst(.078, .06, ax) * (.7 + .5 * noise(x * 220, v * 30, 1))) : c,
     peina(g, B, casco) { if (casco) return; const C = '#231c22', C2 = '#3d3138';
       const n = atras(g, B, C, { c2: C2, nudo: [.82, .02], vol: .012, sd: 7, on: .003, piel: '#c48a66' });
@@ -63,18 +63,20 @@ const RASGO = {
       for (const s of [1, -1]) mechon(g, C, [[s * .063, .168, .062], [s * .083, .13, .064], [s * .087, .075, .058], [s * .078, .012 + .01 * s, .06]], .0085, { n: 3, sd: 3 + s, x: .3, z: -.9 });
     } },
   // Bruja del Candil: melena blanca con raya, piel de ceniza y regueros de hollín bajo los ojos
-  farera: { piel: '#93a0b4', labio: '#5c6a94', ojo: '#9fe8ff', ojoG: .9, ceja: '#b9c2d2', cejaG: .7, cj: { gr: .75, arco: .036, y: .622 }, ojera: .7,
+  farera: { capuz: ['#cfd6e2', '#98a4ba'], piel: '#93a0b4', labio: '#5c6a94', ojo: '#9fe8ff', ojoG: .9, ceja: '#b9c2d2', cejaG: .7, cj: { gr: .75, arco: .036, y: .622 }, ojera: .7,
     pinta: (c, x, v, z, ax, b) => b === 'head' && z > .02 ? mix(c, hex('#151a34'), .85 * Math.max(gs(ax - .034 - .004 * Math.sin(v * 40), .0042) * sst(.55, .5, v) * sst(.24, .36, v + .06 * noise(ax * 200, 1, 1)), .55 * sst(1.1, .75, Math.hypot((ax - .033) / .026, (v - .56) / .04)))) : c,
     peina(g, B, casco) { if (casco) return; melena(g, B, '#cfd6e2', { c2: '#98a4ba', l: .3, vol: .016, fr: .86, lin: .64, cae: .72, puntas: .3, piel: '#93a0b4', sd: 11, onda: .017, abre: .014, ad: .012, mech: 0, nu: 64, nv: 24 }); } },
 };
 // ---- base: piel, pelo y ropa interior ----
+// lo que deja ver la frente: telas y capuchas, no yelmos
+const capuz = eq => !!eq.helm && /^helm_(veil|scale0)/.test(eq.helm.b);
 function bodyBase(cls, eq) {
   const x = new Ctx(cls), B = x.B, R = RASGO[cls], J = B.j, M = B.maps.head, S = (a, w) => gs(a, w); B.key ||= cls;
   // cara pintada con lo mismo que la gente de los pueblos, más la marca de cada uno
   const face = cara({ ...R, pelo: eq.helm ? null : R.pelo, pinta: R.pinta }, B);
   x.cloth('body', (b, px, y) => b === 'head' || (b === 'chest' && y > J.head[1] - .13) ? 1 : isFore(b) || isArm(b) ? (eq.body && eq.gloves ? 0 : 1) : 0, { off: 0, c: R.piel, r: .54, id: SKI, cf: face });
   const ec = ojos(B), g = x.b('head'); x.cloth('eyes', () => 1, { off: 0, c: '#cdc3b6', r: .14, id: SMO, cf: blanco(ec) }); iris(g, B, ec, R.ojo, R.ojoG || 0);
-  cejas(g, B, R.ceja, R.cj); R.peina(g, B, !!eq.helm, eq);
+  cejas(g, B, R.ceja, R.cj); R.peina(g, B, !!eq.helm, eq); if (capuz(eq)) atras(g, B, R.capuz[0], { c2: R.capuz[1], nudo: [-.05, 0], vol: .006, sube: .005, sd: 5, rapa: .1, on: .0022, piel: R.piel, nu: 72, nv: 12 });
   // camisa y calzas
   if (!eq.body) x.cloth('suit', (b, px, y) => isT(b) && y < J.head[1] - .045 || isArm(b) ? 1 : 0, { off: .006, c: '#6b5e4a', fold: .006, id: CLO, sc: 1 }); if (!eq.body) x.b('chest').mat('#6b5e4a', 0, .9, 0, CLO).grid(48, 10, (u, v) => { const a = u * 6.283, b = v * 6.283, k = .012 * Math.sin(a * 5 + 1) + .007 * Math.sin(a * 11), R = cls === 'rompe' ? .112 : .094; return [Math.cos(a) * (R + .03 * Math.cos(b) + k * .4), J.head[1] - J.chest[1] - .05 + .03 * Math.sin(b) - .03 * Math.sin(a) + k, J.head[2] - J.chest[2] + Math.sin(a) * (R + .03 * Math.cos(b))]; }, { close: 1, flip: 1, cf: (X, Y, Z, u, v, q) => q.map(n => n * (.6 + .5 * noise(X * 26, Y * 26, Z * 26))) }); const ha = eq.body && eq.body.b.startsWith('body_veil'); x.cloth('suit', (b, px, y) => (isLeg(b) && (!ha || y < .42)) || (b === 'hips' && !ha) ? 1 : 0, { off: .005, c: { rompe: '#463a30', arpon: '#3f4238', farera: '#38344a' }[cls], fold: .005, id: CLO, sc: 1 });
   if (!eq.boots) boot(x, 0, LE, '#3a2a20', BR); return x;
@@ -261,7 +263,7 @@ export class Hero {
     for (const k of ['L', 'R']) N(b['fore' + k], 'hand' + k, 0, -B.len.fore, 0); const gp = new T.Vector3(...J.gripR).applyMatrix4(B.bind.handR.clone().invert()), wp = this.wp = new T.Group(); wp.position.copy(gp); b.handR.add(wp); b.hand = new T.Object3D(); this.gl = new T.Vector3(...J.gripL).applyMatrix4(B.bind.handL.clone().invert()); this.skel = new T.Skeleton(BN.map(n => b[n]), BN.map(n => B.bind[n].clone().invert())); this.meshes = []; this.ph = 0; this.act = null; this.t = 0; this.sig = ''; this.j0 = Object.fromEntries(BN.map(n => [n, b[n].position.toArray()])); this.out = new Float32Array(NF); this.prev = new Float32Array(NF); this.pA = new Float32Array(NF); this.pB = new Float32Array(NF); this.pC = new Float32Array(NF); for (let i = 3; i < 60; i += 4) this.out[i] = this.prev[i] = 1; this.bl = 1; this.bf = .1; this.mw = 0; this.lh = 1; this.yaw = 0; this.arcs = new Map();
   }
   add(o) { if (o.geo) { const m = new T.SkinnedMesh(o.geo, M(o.v)); m.bind(this.skel, new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.root.add(m); this.meshes.push(m); } if (o.hand) { const m = new T.Mesh(o.hand, M(o.v)); m.castShadow = true; m.frustumCulled = false; m.position.y = this.fam === 'blade' ? .06 : 0; this.wp.add(m); this.meshes.push(m); } }
-  equip(eq) { const S = ['weapon', 'helm', 'body', 'gloves', 'boots'], sig = S.map(s => eq[s]?.u + (eq[s]?.v || '') + (eq[s]?.aff.map(a => a.id + a.t).join('') || '')).join() + (eq.amulet?.q === 'alas' ? 'A' : ''); if (sig === this.sig) return; this.sig = sig; for (const m of this.meshes) m.removeFromParent(); this.meshes = []; const bk = this.cls + !!eq.helm + !!eq.body + !!eq.boots + !!eq.gloves + !!eq.body?.b.startsWith('body_veil'); this.bb ||= {}; this.add({ geo: this.bb[bk] ||= bodyBase(this.cls, eq).build() }); this.fam = eq.weapon ? BASE[eq.weapon.b].fam : 'fist'; for (const s of S) if (eq[s]) this.add(piece(eq[s], this.cls)); this.galas(eq); }
+  equip(eq) { const S = ['weapon', 'helm', 'body', 'gloves', 'boots'], sig = S.map(s => eq[s]?.u + (eq[s]?.v || '') + (eq[s]?.aff.map(a => a.id + a.t).join('') || '')).join() + (eq.amulet?.q === 'alas' ? 'A' : ''); if (sig === this.sig) return; this.sig = sig; for (const m of this.meshes) m.removeFromParent(); this.meshes = []; const bk = this.cls + !!eq.helm + capuz(eq) + !!eq.body + !!eq.boots + !!eq.gloves + !!eq.body?.b.startsWith('body_veil'); this.bb ||= {}; this.add({ geo: this.bb[bk] ||= bodyBase(this.cls, eq).build() }); this.fam = eq.weapon ? BASE[eq.weapon.b].fam : 'fist'; for (const s of S) if (eq[s]) this.add(piece(eq[s], this.cls)); this.galas(eq); }
   galas(eq) {
     this.au = this.wi = null; const J = BODY[this.cls].j, mk = (geo, p, sh) => { const m = new T.Mesh(geo, M()); m.castShadow = !!sh; m.frustumCulled = false; p.add(m); this.meshes.push(m); return m; };
     if (eq.helm?.q === 'aureola') { this.au = [0, 1, 2, 3, 4].map(() => mk(trozo(), this.b.head)); this.auT = 1; }
