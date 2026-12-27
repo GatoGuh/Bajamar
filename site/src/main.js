@@ -9,6 +9,7 @@ import { newHero } from './stats.js';
 import { art } from './icons.js';
 import { initAudio, play, setSound } from './audio.js';
 import { filtro, pasa } from './filtro.js';
+import { hierro } from './hierro.js';
 import { loadLocal, save, initCloud } from './save.js';
 const $ = s => document.querySelector(s), root = $('#root'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 class Game {
@@ -126,7 +127,7 @@ class Game {
   on(e) { const u = this.ui; switch (e.t) { case 'level': u.big('Nivel ' + e.lv, 'Un punto de árbol' + (e.lv === 5 || e.lv === 12 || e.lv === 24 ? ' y un nuevo hueco de apoyo' : '')); this.skillHud(); this.store(); break; case 'dead': setTimeout(() => this.w.p.dead && this.died(), 1500); break; case 'boss': u.big(e.m.boss.n, e.m.boss.t); break; case 'cleared': this.cleared(e); break; case 'fase': this.track(); break; case 'principal': { const q = e.m.q; if (!this.w.z.boss) u.big(q.n, 'Cumplida. El paso está abierto'); this.track(); break; }
       case 'elegir': { const { m, f } = e; play('ui'); this.talk = m.st.g.per ? m.st.g : null; u.ask2(f.ti, f.d, f.ops.map((o, i) => [o.b, o.p, () => { this.w.elegir(m, i); this.track(); }])); this.view(); break; } case 'learn': this.learned(e); break; case 'quest': { const q = S.QU[e.id]; if (e.fin) { u.big(q.n, 'Cumplida: ' + (e.op || q).r); play('unique'); this.changed(); this.hud(); this.store(1); } else u.toast(`${q.t}: ${this.h.qs[e.id]} de ${q.num}`, '#f0cf8a'); this.track(); break; } case 'well': u.toast('Fosa común: resiste cinco oleadas', '#f0cf8a'); break; } }
 }
-const G = window.__g = new Game(); G.boot(); setInterval(() => { if (G.h && G.w && !document.hidden) G.store(); }, 15000);
+const G = window.__g = new Game(); hierro(G); G.boot(); setInterval(() => { if (G.h && G.w && !document.hidden) G.store(); }, 15000);
 // fuera de Claude: instalable, se juega sin conexión y las versiones nuevas se aplican al abrir el juego
 if ((location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.host)) {
   for (const [r, h] of [['manifest', 'manifest.webmanifest'], ['icon', 'icon-192.png'], ['apple-touch-icon', 'icon-192.png']]) { const l = document.createElement('link'); l.rel = r; l.href = h; document.head.append(l); }

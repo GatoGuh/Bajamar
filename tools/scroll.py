@@ -11,7 +11,7 @@ S=play2.SETUP.replace("h.zone=6;","")
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     for W,Hh in((660,360),(360,660)):
-        c=b.new_context(viewport={'width':W,'height':Hh},has_touch=True,is_mobile=True,device_scale_factor=1,service_workers='block');pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto(f'http://127.0.0.1:{sv.server_port}/index.html')
+        c=b.new_context(viewport={'width':W,'height':Hh},has_touch=True,is_mobile=True,device_scale_factor=1,service_workers='block');pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto(f'http://127.0.0.1:{sv.server_port}/index.html?ui='+__import__('os').environ.get('UI','a'))
         pg.wait_for_function("window.__g&&__g.R.icons&&__g.menu",timeout=90000);pg.evaluate("__g.loop=()=>{}");pg.evaluate(S);cd=c.new_cdp_session(pg)
         pg.evaluate("()=>{const h=mk('rompe',12,[],'plate','anchor',[{s:'tajo',sup:[]},null,null,null]);h.done={};h.way={a1:1};__g.st.heroes.push(h);__g.start(h)}")
         def drag(sel):
@@ -25,7 +25,7 @@ with sync_playwright() as p:
             pg.evaluate("()=>{"+j+"}");pg.wait_for_timeout(400);pg.evaluate("run(3)");drag(sel)
         z("__g.town(1);run(20);__g.use(__g.w.npc[0]);run(5)",'#modal .card, #modal .dial, #modal *');pg.screenshot(path=f'/tmp/sc{W}.png')
         z("__g.ui.mclose();__g.use(__g.w.npc.find(n=>n.k==='npc5'))",'#modal .card, #modal .dial, #modal *')
-        z("__g.ui.mclose();__g.ui.open('eq')",'#panel .col, #panel .bag, #panel *')
+        z("__g.ui.mclose();__g.ui.open('eq')",'#panel .bal, #panel .col, #panel *')
         for t in('sk','as','mi','ca','ra'):z(f"__g.ui.mclose();__g.ui.close();__g.ui.open('{t}')",'#panel .col, #panel *')
         z("__g.ui.close();__g.ui.options()",'#modal .card, #modal *');c.close()
     b.close()
