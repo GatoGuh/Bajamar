@@ -28,14 +28,14 @@ const TILE = 'float tl(int i){return i>34?1.:i==0?.34:i==1?.16:i==2?.13:i==3?.15
 // movimiento de enemigos en el vértice: lo usan el dibujo y su sombra
 const GESTO = { skel: `attribute vec4 aL; attribute vec4 iA; attribute vec4 iB; precision highp sampler2D; uniform highp sampler2D uB;
 mat4 bn(int b,int f){ return transpose(mat4(texelFetch(uB,ivec2(b*3,f),0),texelFetch(uB,ivec2(b*3+1,f),0),texelFetch(uB,ivec2(b*3+2,f),0),vec4(0.,0.,0.,1.))); }
-vec3 pj(int j,int f0,int f1){ return mix(texelFetch(uB,ivec2(45+j,f0),0).xyz,texelFetch(uB,ivec2(45+j,f1),0).xyz,iA.z); }
+vec3 pj(int j,int f0,int f1){ vec3 q=texelFetch(uB,ivec2(45+j,f0),0).xyz; return iA.z>0.?mix(q,texelFetch(uB,ivec2(45+j,f1),0).xyz,iA.z):q; }
 // tela: a cada altura rodea las piernas por fuera, como una lona tensa; por encima se recoge hacia la cintura y por debajo cuelga
 void falda(inout vec3 p,inout vec3 n,int f0,int f1,float ho,vec3 u){ vec3 H=pj(0,f0,f1);
 // cuelga a plomo aunque la cadera se incline
 vec3 l=p-H,v=cross(u,vec3(0.,1.,0.)),l2=l*u.y+cross(v,l)+v*dot(v,l)/(1.+max(u.y,-.5)),n2=n*u.y+cross(v,n)+v*dot(v,n)/(1.+max(u.y,-.5)); float de=smoothstep(.25,.7,u.y),cu=smoothstep(0.,.32,-l2.y)*de; p=H+mix(l,l2,cu); n=normalize(mix(n,n2,cu)); vec2 q=p.xz-H.xz; float r=length(q),R=0.,yw=H.y+.06; vec2 d=q/max(r,1e-3);
 for(int j=1;j<9;j++){ int t=(j-1)%4; vec3 k=pj(j,f0,f1); float a=dot(k.xz-H.xz,d)+(t==0?.105:t==1?.085:.095)+ho; float g=p.y>k.y?clamp((yw-p.y)/max(yw-k.y,.08),0.,1.):1.-.30*smoothstep(0.,.55,k.y-p.y); R=max(R,a*sqrt(g)); }
 R+=.024*sin(atan(d.y,d.x)*11.+p.y*2.)*cu*step(.01,R); float e=max(0.,R-r)*de; p.xz+=d*e; p.y=max(p.y,.03); float s=sign(dot(n.xz,d)+1e-4); n=normalize(mix(n,s*vec3(d.x,.2,d.y),clamp(e*3.,0.,.6))); }
-void anim(inout vec3 p,inout vec3 n){ int a=int(aL.x+.5),b=int(aL.y+.5),f0=int(iA.x+.5),f1=int(iA.y+.5); mat4 m=bn(a,f0)*(1.-iA.z)+bn(a,f1)*iA.z; if(aL.z>.01) m=m*(1.-aL.z)+(bn(b,f0)*(1.-iA.z)+bn(b,f1)*iA.z)*aL.z; p=(m*vec4(p,1.)).xyz; n=normalize(mat3(m)*n); if(aL.w>20.2&&aL.w<20.5) p=mix(p,pj(0,f0,f1),smoothstep(.25,.7,normalize(bn(0,f0)[1].xyz).y)); // muslo bajo una falda: se recoge en la cadera salvo tumbado
+void anim(inout vec3 p,inout vec3 n){ int a=int(aL.x+.5),b=int(aL.y+.5),f0=int(iA.x+.5),f1=int(iA.y+.5); mat4 m=bn(a,f0); if(aL.z>.01) m=m*(1.-aL.z)+bn(b,f0)*aL.z; if(iA.z>0.){ mat4 m1=bn(a,f1); if(aL.z>.01) m1=m1*(1.-aL.z)+bn(b,f1)*aL.z; m=m*(1.-iA.z)+m1*iA.z; } p=(m*vec4(p,1.)).xyz; n=normalize(mat3(m)*n); if(aL.w>20.2&&aL.w<20.5) p=mix(p,pj(0,f0,f1),smoothstep(.25,.7,normalize(bn(0,f0)[1].xyz).y)); // muslo bajo una falda: se recoge en la cadera salvo tumbado
  if(aL.w>20.5) falda(p,n,f0,f1,aL.w-21.,normalize(m[1].xyz)); }`, inst: `attribute vec4 aL; attribute vec4 iA; attribute vec4 iB;
 void rX(inout vec3 p,float a){float c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);} void rY(inout vec3 p,float a){float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);} void rZ(inout vec3 p,float a){float c=cos(a),s=sin(a);p.xy=vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 void anim(inout vec3 p,inout vec3 n){ float k=aL.w,ph=iA.x,mv=iA.y,at=iA.z,sd=iA.w; vec3 q=p-aL.xyz; float w=at>0.?smoothstep(0.,.75,at)*(1.-smoothstep(.78,1.,at)):0., hit=smoothstep(.75,.9,at)*(1.-smoothstep(.95,1.2,at));
@@ -59,8 +59,9 @@ else if(k<12.5&&k>11.5){q*=k>12.2?1.+.17*w-.09*hit+.012*sin(uT*2.4+sd):1.+.1*sin
 else if(k>12.5&&k<14.5){float g=k<13.5?1.:-1.,a=g*(.35+.75*sin(uT*13.+sd*3.)),c=cos(a),s=sin(a);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);}
 p=q+aL.xyz; if(k>14.5&&k<17.)return; if(k<.5||k>2.5){float b=w*.22-hit*.3; p.z-=b*p.y*.5;} p.y+=abs(sin(ph))*.05*mv; }` };
 // tapa: puede quedar delante del héroe y volverse translúcido. Solo lo llevan las piezas que en ese momento están en medio: un `discard` impide a la gráfica saltarse lo que queda oculto, y con él en todos los decorados se pintaba todo varias veces
+// muere: lleva el deshacerse al morir (otro `discard`). En el juego solo se lo pone el grupo que tiene a alguien muriendo
 // fondo: solo profundidad, para lo que lleva hojas
-export function paint({ inst, heroe, vest, sway, glowK = 1, skel, hoja, mar, tapa = 1, fondo } = {}) {
+export function paint({ inst, heroe, vest, sway, glowK = 1, skel, hoja, mar, tapa = 1, fondo, muere = 1 } = {}) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, envMap: U.env, envMapIntensity: .9 }); if (fondo) { m.colorWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
   m.onBeforeCompile = s => {
     // hojas de una sola lámina: la luz viene de la forma de la copa, no de qué cara se ve
@@ -95,7 +96,7 @@ if(vF.y>0.){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.72,.95)*(.22+2.2*dot
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float fc0=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.), fr=pow(1.-fc0,3.); if(vM.z>.28){ float mg=max(gl.r,max(gl.g,gl.b))+1e-4; vec3 ho=gl*gl/mg; gl=mix(ho*.42,mix(ho,gl,.6)*1.05,smoothstep(.05,.95,fc0))*(.55+.85*dt.r); mg=max(gl.r,max(gl.g,gl.b)); gl/=1.+.30*mg; } totalEmissiveRadiance+=diffuseColor.rgb*(1.-mt*.55)*vL; totalEmissiveRadiance+=gl+uRim*fr*${heroe ? '1.55*' : ''}(${sway !== undefined ? 'mi>=0?(mi==27||mi==33?0.:.09):' : ''}${skel ? 'mi==2?.22:' : ''}mi>=14?.12:mi==5?.4:(mi==7||mi==12)?.6*clamp(dot(diffuseColor.rgb,vec3(1.6)),.06,1.):1.)*(.28+.3*max(0.,vWN.y)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.95,.8,.66),vF.x*.32);
-${inst ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1,.7,.7)*smoothstep(.14,0.,dt.r-vF.z)*1.6; } if(vF.w>0.){ vec3 ec=vF.w<1.5?vec3(.25,.5,1.):vec3(1.,.72,.15); totalEmissiveRadiance+=ec*fr*1.6; }' : ''}`);
+${inst && muere ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1,.7,.7)*smoothstep(.14,0.,dt.r-vF.z)*1.6; }' : ''}${inst ? ' if(vF.w>0.){ vec3 ec=vF.w<1.5?vec3(.25,.5,1.):vec3(1.,.72,.15); totalEmissiveRadiance+=ec*fr*1.6; }' : ''}`);
     // algún píxel suelto de los bordes sale con un valor disparatado y el resplandor lo convertía en un fogonazo verde o magenta: se acota aquí
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,24.)*(1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*vec3(.014,.014,.028));');
     datos(s); if (sway !== undefined) s.uniforms.uCi = U.ci;
@@ -103,7 +104,7 @@ ${inst ? 'if(vF.z>0.){ if(dt.r+.02<vF.z) discard; totalEmissiveRadiance+=vec3(.1
     // lo que flota en el vacío se pierde hacia el color del cielo y sin borrarse del todo: con la niebla de la zona quedaba una silueta plana de otro color
     if (sway !== undefined) { s.fragmentShader = s.fragmentShader.replace('uniform vec3 uH;', 'uniform vec3 uH; uniform vec4 uCi;').replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat vz=vF.w*uCi.w; gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uCi.rgb,vz),smoothstep(fogNear,fogFar,vFogDepth)*(1.-.4*vz));\n#endif'); }
   };
-  m.customProgramCacheKey = () => ['p', heroe ? 1 : 0, inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0, hoja ? 1 : 0, mar ? 1 : 0, tapa ? 1 : 0, fondo ? 1 : 0].join() + clave(); return apunta(m);
+  m.customProgramCacheKey = () => ['p', heroe ? 1 : 0, inst ? 1 : 0, vest || '', sway ?? 'n', glowK, skel ? 1 : 0, hoja ? 1 : 0, mar ? 1 : 0, tapa ? 1 : 0, fondo ? 1 : 0, muere ? 1 : 0].join() + clave(); return apunta(m);
 }
 
 // sombra de lo que lleva hojas recortadas: sin esto cada ramillete proyectaría un cuadrado

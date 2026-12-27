@@ -125,6 +125,10 @@ export function bakeMobs() {
   const D = new Float32Array(n * W * 4); rows.forEach((r, i) => D.set(r, i * W * 4)); const t = new T.DataTexture(D, W, n, T.RGBAFormat, T.FloatType); t.needsUpdate = true; bakeMobs.n = n; bakeMobs.D = D; return t;
 }
 // elige filas de textura para un enemigo; o.an_ guarda el estado de la mezcla
+// postura de este fotograma, ya mezclada: una fila por enemigo en vez de que cada vértice lea dos fotogramas y los mezcle. Se sube solo la parte que se usa (64 filas, o 256 con mucha gente)
+export const VIVO = { n: 0, T: {}, D: null, pon(U, a) {
+  const S = bakeMobs.D, W = BW * 4; if (!this.D) { this.D = new Float32Array(256 * W); } const i = Math.min(255, this.n++), D = this.D, A = a[0] * W, B = a[1] * W, u = a[2], o = i * W; if (u > .001) for (let k = 0; k < W; k++) D[o + k] = S[A + k] * (1 - u) + S[B + k] * u; else D.set(S.subarray(A, A + W), o); return [i, i, 0, a[3]];
+}, sube(U) { if (!this.n) return; const h = this.n > 64 ? 256 : 64; this.n = 0; const t = this.T[h] ||= new T.DataTexture(this.D.subarray(0, h * BW * 4), BW, h, T.RGBAFormat, T.FloatType); t.needsUpdate = true; U.bones.value = t; } };
 export function skelFrame(o, dt, S) {
   const d = SKEL[S || o.k], A = o.A ||= { st: '', t: 0, ph: (o.id % 10) / 10, bl: 1, pf: 0, row: 0, v: o.id % 7 }; let st, c, t, loop = 0; const mv = o.mv || 0, stiff = o.fz > 0 ? 0 : 1; dt *= stiff;
   if (o.dead) { c = d.die[A.v % d.die.length]; st = 'die'; t = (st === A.st ? A.t : 0) + dt * 1.35; }

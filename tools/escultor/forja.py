@@ -178,3 +178,44 @@ def br3(p,d):
     return d
 bar=Pieza('fo_barrera',Cuerpo([(-1.22,-.03,-.16),(1.22,1.80,.18)],.0115,780,[br1,br2,br3],madera('#75624c','#2f2318',s=11,gris=.5,cl=1.5),pliegue=40,agr=3),largo=.35);bar.c[0].bajo=[0];bar.c[0].hondo=.05
 PIEZAS+=[toldo('fo_toldor','#8c2f22','#c9b083',2),toldo('fo_toldov','#2f5054','#c4b48c',5),cur,tuc,tam,bas,bar]
+# ---- barco de la Reina, 8,4 m por x, tumbado hacia la cámara: 1 casco abierto con su regala, quilla y roda; 2 cuadernas y baos; 3 boquetes por las tracas; 4 sal que trepa, redonda; 5 tablazón, clavos y veta
+_IN=.46
+def cas2(p):
+    q=gira(p,_IN,0,0,(0,.4,0));x,y,z=q.T;t=np.clip((x+4)/8,0,1.08);w=1.85*np.sqrt(np.clip(1-np.clip(t,0,1)**2.6,0,1))*(.62+.38*sm(-.25,.4,t))+.03;h=1.75+.75*sm(.55,1.05,t)+.25*sm(.25,0,t);u=(y+.55)/h;return q,x,y,z,t,w,h,u
+def rq(z,w,u): return (np.abs(z/w)**2.4+np.clip(1-u,0,2)**2.4)**(1/2.4)
+def bq1(p,d):
+    q,x,y,z,t,w,h,u=cas2(p);e=(rq(z,w,u)-1)*np.minimum(w,h)*.72;tope=y+.55-h;d=np.maximum(np.abs(e)-.060,np.maximum(tope,np.maximum(-x-4,x-4)));g=np.maximum(np.abs(e)-.115,np.maximum(np.abs(tope+.06)-.065,np.maximum(-x-3.9,x-3.98)));d=np.minimum(d,g)
+    d=np.minimum(d,np.maximum(np.maximum(np.abs(z)-.09,np.abs(y+.60)-.14),np.abs(x)-4.0));ro=np.maximum(np.maximum(np.abs(z)-.085,np.abs(x-3.98-.10*sm(.5,2.6,y))-.11),np.maximum(-.65-y,y-2.45));return np.minimum(d,ro)
+XQ=[-3.62+.80*i for i in range(9)];AQ=[.42,.10,.55,.05,-.25,.38,.12,.45,.08]
+def bq2(p,d):
+    q,x,y,z,t,w,h,u=cas2(p)
+    for X,a in zip(XQ,AQ):
+        n=np.abs(x-X)-.080
+        k=(rq(z,w*.90,(y+.50)/h)-1)*np.minimum(w,h)*.72;d=np.minimum(d,np.maximum(np.maximum(np.abs(k)-.085,n),y+.55-h-a*np.where(z<0,1,.35)))
+    for X in(-1.2,1.98): d=np.minimum(d,np.maximum(np.maximum(np.abs(x-X)-.10,np.abs(y-.80)-.07),np.abs(z)-w*.93))
+    return d
+def bq3(p,d):
+    q,x,y,z,t,w,h,u=cas2(p);b=np.min([np.abs(x-X) for X in XQ],0)
+    for c,r in(((-2.0,.75,-1.5),.62),((1.15,1.05,-1.6),.52),((-3.0,.55,1.4),.50),((.55,.45,1.6),.46)): k=L(L((x-c[0])*.62,y-c[1]),(z-c[2])*.35)-r+.16*ruido(q*np.float32([.5,2.6,.5]),2.2,2,5);d=np.where(b<.10,d,np.maximum(d,-k))
+    return np.maximum(d,-p[:,1]-.16)
+def bq4(p,d):
+    y=p[:,1];n=ruido(p,1.1,3,8);return d-.15*sm(.62,-.1,y+.55*n)*(.62+.9*ruido(p,3.0,2,9).clip(-.5,.6))
+def bq5(p,d):
+    q,x,y,z,t,w,h,u=cas2(p);s=np.arctan2(np.clip(1-u,0,2)*h,np.abs(z)+.001);k=s*8.5;f=np.abs(k-np.round(k)-.0);i=np.floor(k+.5);m=sm(.62,-.1,p[:,1]+.55*ruido(p,1.1,3,8));j=np.abs(((x*.42+i*.37)%1)-.5)/.42;c=(d*0+1)*(1-m*.9)
+    d=d+c*(.020*np.exp(-((.5-f)/8.5/.010)**2)+.014*np.exp(-(j/.010)**2)+.0045*ruido(q*np.float32([.10,1,1]),26,3,4)+.007*np.exp(-(ruido(q*np.float32([.10,1,1]),11,2,8)/.05)**2))
+    return d+(1-c)*(.012*ruido(p,9,3,2)+.007*celda(p,14,3)[:,0])
+def cbq(P,N,ao,cx,cv):
+    y=P[:,1];n=ruido(P*np.float32([.4,2,2]),3,4,3);c=mez(tono('#66503c'),tono('#291d14'),np.clip(.42-.8*n+.5*cv,0,1));m=np.clip(sm(.30,.62,sm(.62,-.1,y+.55*ruido(P,1.1,3,8))+.30*sm(.5,.95,N[:,1])*sm(2.2,.9,y)+.20*ruido(P,5,3,5)),0,1);c=mez(c,tono('#c3cfcf')*(1+.2*ruido(P,9,2,6))[:,None],m)*(1+.4*sm(.4,.9,cx)*(1-m))[:,None]*(.30+.76*ao)[:,None];return sal(c,25,.85-.3*m)
+bq=Pieza('fo_barco',Cuerpo([(-4.25,-.2,-2.5),(4.35,3.1,2.9)],.034,1900,[bq1,bq2,bq3,bq4,bq5],cbq,pliegue=46,suelo=0,suelto=.004),largo=1.4);bq.c[0].bajo=[0,1,2,3];bq.c[0].px=.40;bq.c[0].hondo=.07
+# ---- nido: cuenco de sal que la Reina ha ido levantando por capas, radio 1,35. Los huevos van aparte y enteros
+def nd1(p,d): x,y,z=p.T;r=L(x,z);a=np.arctan2(z,x);R=1.02+.08*np.sin(a*3+1)+.04*np.sin(a*7);h=(.56+.07*np.sin(a*5+2))*np.exp(-(np.abs(r-R)/.27)**4)+.10*sm(1.45,.8,r);return np.maximum((y-h)*.6,np.maximum(-y-.02,r-1.46))
+nd2=lambda p,d:d-.035*sm(.0,.4,ruido(p,3.2,3,6))*sm(.02,.15,p[:,1])
+def nd3(p,d): x,y,z=p.T;t=(y+.025*ruido(p,4,2,3))/.075;f=t-np.floor(t);return d+.016*sm(.55,1,f)*sm(.06,.14,y)+.004*ruido(p,24,3,2)
+def cnd(P,N,ao,cx,cv): n=ruido(P,5,3,2);c=mez(tono('#c9d2d0'),tono('#6f8286'),np.clip(.25-.6*n+.7*cv,0,1))*(1+.35*sm(.4,.9,cx))[:,None]*(.32+.75*ao)[:,None];return sal(c,32,.5)
+nd=Pieza('fo_nido',Cuerpo([(-1.55,-.03,-1.55),(1.55,.80,1.55)],.0175,760,[nd1,nd2,nd3],cnd,pliegue=70,suelo=0),largo=.6);nd.c[0].bajo=[0,1];nd.c[0].px=.62;nd.c[0].hondo=.05
+# huevo de cangrejo: piel tirante, con venas y la cría a contraluz
+def hu1_(p,d): x,y,z=p.T;return (L(L(x,z),y*.80*(1-.10*y))-1)*.9
+hu2_=lambda p,d:d-.020*np.exp(-(ruido(p,2.6,3,4)/.045)**2)+.012*ruido(p,5,2,7)
+def chu(P,N,ao,cx,cv): v=np.exp(-(ruido(P,2.6,3,4)/.05)**2);b=sm(.95,.35,L(L(P[:,0]-.25,P[:,1]+.15),P[:,2]-.55));c=mez(tono('#c9682c'),tono('#6a2212'),np.clip(.15+.75*b+.45*v-.4*ruido(P,2,2,3),0,1));return sal(c*(.55+.5*ao)[:,None],13,.24)
+hv=Pieza('fo_huevo',Cuerpo([(-1.15,-1.42,-1.15),(1.15,1.42,1.15)],.05,150,[hu1_,hu2_],chu,pliegue=180,suelo=0,agr=2),largo=.6);hv.c[0].bajo=[0];hv.c[0].px=.10
+PIEZAS+=[bq,nd,hv]
