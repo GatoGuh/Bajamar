@@ -60,9 +60,10 @@ uniform vec3 gr,al;uniform float sat,vi;vec3 aces(vec3 x){x*=.62*ex;return clamp
   }
   // resolución que se ajusta sola para sostener 60: baja si no llega, sube con calma y, si bajar no sirve de nada (el móvil limita a 30, o lo que pesa no son los píxeles), vuelve donde estaba
   ritmo(dt) {
-    const r = this.rm ||= { m: .016, n: 0, esp: 15, q: 0, t: 0, ult: 0 }; r.t += dt; if (dt < .049) r.m = r.m * .96 + dt * .04; if (++r.n < 90) return; r.n = 0; const f = this.fps = 1 / r.m, a = this.auto, lo = a ? .55 : [.6, .74, .9][this.tier], hi = a ? 1 : [.72, 1, 1.25][this.tier], pon = v => { this.scale = v; a ? this.applyQ() : this.resize(this.w, this.h); };
+    const r = this.rm ||= { m: .016, n: 0, esp: 15, q: 0, t: 0, ult: 0 }; r.t += dt; if (dt < .049) r.m = r.m * .96 + dt * .04; if (++r.n < 90) return; r.n = 0; const f = this.fps = 1 / r.m; const a = this.auto, lo = a ? .55 : [.6, .74, .9][this.tier], hi = a ? 1 : [.72, 1, 1.25][this.tier], pon = v => { this.scale = v; a ? this.applyQ() : this.resize(this.w, this.h); };
     if (r.q > 0) { r.q--; return; }
-    if (r.pr && r.pr.v - this.scale > .17) { const p = r.pr; r.pr = null; if (f < p.f * 1.06) { r.q = 40; if (!a) { pon(p.v); return; } } }
+    if (r.pr && this.scale <= lo + .001 && r.pr.v - lo > .05) { // solo se juzga abajo del todo: la pantalla va a saltos (60, 40, 30) y a medio camino puede no notarse nada
+      const p = r.pr; r.pr = null; if (f < p.f * 1.06) { r.q = 40; if (!a) { pon(p.v); return; } } }
     if (f < 52 && this.scale > lo + .001) { r.pr ||= { v: this.scale, f }; if (r.t - r.ult < 12) r.esp = Math.min(240, r.esp * 2); const s = Math.max(lo, this.scale - (f < 34 ? .2 : .1)); if (a && s < .72 && this.tier) this.tier = 0; pon(s); r.q = 1; }
     else if (f > 57.5 && this.scale < hi - .001 && r.t - r.ult > r.esp) { r.ult = r.t; r.pr = null; pon(Math.min(hi, this.scale + .05)); }
   }
@@ -75,7 +76,7 @@ uniform vec3 gr,al;uniform float sat,vi;vec3 aces(vec3 x){x*=.62*ex;return clamp
     try {
       for (let i = 0; i < 6; i++) uno(4); // que la gráfica coja su ritmo antes de apuntar nada
       for (const [q, n] of [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]) { this.setQ(q); this.scale = [.72, 1, 1.25][this.tier]; this.resize(this.w, this.h); await mide(n); }
-      this.setQ('media'); this.scale = Math.max(.74, Math.min(1, s0)); this.resize(this.w, this.h); await mide('Media como la juegas'); this.scale = 1; this.resize(this.w, this.h);
+      this.setQ(q0); this.scale = s0; this.resize(this.w, this.h); await mide('Como juegas ahora'); this.setQ('media'); this.scale = 1; this.resize(this.w, this.h);
       // lo que cuesta cada cosa: con y sin ella, alternando, y la mediana de las diferencias. Así no engaña que el móvil acelere o se caliente a mitad de la prueba
       const cuesta = async (nom, on, off) => { const v = []; for (let i = 0; i < 5; i++) { uno(1); const a = uno(5); on(); uno(1); const b = uno(5); off(); v.push(a - b); await sp(); } v.sort((a, b) => a - b); L.push([nom, v[2]]); aviso(nom); };
       await cuesta('Decorados', ...sin(e.grp.children.filter(o => !o.trozos))); await cuesta('Suelo', ...sin(e.grp.children.filter(o => o.trozos))); await cuesta('Enemigos', ...sin(Object.values(this.inst).flatMap(i => i.s ? [i.m, i.s] : [i.m]))); await cuesta('Héroe', ...sin([this.hero.root]));
