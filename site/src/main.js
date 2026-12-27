@@ -116,7 +116,7 @@ class Game {
   // ---------- bucle ----------
   loop(t) {
     requestAnimationFrame(t => this.loop(t)); let dt = Math.max(0, Math.min(.05, (t - this.last) / 1000)); this.last = t; this.step(dt); if (this.st.opt.fps) { this.fn = (this.fn || 0) + 1; this.f0 ??= t; if (t - this.f0 > 700) { $('#fps').textContent = `${Math.round(this.fn * 1000 / (t - this.f0))} fps · ${Math.round(this.R.scale * 100)} % · ${['baja', 'media', 'alta'][this.R.tier]}`; this.fn = 0; this.f0 = t; } } else this.f0 = undefined;
-    if (this.R.auto && (this.menu || !this.pause) && dt > 0) { this.ft = (this.ft ?? .016) * .96 + dt * .04; if ((this.fc = (this.fc || 0) + 1) > 90) { this.fc = 0; const f = 1 / this.ft; this.fps = f; if (f < 50 && this.R.scale > .55) { this.R.scale -= f < 32 ? .2 : .1; if (this.R.scale < .72 && this.R.tier) this.R.tier = 0; this.R.applyQ(); } else if (f > 57 && this.R.scale < 1 && !this.nup) { this.R.scale = Math.min(1, this.R.scale + .05); this.R.applyQ(); this.nup = 1; setTimeout(() => this.nup = 0, 15000); } } }
+    if ((this.menu || !this.pause) && dt > 0 && !this.midiendo) this.R.ritmo(dt); this.fps = this.R.fps;
   }
   step(dt) {
     const w = this.w, R = this.R; if (this.menu) { R.menu().frame(dt, this.menu); this.mtags(); return; } if (w && this.talk) { this.talkT = (this.talkT || 0) + dt; } if (!w) return; let sd = dt; if (R.stop > 0) { R.stop -= dt; sd = dt * .12; } if (R.slow > 0) { R.slow -= dt; sd = dt * .35; }

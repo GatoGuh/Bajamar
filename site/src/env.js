@@ -232,7 +232,7 @@ c=mix(c,vec3(.90,.97,.98),clamp(fo,0.,1.)*.92); float al=smoothstep(-.012,.03,dd
     else fs = H0 + `float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} void main(){ vec2 p=w.xz; float a=n(p*.008+.2),b=n(p*.019+a*.4),e=n(p*.05); vec3 c=vec3(.012,.008,.04); c+=vec3(.42,.10,.62)*pow(smoothstep(.38,.75,a*.7+b*.45),1.6)*(.4+e); c+=vec3(.05,.36,.72)*pow(smoothstep(.42,.8,b*.8+n(p*.012+.6)*.4),2.)*(.5+e); c+=vec3(1.1,.45,.35)*pow(smoothstep(.6,.86,a*.6+e*.3+b*.2),2.); for(int k=0;k<3;k++){ float s=k==0?.9:k==1?.45:.2; vec2 q=p*s+float(k)*17.,i=floor(q),f=fract(q)-.5; float h=hs(i); vec2 o=vec2(hs(i+3.1),hs(i+7.7))-.5; float r=length(f-o*.7); float st=smoothstep(k==2?.10:.07,0.,r)*step(k==2?.80:.72,h); c+=mix(vec3(.7,.85,1.),vec3(1.,.8,.6),hs(i+9.))*st*(.7+.6*sin(uT*(1.+h*3.)+h*40.))*(k==2?2.6:1.5); } gl_FragColor=vec4(c,1.); }`;
     const m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: un, transparent: L.sea === 'agua', depthWrite: L.sea !== 'agua', toneMapped: false })); m.position.y = L.sea ? 0 : y; m.renderOrder = L.sea === 'agua' ? 1 : -1; m.frustumCulled = false; this.grp.add(m); this.ug = m;
   }
-  pool(k, l) { const bajo = BAJO.includes(k), cap = Math.min(l.length, bajo ? 700 : 240), gk = decoGeo(k, this.L, this.L.fog), m = new T.InstancedMesh(gk, decoMat(k, gk.hoja, this.L.sea === 'agua' && !gk.hoja), cap); m.frustumCulled = false; m.castShadow = !bajo && !['grass', 'flowers', 'glyph', 'ember', 'dune', 'shell', 'star', 'polyp'].includes(k); m.receiveShadow = true; if (m.geometry.hoja) m.customDepthMaterial = sombra(); m.count = 0; this.grp.add(m); return { m, l, cap, k }; }
+  pool(k, l) { const bajo = BAJO.includes(k), cap = Math.min(l.length, bajo ? 700 : 240), gk = decoGeo(k, this.L, this.L.fog), m = new T.InstancedMesh(gk, decoMat(k, gk.hoja, this.L.sea === 'agua' && !gk.hoja), cap); m.frustumCulled = false; m.castShadow = !bajo && !['grass', 'flowers', 'glyph', 'ember', 'dune', 'shell', 'star', 'polyp'].includes(k); m.receiveShadow = true; if (m.geometry.hoja) m.customDepthMaterial = sombra(); m.count = 0; m.uP = 1; this.grp.add(m); return { m, l, cap, k }; }
   swap(o) { if (!o.mesh || !DECO[o.k + '_']) return; this.grp.remove(o.mesh); o.mesh.dispose(); o.k += '_'; this.addObj(o); }
   quita(o) { if (o.mesh) { this.grp.remove(o.mesh); o.mesh.dispose(); o.mesh = null; } o.fuera = 1; }
   giro(o, a) { if (!o.mesh) return; o.mesh.setMatrixAt(0, new T.Matrix4().makeRotationY(a).setPosition(o.x, this.hgt(o.x, o.z), o.z)); o.mesh.instanceMatrix.needsUpdate = true; }
@@ -240,7 +240,7 @@ c=mix(c,vec3(.90,.97,.98),clamp(fo,0.,1.)*.92); float al=smoothstep(-.012,.03,dd
   // qué se dibuja: lo que ve la cámara (con margen para lo que avanza entre dos repasos) y, de lo que da sombra, también lo que queda cerca aunque esté fuera.
   // Antes era una caja fija alrededor del héroe y las islas del fondo, grandes y hondas, aparecían y desaparecían dentro de la pantalla
   cull(x, z, cam) {
-    this.ux = x; this.uz = z; const den = this.den ?? 1, M = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), Y = new T.Vector3(0, 1, 0); let F = null;
+    this.ux = x; this.uz = z; const den = this.den ?? 1, M = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), Y = new T.Vector3(0, 1, 0); let F = null, hs = 7;
     if (cam) { cam.updateMatrixWorld(); F = new T.Frustum().setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).planes.map(l => [l.normal.x, l.normal.y, l.normal.z, l.constant]).slice(0, 4); }
     const far = this.L.far + 14;
     for (const o of this.pools) {
@@ -248,10 +248,11 @@ c=mix(c,vec3(.90,.97,.98),clamp(fo,0.,1.)*.92); float al=smoothstep(-.012,.03,dd
       for (const e of o.l) {
         if (bajo && ((i++ * .618) % 1) > den) continue; if (n >= o.cap) break; const dx = e[0] - x, dz = e[2] - z, cerca = Math.abs(dx) <= 18 && dz <= 9.5 && dz >= -20;
         if (!F) { if (!cerca) continue; } else if (!cerca || !o.m.castShadow) { if (Math.abs(dx) > far || dz < -far || dz > far) continue; const r = br * e[3] * Math.max(1, e[5]) + 2.2, Y0 = e[1] + by * e[3] * e[5]; let v = 1; for (const l of F) if (l[0] * e[0] + l[1] * Y0 + l[2] * e[2] + l[3] < -r) { v = 0; break; } if (!v) continue; }
-        q.setFromAxisAngle(Y, e[4]); M.compose(p.set(e[0], e[1], e[2]), q, s.set(e[3], e[3] * e[5], e[3])); o.m.setMatrixAt(n++, M);
+        q.setFromAxisAngle(Y, e[4]); M.compose(p.set(e[0], e[1], e[2]), q, s.set(e[3], e[3] * e[5], e[3])); o.m.setMatrixAt(n++, M); if (cerca && o.m.castShadow) hs = (Math.imul(hs, 31) + (e[0] * 997 | 0) + (e[2] * 463 | 0)) | 0;
       }
       o.m.count = n; o.m.instanceMatrix.needsUpdate = true;
     }
+    this.hs = hs;
   }
   update(dt, x, z, cam, fx) { if (this.mar) { MAR.on.value = this.mino ?? 1; if (fx) this.mar.update(dt, x, z, fx); } if ((this.t -= dt) <= 0 || Math.hypot(x - this.ux, z - this.uz) > 1.6) { this.t = .3; this.cull(x, z, cam); } }
   clear() { this.ray?.geometry.dispose(); this.ray?.material.dispose(); this.ray = null; this.mar?.fuera(); this.mar = null; this.grp.traverse(o => o.isInstancedMesh && o.dispose()); this.grp.clear(); this.pools = []; this.ug?.geometry.dispose(); this.ug?.material.dispose(); this.ug = null; this.gg?.dispose(); this.gm?.dispose(); }
