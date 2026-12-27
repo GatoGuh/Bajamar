@@ -1,4 +1,5 @@
 // DIEZMO — datos del juego. Todo lo que se puede ajustar sin tocar el motor vive aquí.
+import { por, deEnemigos } from './zonas/index.js';
 export const MAXLV = 60;
 export const ELS = ['p', 'f', 'c', 'l'];
 export const ELN = { p: 'físico', f: 'de fuego', c: 'de frío', l: 'de rayo' };
@@ -260,8 +261,6 @@ export const MOBS = {
   pujador: { n: 'Pujador', hp: 1.15, dmg: 1, spd: 3.2, r: .5, range: 1.75, atk: 1.9, wind: .6, k: 'melee', el: 'p', xp: 1.3 },
   esquilador: { n: 'Esquilador', hp: 1.55, dmg: 1.5, spd: 2.6, r: .56, range: 2.25, atk: 2.9, wind: .92, k: 'melee', el: 'p', xp: 1.6 },
   carnero: { n: 'Carnero de Nube', hp: 1.7, dmg: 1.3, spd: 3.1, r: .68, range: 6.6, atk: 3.4, wind: .95, k: 'charge', el: 'p', xp: 1.5 },
-  sombra: { n: 'Sombra sin Dueño', hp: .85, dmg: 1.15, spd: 3.2, r: .48, range: 6.5, atk: 2.9, wind: .85, k: 'cast', el: 'p', xp: 1.3 },
-  hermana: { n: 'Hermana Embargada', hp: 1.15, dmg: .95, spd: 2.2, r: .5, range: 8.5, atk: 3.4, wind: .8, k: 'shoot', el: 'f', ps: 7.5, xp: 1.7 },
   sombra_rompe: { n: 'Tu sombra', hp: 1.6, dmg: 1.15, spd: 3.9, r: .52, range: 2.3, atk: 1.7, wind: .62, k: 'melee', el: 'p', xp: 2 },
   sombra_arpon: { n: 'Tu sombra', hp: 1.6, dmg: 1.05, spd: 3.5, r: .5, range: 9, atk: 1.9, wind: .6, k: 'shoot', ps: 13, el: 'p', xp: 2 },
   sombra_farera: { n: 'Tu sombra', hp: 1.6, dmg: 1.1, spd: 3.4, r: .5, range: 9, atk: 2.1, wind: .7, k: 'cast', el: 'p', xp: 2 },
@@ -294,7 +293,6 @@ export const BIOMES = {
   faro: { n: 'El Faro', mobs: ['estibador', 'cangrejo', 'medusa', 'ahogado'], vest: 'tormenta', adj: { elite: 20 }, ad: '20% más de élites en las fincas vecinas' },
   almacen: { n: 'El Almacén de Agosto', mobs: ['salado', 'medusa', 'morena', 'salado'], vest: 'brasa', adj: { rarity: 12 }, ad: '12% más de rareza en las fincas vecinas' },
   jardin: { n: 'Jardines Colgantes', mobs: ['marmol', 'lancera', 'polilla', 'coloso'], vest: 'dorado', adj: { rarity: 12 }, ad: '12% más de rareza en las fincas vecinas' },
-  reloj: { n: 'El Reloj de Sol', mobs: ['sombra', 'hermana', 'marmol', 'lancera'], vest: 'abisal', adj: { rar: 12 }, ad: '12% más de rareza en las fincas vecinas' },
   esquila: { n: 'La Esquila', mobs: ['esquilador', 'carnero', 'marmol', 'lancera'], vest: 'nacar', adj: { quant: 10 }, ad: '10% más de objetos en las fincas vecinas' },
   cosmos: { n: 'El Firmamento', mobs: ['errante', 'prisma', 'medusa', 'geodo'], vest: 'tormenta', adj: { vest: 25 }, ad: '25% más de vestigios en las fincas vecinas' },
   ceniza: { n: 'Los Hornos', mobs: ['calcinado', 'ascuero', 'erizo', 'basalto'], vest: 'brasa', adj: { pack: 14 }, ad: '14% más de enemigos en las fincas vecinas' },
@@ -305,6 +303,7 @@ export const BIOMES = {
   costillar: { n: 'Osario de Gigantes', mobs: ['ahogado', 'rapero', 'coralino', 'morena'], vest: 'dorado', adj: { elite: 20 }, ad: '20% más de élites en las fincas vecinas' },
   fosa: { n: 'Las Bóvedas', mobs: ['rapero', 'medusa', 'morena', 'coralino'], vest: 'abisal', adj: { vest: 25 }, ad: '25% más de vestigios en las fincas vecinas' },
 };
+Object.assign(BIOMES, por('bioma')); Object.assign(MOBS, deEnemigos('mob'));
 
 // ---------- endgame: contratos y catastro ----------
 export const SMODS = [

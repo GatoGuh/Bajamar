@@ -5,7 +5,7 @@ import { SCENES, DECO2_SMALL, DECO2_TALL, DECO2_BIG } from './deco.js';
 import { CIERRE, PIEDRA } from './relieve.js';
 const PI = Math.PI, H = PI / 2, TAU = PI * 2, HAI = 12, FE = 31;
 const R = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }, sh = (c, k) => (typeof c === 'string' ? hex(c) : c).map(v => v * k);
-PIEDRA.reloj = ['#d6ccba', '#8d8274', '#8a8a56'];
+
 const BLA = '#d8cebc', NEG = '#3a363a', ORO = '#b08a40';
 const oro = (g, c = ORO, r = .36) => g.mat(c, .85, r, 0, FE), sillar = (g, x, y, z, w, h, d, i, c) => g.encaja('sillar' + (1 + (i * 7 + 3) % 6), x, y, z, w, h, d, { c: sh(c, .85 + .25 * R(i, 5)) });
 // lienzo de muro por hiladas alternas blancas y negras, con las juntas a soga
@@ -49,7 +49,7 @@ export const DECO9 = {
   q_puertasol: g => { torres(g); for (const s of [1, -1]) g.at(0, 0, 0, 0, 0, 0, () => g.pieza('m_hoja', { s: [s, 1, 1] })); dor(g, 'cara_sol', 0, 1.6, .09, 1.95); },
   q_puertasol_: g => { torres(g); for (const s of [1, -1]) g.at(s * 2.8, 0, 0, 0, s * 1.35, 0, () => g.at(-s * 2.8, 0, 0, 0, 0, 0, () => g.pieza('m_hoja', { s: [s, 1, 1] }))); },
 };
-Object.assign(CIERRE, { reloj: { v: ['v_horas', 'v_rota', 'v_arena', 'relojes'], n: ['arcada', 'murosol', 'setoa', 'arcada', 'cuadrante', 'velada1'], s: ['balaus', 'setob', 'balaus'], b: ['obelisco', 'cipres2', 'cipres2'], bs: .55, p: 3.7, c: 1, x: ['c_reloj', 'c_armilar'], m: { s_hoja: .30, s_china: .22, s_mata: .18 } } });
-Object.assign(SCENES, { reloj: [[['murosol', 0, -1.7, 1, 0], ['velada1', -2.6, -.6, 1, .4], ['velada2', 2.6, -.6, 1, -.4]], [['arcada', 0, -1.7, 1.05, 0], ['relojes', 0, .1, 1, .3], ['setoa', 3.3, -.9, 1, 0]], [['cuadrante', 0, -1.6, 1.1, 0], ['obelisco', -2.4, -1.2, 1, 0], ['obelisco', 2.4, -1.2, 1, 0]]] });
+
+
 DECO2_SMALL.push('relojes', 'reloja', 'v_horas', 'setob'); DECO2_TALL.push('arcada', 'murosol', 'cuadrante', 'obelisco', 'velada1', 'velada2', 'setoa'); DECO2_BIG.push('arcada', 'murosol', 'cuadrante');
 export const EMI9 = {}, PIE9 = { q_puertasol: 0, q_puertasol_: 0, q_gnomon: 2.1, q_gnomon_: 2.1, q_hora: 1.4, q_hora_: 1.2, arcada: 1.7, murosol: 1.6, cuadrante: 1.3, obelisco: .8, velada1: .8, velada2: .8 };

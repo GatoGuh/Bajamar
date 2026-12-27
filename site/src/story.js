@@ -1,5 +1,6 @@
 // Campaña de Diezmo: actos, pueblos, zonas, misiones y orden en que se aprenden las gemas. Todo fijo: aquí no hay nada al azar.
 import { SK, SU, supOk } from './data.js';
+import { FICHAS } from './zonas/index.js';
 
 // act: lv nivel, num enemigos previstos, xp parte de la experiencia normal (los actos 1 y 2 ya tienen 6 zonas y los demás 3: así se llega al siguiente con el mismo nivel que antes), size salas, goal lo que pide la misión principal, rew recompensa al despejarla
 export const ACT = [
@@ -18,12 +19,13 @@ export const ACT = [
   { id: 'a7', act: 3, n: 'Escalinata Rota', b: 'jardin', lv: 11, num: 52, size: 7, xp: .8, intro: 'Embargaron el cielo por partes. Este trozo todavía tiene flores.', goal: 'Sube por la escalinata hasta el Osario' },
   { id: 'n7', act: 3, n: 'La Esquila', b: 'esquila', lv: 12, num: 36, size: 6, xp: .5, intro: 'El viento venía con el cielo. Aquí lo tienen trabajando.', goal: 'Cruza el esquileo de nubes hasta el Osario', rew: { pt: 1 } },
   { id: 'a8', act: 3, n: 'Osario de Gigantes', b: 'costillar', lv: 13, num: 54, size: 7, xp: .85, intro: 'Los que sostenían el cielo. Nadie les pagó.', goal: 'Cruza el Osario hasta el Jardín Alto', rew: { sup: 1 } },
-  { id: 'n8', act: 3, n: 'El Reloj de Sol', b: 'reloj', lv: 14, num: 36, size: 6, xp: .5, intro: 'Pararon la tarde para cobrarla por horas.', goal: 'Cruza el reloj hasta el Jardín Alto', rew: { pt: 1 } },
   { id: 'a9', act: 3, n: 'El Jardín Alto', b: 'jardin', lv: 15, num: 56, size: 7, xp: .85, boss: 'serafin', intro: 'El contrato original está arriba. Su guardián también.', goal: 'Recupera el contrato que custodia el Serafín', rew: { pt: 1 } },
   { id: 'a10', act: 4, n: 'Los Hornos', b: 'ceniza', lv: 16, num: 59, size: 7, intro: 'Aquí se funde lo embargado. Mira bien lo que arde: hay calles enteras.', goal: 'Atraviesa los Hornos hasta las Bóvedas' },
   { id: 'a11', act: 4, n: 'Las Bóvedas', b: 'fosa', lv: 18, num: 62, size: 7, intro: 'Todas las noches que faltan están aquí, bien dobladas.', goal: 'Baja por las Bóvedas hasta el Firmamento', rew: { pt: 1 } },
   { id: 'a12', act: 4, n: 'El Firmamento', b: 'cosmos', lv: 19, num: 65, size: 7, boss: 'rape', intro: 'El libro mayor no tiene tapas. Es esto.', goal: 'Borra tu nombre del libro del Acreedor', rew: { pt: 1, asc: 1, chart: 1 } },
 ];
+// zonas con ficha propia (zonas/): se colocan detrás de la que digan
+for (const f of FICHAS) ACT.splice(ACT.findIndex(z => z.id === f.tras) + 1, 0, { id: f.id, act: f.act, b: f.b, ...f.zona });
 export const ZONE = Object.fromEntries(ACT.map(z => [z.id, z]));
 
 export const ACTS = [
@@ -114,7 +116,7 @@ export const MAIN = [
       { b: 'Bebértela', p: 'El verano se queda contigo, y su mayordomo no lo va a consentir. Premio: +6% de vida máxima.', f: [{ k: 'matar', mob: 'salado', name: 'El Mayordomo de Agosto', el: 2, sc: 1.5, hp: 1.35, sale: 1, con: [['salado', 2], ['medusa', 1]], t: 'Acaba con el Mayordomo de Agosto' }] },
       { b: 'Devolvérsela al puerto', p: 'La inclinas y dejas que corra hacia el mar. Tarda, y van a venir a taparla. Premio: +8% de velocidad de acción.', f: [{ k: 'aguantar', cada: 10, r0: 6, r1: 8.5, olas: [['salado', 'salado', 'medusa'], ['morena', 'salado', 'morena', 'salado'], ['salado', 'salado', 'salado', 'medusa', 'medusa']], t: 'Cubre la tinaja mientras el verano corre hacia el puerto', lejos: 'Vuelve a la tinaja: la van a tapar' }] }] }] },
   { id: 'p12', main: 1, zone: 'a6', n: 'Las tres compuertas', f: [
-    { k: 'usar', o: 'q_compuerta', num: 3, salas: [1, 2, 3], ask: 'Levantar la compuerta', dur: 7.5, mas: 1, amb: 2, sale: ['salado', 'cangrejo', 'morena'], rs: 1.6, r: 3.2, reja: -1, rejaK: 'q_salmuro', t: 'Compuertas abiertas', lejos: 'Vuelve a la compuerta: sin ti se cierra' },
+    { k: 'usar', o: 'q_compuerta', num: 3, pad: 3.8, salas: [1, 2, 3], ask: 'Levantar la compuerta', dur: 7.5, mas: 1, amb: 2, sale: ['salado', 'cangrejo', 'morena'], rs: 1.6, r: 3.2, reja: -1, rejaK: 'q_salmuro', t: 'Compuertas abiertas', lejos: 'Vuelve a la compuerta: sin ti se cierra' },
     { k: 'jefe', fija: 1, t: 'Derrota a la Reina Cangreja' }] },
   // ---- acto III
   { id: 'p14', main: 1, zone: 'n7', n: 'Lana de nube', f: [
@@ -122,11 +124,8 @@ export const MAIN = [
     { k: 'cardar', num: 8, sala: -2, ask: 'Girar la lona', reja: -1, rejaK: 'q_balas', olas: [['marmol', 'esquilador', 'carnero'], ['carnero', 'carnero', 'esquilador'], ['esquilador', 'lancera', 'marmol', 'lancera']], t: 'Que el viento los meta en los rodillos', lejos: 'Vuelve a los rodillos' },
     { k: 'maestro', mob: 'esquilador', name: 'El Maestro Esquilador', sc: 1.5, hp: 2.1, sale: 1, ask: 'Girar la lona', con: [['carnero', 2]], t: 'Acaba con el Maestro: gira la lona y se quedará sin viento' },
     { k: 'guarda', t: 'Acaba con los que quedan en la salida' }] },
-  { id: 'p16', main: 1, zone: 'n8', n: 'La hora que falta', f: [
-    { k: 'eco', num: 3, sala: 1, salas: [1, 2, 3], golpes: 2, ask: 'Golpear', reja: 4, rejaK: 'q_puertasol', sale: ['sombra', 'hermana', 'marmol'], t: 'Que tu sombra rompa los sellos: repite todo lo que haces', espera: 'Aparta, tu sombra viene detrás' },
-    { k: 'duelo', sala: 4, name: 'Tu sombra', el: 2, hp: 2.3, sale2: ['sombra', 'sombra'], t: 'Acaba con tu sombra' },
-    { k: 'guarda', t: 'Acaba con los que quedan en la salida' }] },
 ];
+for (const f of FICHAS) MAIN.push({ main: 1, zone: f.id, ...f.mision });
 export const QU = Object.fromEntries([...QUESTS, ...MAIN].map(q => [q.id, q]));
 
 // ---------- gemas: cada clase aprende en este orden ----------

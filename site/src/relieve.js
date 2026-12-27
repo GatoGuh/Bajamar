@@ -1,5 +1,6 @@
 // Relieve: lo que cierra cada zona (riscos, setos, muros), lo que cubre el suelo y las piezas grandes que hay que rodear.
 import { G, hex, mix, noise } from './geo.js';
+import { por } from './zonas/index.js';
 const PI = Math.PI, H = PI / 2, TAU = PI * 2, LEA = 1, CLO = 2, BON = 5, WOO = 6, ENG = 8, RUS = 9, POL = 11, SMO = 13;
 const sst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const R = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -149,6 +150,7 @@ export const CIERRE = {
   costillar: { v: ['circulo','esqueleto','hoguera'], n: ['muro_h', 'costillas', 'risco1', 'muro_h', 'risco2'], s: ['risca', 'espinazo', 'bones'], b: ['risco3', 'risco3', 'costillas'], p: 3.0, c: 1, x: ['c_craneo', 'c_costillar'], m: { s_hueso: .5, s_china: .8, s_mata: .2, s_palo: .1 } },
   fosa: { v: ['esqueleto','circulo'], n: ['risco2', 'setas', 'risco1', 'risco3', 'setas'], s: ['risca', 'polyp', 'risca'], b: ['risco3', 'risco1'], p: 2.8, c: 1, x: ['c_setas'], m: { s_cristal: .12, s_china: 1.1, s_mata: .15, s_hueso: .12, s_astilla: .1 } },
 };
+Object.assign(CIERRE, por('cierre')); Object.assign(PIEDRA, por('piedra'));
 export const BAJO = ['s_mata', 's_china', 's_hoja', 's_palo', 's_flor', 's_hueso', 's_astilla', 's_cristal', 's_cera'];
 // coloca cierre, segunda fila, centros y cubierta. add(pieza, x, z, escala, giro); sd = distancia al borde (positiva dentro)
 export function relieve(L, ter, box, sd, add, hub, obj = [], lamps) {

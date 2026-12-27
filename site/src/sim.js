@@ -1,4 +1,5 @@
 // Motor de combate. No sabe nada de dibujo: emite eventos en `ev` y el resto los interpreta.
+import { HUECOS } from './zonas/index.js';
 import { frena, cajasObj, aparta, lejos } from './choque.js';
 import { HUELLA } from './huellas.js';
 import { MOBS, BOSSES, BIOMES, RMODS, SALTS, SKILLS, SUPS, mobHp, mobDmg, xpFor, MAXLV, ELS } from './data.js';
@@ -14,7 +15,7 @@ let EID = 1;
 export class World {
   constructor(h, z) {
     this.h = h; this.z = z; this.t = 0; this.ev = []; this.mobs = []; this.pr = []; this.ar = []; this.al = []; this.loot = []; this.obj = []; this.kills = 0; this.b = BIOMES[z.b]; this.gente = []; this.puertas = []; this.mis = []; this.luz = null;
-    this.ter = new Terrain(z.size, !!z.boss, { ...z, holes: !z.hub && ['cala', 'jardin', 'cosmos', 'ceniza', 'paramo', 'barbecho', 'camposanto', 'costillar', 'fosa', 'salinas', 'pecios', 'playa', 'coral', 'aldea', 'cereria', 'lonja', 'almacen', 'esquila', 'reloj'].includes(z.b) }); this.mod = {}; for (const m of z.mods || []) this.mod[m.id] = m.v; this.bon = z.bon || {};
+    this.ter = new Terrain(z.size, !!z.boss, { ...z, holes: !z.hub && ['cala', 'jardin', 'cosmos', 'ceniza', 'paramo', 'barbecho', 'camposanto', 'costillar', 'fosa', 'salinas', 'pecios', 'playa', 'coral', 'aldea', 'cereria', 'lonja', 'almacen', 'esquila', ...HUECOS].includes(z.b) }); this.mod = {}; for (const m of z.mods || []) this.mod[m.id] = m.v; this.bon = z.bon || {};
     this.p = { x: this.ter.start.x, z: this.ter.start.z, a: Math.PI / 2, foam: 0, foamT: 0, pres: 0, presT: 0, cds: [0, 0, 0, 0], dash: 1, dashT: 0, act: null, inv: 0, vx: 0, vz: 0, pot: 3, potC: 0, still: 0, sw: 0, swT: 0, buff: {}, lp: 0, slow: 0, burn: 0, hits: 0, trig: 0, lastB: -99, shT: 0 };
     this.recalc(); const p = this.p; p.life = this.C.life; p.sh = this.C.shield; p.br = this.C.breath; p.dash = this.C.dashN; this.calm = 1; this.fl = 0; this.rhythm(); this.deaths = 0; this.npc = []; if (!z.hub) { this.populate(); if (z.act) this.paso(); }
   }

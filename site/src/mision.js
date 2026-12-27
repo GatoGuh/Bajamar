@@ -5,6 +5,7 @@ import { MOBS, mobHp, mobDmg } from './data.js';
 import { rnd, ri, pick, clamp } from './rng.js';
 import { fases2 } from './mision2.js';
 import { fases3 } from './mision3.js';
+import { REGLAS } from './zonas/reglas.js';
 const TAU = Math.PI * 2, D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let OID = 1;
 export class Mision {
@@ -13,11 +14,13 @@ export class Mision {
   // salas del camino principal, contadas desde la entrada; en negativo, desde el final. 'lado' busca una sala lateral
   sala(s = 1) { const R = this.w.ter.rooms, M = R.filter(r => !r.side); if (s === 'fin') return this.w.ter.end; if (s === 'lado') { const L = R.filter(r => r.side); return L.length ? L[(this.q.id.charCodeAt(1) || 0) % L.length] : M[Math.min(M.length - 1, 2)]; } return M[clamp(s < 0 ? M.length + s : s, 1, M.length - 1)]; }
   // hueco libre de la sala, lejos de otras piezas de misión
-  sitio(r, pad = 2.6, sep = 4.5) { let b = null, bd = -1; for (let i = 0; i < 24; i++) { const s = this.w.ter.spot(r, pad), d = Math.min(99, ...this.w.obj.filter(o => !o.used).map(o => D(o, s))); if (d > sep) return s; if (d > bd) { bd = d; b = s; } } return b; }
+  // nunca al lado ni al otro lado de una reja cercana a la sala: lo que quede así vuelve hacia el centro
+  lejosReja(r, s) { for (let v = 0; v < 4; v++) { let ok = 1; for (const p of this.w.puertas) { if (D(p, r) > r.r + 6) continue; const L = Math.sign((r.x - p.x) * p.nx + (r.z - p.z) * p.nz) || -1, u = ((s.x - p.x) * p.nx + (s.z - p.z) * p.nz) * L, l = Math.abs((s.x - p.x) * p.nz - (s.z - p.z) * p.nx); if (u < 3.2 && l < 7) { ok = 0; s.x += p.nx * L * (3.4 - u); s.z += p.nz * L * (3.4 - u); for (let i = 0; i < 12 && this.w.ter.push(s, 1.4); i++); } } if (ok) break; if (v === 2) { const c = this.w.ter.rooms.indexOf(r) >= 0 ? r : s; s.x = c.x; s.z = c.z; } } return s; }
+  sitio(r, pad = 2.6, sep = 4.5) { let b = null, bd = -1; for (let i = 0; i < 24; i++) { const s = this.lejosReja(r, this.w.ter.spot(r, pad)), d = Math.min(99, ...this.w.obj.filter(o => !o.used).map(o => D(o, s))); if (d > sep) return s; if (d > bd) { bd = d; b = s; } } return b; }
   centro(r) { const s = { x: r.x, z: r.z }; for (let i = 0; i < 30 && this.w.ter.push(s, 3); i++); return s; }
   // contra la pared del fondo de la sala, mirando a la cámara
   // (sin salirse de la sala ni acercarse a una reja: si el paso sale hacia el fondo, la pieza podía acabar al otro lado y dejar la misión sin salida)
-  fondo(r) { const s = this.centro(r), T = this.w.ter, P = this.w.puertas.filter(p => D(p, r) < r.r + 6), lado = (p, x, z) => (x - p.x) * p.nx + (z - p.z) * p.nz, L = P.map(p => Math.sign(lado(p, r.x, r.z)) || -1); for (let i = 0; i < 40 && T.sdf(s.x, s.z - .4) > 1.5 && Math.hypot(s.x - r.x, s.z - .4 - r.z) < r.r + .5 && P.every((p, j) => lado(p, s.x, s.z - .4) * L[j] > 3.4); i++) s.z -= .4; return s; }
+  fondo(r) { const s = this.lejosReja(r, this.centro(r)), T = this.w.ter, P = this.w.puertas.filter(p => D(p, r) < r.r + 6), lado = (p, x, z) => (x - p.x) * p.nx + (z - p.z) * p.nz, L = P.map(p => Math.sign(lado(p, r.x, r.z)) || -1); for (let i = 0; i < 40 && T.sdf(s.x, s.z - .4) > 1.5 && Math.hypot(s.x - r.x, s.z - .4 - r.z) < r.r + .5 && P.every((p, j) => lado(p, s.x, s.z - .4) * L[j] > 3.4); i++) s.z -= .4; return s; }
   obj(k, s, o = {}) { const e = { id: 'm' + OID++, x: s.x, z: s.z, k, r: 2.6, q: this.q.id, ms: this, ...o }; this.w.obj.push(e); this.ob.push(e); return e; }
   mob(k, s, el = 0, o = {}) { const w = this.w, m = w.mob(k, s.x, s.z, el, o.g ?? 0); for (let i = 0; i < 10 && w.ter.push(m, m.r); i++); m.ms = this; if (o.name) { m.name = o.name; m.mods = o.mods || []; } if (o.hp) { m.mx *= o.hp; m.hp = m.mx; } m.dmg *= (o.dmg || 1) * 1.2; if (o.sc) { m.r *= o.sc / m.sc; m.sc = o.sc; } if (o.sale) { m.awake = 1; m.rise = 1.15; w.emit('rise', { x: m.x, z: m.z }); } this.mo.push(m); return m; }
   // los que salen alrededor de un punto; poca experiencia para que no compense repetir la misión muriendo
@@ -49,7 +52,7 @@ const vivos = L => L.filter(m => !m.dead);
 export const FASE = {
   // ---- activar objetos. dur: hay que quedarse al lado mientras se hace; amb: cuántos salen; trampa: el que se levanta contra ti
   usar: {
-    ini(f) { const M = this.w.ter.rooms.filter((r, i) => i && !r.last), n = f.num || 1, sd = M.filter(r => r.side), L = f.salas ? f.salas.map(s => this.sala(s)) : n > 1 ? M : [...sd, ...M.slice(M.length >> 1), ...M]; this.st.L = []; for (let i = 0; i < n; i++) { const r = f.salas ? L[i % L.length] : n > 1 ? L[Math.min(L.length - 1, Math.floor((i + .5) * L.length / n))] : L[0]; this.st.L.push(this.obj(f.o, f.centro === 'fondo' ? this.fondo(r) : f.centro ? this.centro(r) : this.sitio(r, f.pad || 3), { ask: f.ask, r: f.r || 2.6, rs: f.rs })); } if (f.trampa) this.st.tr = ri(0, n - 1); if (f.reja) this.st.pu = this.puerta(f.reja, f.rejaK); },
+    ini(f) { if (f.reja) this.st.pu = this.puerta(f.reja, f.rejaK); const M = this.w.ter.rooms.filter((r, i) => i && !r.last), n = f.num || 1, sd = M.filter(r => r.side), L = f.salas ? f.salas.map(s => this.sala(s)) : n > 1 ? M : [...sd, ...M.slice(M.length >> 1), ...M]; this.st.L = []; for (let i = 0; i < n; i++) { const r = f.salas ? L[i % L.length] : n > 1 ? L[Math.min(L.length - 1, Math.floor((i + .5) * L.length / n))] : L[0]; this.st.L.push(this.obj(f.o, f.centro === 'fondo' ? this.fondo(r) : f.centro ? this.centro(r) : this.sitio(r, f.pad || 3), { ask: f.ask, r: f.r || 2.6, rs: f.rs })); } if (f.trampa) this.st.tr = ri(0, n - 1); },
     usa(f, o) {
       this.toca(); const w = this.w; if (f.dur) { if (o.gira) return; o.gira = 1; o.pr = 0; o.ask0 = o.ask; o.ask = null; w.emit('gira', { o, x: o.x, z: o.z }); this.salen(o, FASE.usar.amb.call(this, f), 5, 7.5); this.st.sig = this.t + 2.6; return; }
       FASE.usar.hecho.call(this, f, o); },
@@ -150,4 +153,4 @@ function caido(g, dt, f) { const w = this.w, p = w.p; if (g.rise > 0) { g.rise -
 // aliado que pelea: busca al enemigo más cercano, le pega y te sigue
 function aliado(g, dt, f) { const w = this.w, p = w.p; g.an += dt; g.mv = 0; if (caido.call(this, g, dt, f)) return; g.cd -= dt; if (g.w > 0) { const w0 = g.w; g.w -= dt; if (g.w <= 0 && g.tg && !g.tg.dead && D(g, g.tg) < g.tg.r + 2.2 && !(g.tg.inv > 0)) { const m = g.tg; m.hp -= mobHp(w.z.lv) * .75; w.tope(m); m.fl = .12; m.awake = 1; w.emit('hit', { x: m.x, z: m.z, v: 1, crit: 0, el: 'p', id: m.id, r: m.r, a: Math.atan2(m.z - g.z, m.x - g.x), mel: 1, sk: 'cone' }); if (m.hp <= 0) w.kill(m, null); } return; }
   let m = null, bd = 10; for (const o of w.mobs) if (!o.dead && !o.hid && o.awake) { const d = D(o, g); if (d < bd) { bd = d; m = o; } } g.tg = m; if (m && D(g, p) < 13) { if (bd > m.r + 1.3) anda(w, g, null, m, 3.6, dt); else { g.a = Math.atan2(m.z - g.z, m.x - g.x); if (g.cd <= 0) { g.cd = 1.3; g.w = g.wm = .6; g.atkN = (g.atkN || 0) + 1; } } } else if (D(g, p) > 3) anda(w, g, w.ter, p, 3.8, dt); }
-fases2(FASE, { nave, anda, caido }); fases3(FASE, { nave, anda, caido });
+fases2(FASE, { nave, anda, caido }); fases3(FASE, { nave, anda, caido }); for (const f of REGLAS) f(FASE, { nave, anda, caido });

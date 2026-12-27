@@ -4,6 +4,7 @@
 // solución analítica con dos luces, la del sol y la del cielo. Aquí casi todo va por vértice, para que al píxel no le cueste.
 import * as T from '../lib/three.module.js';
 import { hex } from './geo.js';
+import { por } from './zonas/index.js';
 const sst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // lo que cambia en cada bioma sobre su LOOK; lo que no se diga sale de `luzDe`
 // pe: cuánta luz de cielo de más reciben los personajes, para que se lean
@@ -31,7 +32,6 @@ export const LUZ = {
   // ---- acto III ----
   esquila: { sun: '#ffeac0', si: 7.6, hemi: ['#a8c4ff', '#9a9478'], hi: 2.0, ex: .98, gr: [.99, 1, 1.03], na: [.52, .66, .88], ns: [1.0, .92, .76], nk: [.010, 2.2, 16, .007], nb: .65, va: [.80, .84, .92], pe: 1.3, vi: .7, li: 2 },
   costillar: { lo: .5, sun: '#ffe0b6', si: 7.0, hemi: ['#8c88d8', '#4a3c30'], hi: 2.1, ex: 1.12, gr: [.98, .99, 1.04], na: [.11, .10, .17], ns: [.60, .41, .26], nk: [.040, 1.8, 13, .010], nb: .7 },
-  reloj: { sun: '#ffbe7a', si: 9.6, hemi: ['#8a86dc', '#8a6c5c'], hi: 1.9, ex: 1.2, gr: [.98, 1.0, 1.02], na: [.44, .28, .48], ns: [1.0, .58, .33], nk: [.010, 2.2, 16, .007], nb: .45, va: [.80, .47, .33], pe: 1.35, vi: .75, li: 3 },
   // ---- acto IV ----
   ceniza: { sun: '#dcdcec', si: 5.6, hemi: ['#7a90d4', '#5a2418'], hi: 2.4, ex: 1.55, na: [.075, .050, .070], ns: [.30, .13, .09], nk: [.050, 1.6, 13, .010], nb: .4, lo: .9, li: 7, pe: 1.9 },
   fosa: { sat: 1.0, sun: '#a4d2ec', si: 4.8, hemi: ['#4e98c4', '#2c2444'], hi: 2.8, ex: 1.36, na: [.018, .052, .080], ns: [.055, .17, .22], nk: [.070, 1.5, 12.5, .011], nb: .4, lo: .8, li: 13, pe: 2.1 },
@@ -40,6 +40,7 @@ export const LUZ = {
   playa: { sun: '#ffd09a', si: 8.0, hemi: ['#80b2e2', '#4a4034'], hi: 2.0, ex: 1.12, na: [.15, .25, .33], ns: [.74, .55, .38], nk: [.026, 1.9, 14, .009], nb: .6 },
   coral: { sun: '#ffd2b4', si: 5.4, hemi: ['#6cc8dc', '#5a3444'], hi: 2.2, ex: 1.2, na: [.075, .17, .23], ns: [.42, .38, .38], nk: [.040, 1.7, 13, .010], nb: .5 },
 };
+Object.assign(LUZ, por('luz'));
 // valores de una zona: los suyos y, para lo que no diga, los de la casa. En los pueblos manda la dirección del sol de cada uno (`SOLP`)
 const BASE = { re: .35, lo: .7, ex: 1.12, gr: [1, 1, 1.02], al: [1, 1, .98], sat: 1.1, vi: .85, nk: [.03, 2, 14, .009], nb: .5, pe: 1.5, reb: 1.25, tr: 1, con: .16, va: [.03, .04, .06], rayos: 0 };
 export function luzDe(z, L0) {

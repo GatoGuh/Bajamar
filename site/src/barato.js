@@ -18,7 +18,7 @@ cambia('lights_physical_pars_fragment', 'void RE_Direct_Physical(', 'void RE_Ind
 // pinta solo el fondo (sin color) de lo que lleva hojas: así cada píxel de una copa se ilumina una vez y no una por hoja
 export const SIN_COLOR = 'gl_FragColor=vec4(0.);';
 // parte una malla grande en trozos con los mismos vértices, para no enviar lo que queda fuera de la pantalla
-export function trocea(m, lado = 11, alto = 1) {
+export function trocea(m, lado = 18, alto = 1) {
   const g = m.geometry, P = g.attributes.position.array, I = g.index.array, B = new Map(); for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, k = Math.floor(P[a] / lado) * 4096 + Math.floor(P[a + 2] / lado); let b = B.get(k); if (!b) B.set(k, b = []); b.push(I[t], I[t + 1], I[t + 2]); }
   const o = new T.Group(); o.renderOrder = 0; for (const b of B.values()) { const q = new T.BufferGeometry(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(new T.BufferAttribute(new Uint32Array(b), 1)); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of b) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } q.boundingSphere = new T.Sphere(new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + alto); const c = new T.Mesh(q, m.material); c.receiveShadow = m.receiveShadow; c.renderOrder = m.renderOrder; c.position.copy(m.position); o.add(c); }
   o.trozos = 1; o.fuera = () => { for (const c of o.children) c.geometry.dispose(); }; return o;

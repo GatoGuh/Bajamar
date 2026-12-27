@@ -1,4 +1,5 @@
 // Lo visual y lo sonoro de las misiones del acto III. Se mezcla en Render: acto3(e, w) atiende sus eventos y mundo3(dt, w, t) lo que cambia fotograma a fotograma.
+import { deEnemigos } from './zonas/index.js';
 import * as T from '../lib/three.module.js';
 import { hex, mix, noise } from './geo.js';
 import { sfx } from './audio.js';
@@ -26,7 +27,7 @@ Object.assign(PROPS, {
   // velo que le echan encima a un aliado: paño blanco con cenefa de oro, abierto por delante
   fx_velo: g => { for (const f of [1, 0]) g.mat('#d8cdb8', 0, .85, 0, CLO).grid(34, 16, (u, v) => { const a = H + .42 + u * (TAU - .84), s = Math.sin(Math.min(1, v * 2.6) * H), r = .17 * s + .20 * Math.pow(v, 1.4) + .022 * Math.sin(a * 9) * v - (f ? 0 : .006); return [Math.cos(a) * r * 1.12, 1.93 - v * 1.12 - .09 * Math.abs(Math.sin(a * 3.5)) * v * v + .04 * (1 - s), Math.sin(a) * r * (Math.sin(a) < 0 ? 1.1 : .95)]; }, { flip: f ^ 1, cf: (x, y, z, u, v, q) => v > .93 ? sh('#a87c38', f ? 1 : .4) : sh(mix(q, hex('#5a4a44'), .55 * sst(.45, .8, noise(u * 9, v * 5, 2)) * v), (f ? 1 : .42) * (.66 + .36 * (Math.sin(u * TAU * 9) * .5 + .5))) }); },
 });
-export const USA3 = { sombra: ['fx_garrasom'], hermana: ['fx_velo'], sombra_farera: ['fx_garrasom'], esquilador: ['fx_tijera', 'fx_tijera2'] };
+export const USA3 = { ...deEnemigos('usa'), sombra_farera: ['fx_garrasom'], esquilador: ['fx_tijera', 'fx_tijera2'] };
 export const ACTO3 = {
   // jirones de lana arrastrados por el aire
   lana(x, z, a, n, v = 9, ab = 12, y0 = .15) { const F = this.fx, c = Math.cos(a), s = Math.sin(a); for (let i = 0; i < n; i++) { const u = r2(ab), l = r2(ab * 1.2), k = v * (.7 + .6 * R1()); F.s({ x: x - c * 3 + c * l - s * u, y: y0 + R1() * R1() * 2, z: z - s * 3 + s * l + c * u, vx: c * k + r2(1), vz: s * k + r2(1), vy: .1 + R1() * .9, g: .5, dr: .15, L: .9 + .6 * R1(), s0: .07 + .12 * R1(), s1: .05 + .10 * R1(), ty: 17, no: 1, c: LAN, a: .8, r: R1() * 6 }); } },

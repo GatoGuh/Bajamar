@@ -1,4 +1,5 @@
 // Decorados del acto I, de los pueblos y de las misiones. Mismas herramientas que env.js, una función por pieza.
+import { por } from './zonas/index.js';
 import { G, hex, mix, noise } from './geo.js';
 import { H1 } from './relieve.js';
 import { tejado, DECO4 } from './deco4.js';
@@ -125,6 +126,7 @@ export const SCENES = {
     [['horcaviena', 0, -2.8, .95, 1.2], ['lapida', -2.4, -.2, 1.3, .3], ['cruz', 2.3, -.1, 1.4, -.2], ['velas', .5, .3, 1, 0, 1], ['reja', 4, -1, 1.1, -.1]],
   ],
 };
+Object.assign(SCENES, por('escenas'));
 export const TOWNS = { // [pieza, x, z, escala, giro, luz]. Lo transitable: círculo de 11 en el centro, dos de 6,4 a los lados (x ±9,5) y un ramal al fondo (z hasta -14)
   1: [['pu_posada', -10.4, -13.6, 1, .30, 1], ['pu_casona', 9.2, -13.8, 1, -.26, 1], ['pu_ermita', .4, -19.6, 1, 0, 1], ['pu_casita', 18.6, -9.4, 1, -.85, 1], ['pu_casita', -19.6, -6.4, 1, 1.05, 1], ['pu_cobertizo', 19.4, .2, 1, -1.35], ['casa2', -17.6, -16.6, 1.1, .5], ['casa1', 15.8, -18.4, 1.1, -.4], ['casa2', 6.0, -22.4, 1.1, -.1], ['casa1', -6.2, -22.6, 1.1, .2], ['casa2', 23.6, -4.4, 1.1, -1.1], ['horcaviena', -4.4, -14.8, 1.15, .3], ['pozo', 4.6, .6, 1, .4], ['bandera', 3.4, -11.4, 1, 0], ['tapia', -4.4, -10.2, 1, .5], ['valla', 11.6, 6.4, 1, .3], ['tapia', -12.4, 7, 1, -.3], ['carro', 15.8, 1.4, 1, 2.4], ['velas', -4.2, -4.6, .9, 0, 1], ['velas', 6.8, -4.6, 1, 1, 1], ['rueda', -5.6, -9.2, 1, .6], ['barrel', -7.2, -9.4, 1, .4], ['crate', 11.6, -8.8, 1, .2], ['enseres2', 13.6, -7.4, .9, -.7], ['farola', 5.2, -9.0, 1, .4, 1], ['farola', -14.6, -5.8, 1, 1, 1], ['horca0', 9.5, 7.4, .85, 2.8]],
   2: [['pu_almacenp', -10.2, -13.4, 1, .30, 1], ['pu_palafito', 9.0, -13.6, 1, -.25, 1], ['pu_palafito', 18.6, -7.6, .95, -.95, 1], ['pu_palafito', -19.4, -5.4, .95, 1.1, 1], ['barraca', 1.6, -18.6, 1.1, 0, 1], ['boat', -4.4, -12.2, 1.2, .8], ['boat', 13, 6.2, 1.1, 2.2], ['palm', -4.6, -16.2, 1.3, 0], ['palm', 4.4, -14.6, 1.2, 2], ['palm', 14.4, -13.4, 1.3, 1], ['palm', -16.8, -11, 1.3, 3], ['barrel', -7.4, -9.2, 1, .4], ['crate', 11.4, -8.4, 1, .2], ['lampost', -4.8, -7.4, 1.1, 0, 1], ['lampost', 6.2, -7.6, 1.1, 2, 1], ['pozo', 4.6, .6, 1, .4], ['chain', 10.6, 2.6, 1, 1]],

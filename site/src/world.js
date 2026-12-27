@@ -25,7 +25,10 @@ export class Terrain {
     for (let p = 0; p < 2; p++) { for (let j = 1; j < GN - 1; j++) for (let i = 1; i < GN - 1; i++) { const k = j * GN + i; rel(k, k - 1, 2); rel(k, k - GN, 2); rel(k, k - GN - 1, 2.83); rel(k, k - GN + 1, 2.83); } for (let j = GN - 2; j > 0; j--) for (let i = GN - 2; i > 0; i--) { const k = j * GN + i; rel(k, k + 1, 2); rel(k, k + GN, 2); rel(k, k + GN + 1, 2.83); rel(k, k + GN - 1, 2.83); } }
     for (let k = 0; k < g.length; k++) if (g[k] > 0) g[k] = Math.min(g[k], inn[k]);
     return g; }; campo(HO, 1);
-    this.calcFlow(this.start.x, this.start.z, 9999); const at = (x, z) => this.flow[clamp((z + HALF) / CS | 0, 0, GN - 1) * GN + clamp((x + HALF) / CS | 0, 0, GN - 1)] < 65535; if (tr < 4 && !R.every(r => { for (let a = 0; a < 6.28; a += .52) if (at(r.x + Math.cos(a) * r.r * .45, r.z + Math.sin(a) * r.r * .45)) return true; return at(r.x, r.z); })) continue; if (tr < 4 && !opt.hub && !this.fits()) continue;
+    this.calcFlow(this.start.x, this.start.z, 9999); const at = (x, z) => this.flow[clamp((z + HALF) / CS | 0, 0, GN - 1) * GN + clamp((x + HALF) / CS | 0, 0, GN - 1)] < 65535; const todas = () => R.every(r => { for (let a = 0; a < 6.28; a += .52) if (at(r.x + Math.cos(a) * r.r * .45, r.z + Math.sin(a) * r.r * .45)) return true; return at(r.x, r.z); });
+    // último recurso (1 mapa de cada 1300 en la Salina): la pieza grande de la arena tapa la entrada, así que se deja atravesar
+    if (tr === 4 && this.cer && (!todas() || !this.fits())) { this.col = []; this.cer = null; this.calcFlow(this.start.x, this.start.z, 9999); }
+    if (tr < 4 && !todas()) continue; if (tr < 4 && !opt.hub && !this.fits()) continue;
     for (let k = 0; k < g.length; k++) if (g[k] > .3 && this.flow[k] === 65535 && !this.cer?.[k]) g[k] = -.8; break; }
     if (this.holes?.length) this.campo = campo;
   }
@@ -62,5 +65,5 @@ export class Terrain {
   corta(k, u, v) { const C = this.cerD, r = (a, u) => (u > 0 ? C[a] : C[a - 1]) & 2, d = (a, v) => (v > 0 ? C[a] : C[a - GN]) & 4; return u && v ? r(k, u) || d(k, v) || r(k + v * GN, u) || d(k + u, v) : u ? r(k, u) : d(k, v); }
   // hacia el centro de la celda siguiente, sin cortar esquinas cerradas: ir solo «en diagonal» dejaba a quien sigue la ruta temblando entre dos celdas
   dir(x, z) { if (this.ult && this.ult[4] !== this.cerD) this.calcFlow(...this.ult); /* rutas pedidas antes de colocar los decorados */ const i = clamp((x + HALF) / CS | 0, 1, GN - 2), j = clamp((z + HALF) / CS | 0, 1, GN - 2); let b = this.flow[j * GN + i], bi = 0, bj = 0; if (b === 65535) return null; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const c = this.flow[(j + v) * GN + i + u]; if (c < b && !(this.cerD && c && (u || v) && this.corta(j * GN + i, u, v)) && !(u && v && (this.flow[j * GN + i + u] === 65535 || this.flow[(j + v) * GN + i] === 65535))) { b = c; bi = u; bj = v; } } if (!bi && !bj) return null; const dx = (i + bi + .5) * CS - HALF - x, dz = (j + bj + .5) * CS - HALF - z, l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; }
-  spot(r, pad = 1.5) { for (let i = 0; i < 30; i++) { const a = rnd(6.28), d = Math.sqrt(rnd()) * r.r, x = r.x + Math.cos(a) * d, z = r.z + Math.sin(a) * d; if (this.sdf(x, z) > pad) return { x, z }; } return { x: r.x, z: r.z }; }
+  spot(r, pad = 1.5) { let b = { x: r.x, z: r.z }, bd = this.sdf(r.x, r.z); for (let i = 0; i < 30; i++) { const a = rnd(6.28), d = Math.sqrt(rnd()) * r.r, x = r.x + Math.cos(a) * d, z = r.z + Math.sin(a) * d; const q = this.sdf(x, z); if (q > pad) return { x, z }; if (q > bd) { bd = q; b = { x, z }; } } return b; }
 }
