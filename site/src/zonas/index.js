@@ -3,7 +3,8 @@
 // Campos: id, act, tras (zona detrás de la que va), b (bioma), zona (texto, nivel, tamaño, premio), mision, bioma (contratos), huecos, contratos, color y dibujo (Catastro), ambiente (AMB),
 // aspecto (LOOK), luz (LUZ), piedra (PIEDRA), hierba, cierre (CIERRE), escenas (SCENES) y enemigos: { id: { mob (MOBS), detalle, sangre, voz, usa } }
 import n8 from './n8.js';
-export const FICHAS = [n8];
+import n9 from './n9.js';
+export const FICHAS = [n8, n9];
 // un campo de todas las fichas, por bioma
 export const por = c => Object.fromEntries(FICHAS.filter(f => f[c] !== undefined).map(f => [f.b, f[c]]));
 // un campo de los enemigos de todas las fichas, por enemigo

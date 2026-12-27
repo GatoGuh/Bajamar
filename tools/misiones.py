@@ -54,6 +54,12 @@ def js(pg):
         f('n8_enemigos',"mata();const c=P().st.c;ir(c.x+4,c.z+3);P().salen(__g.w.p,['sombra','hermana','marmol','marmol'],3,4.5);vivo(100)")
         f('n8_puerta',"mata();const p=P().st.pu;ir(p.x-p.nx*4.5,p.z-p.nz*4.5+1);vivo(3)");f('n8_duelo',"mata();P().n=2;P().suma();const m=P().st.m;ir(m.x-2,m.z+2.6);vivo(40)")
         f('n8_anda',"mata();vivo(20);__g.R.hr=.999;vivo(6)")
+    if 'n9' in Z:
+        pg.evaluate("zona('n9')");f('n9_yo',"const o=P().st.L[0].o;ir(o.x-3,o.z+3.6);P().on=1;__g.w.torm.t=1.75;vivo(42,(w,I)=>{w.p.inv=0})");f('n9_cae',"__g.w.torm.t=.05;vivo(4)");f('n9_sube',"const o=P().st.L[0].o;ir(o.x+1.2,o.z+2.4);P().usa(o);vivo(40)")
+        f('n9_mastil',"mata();const o=P().st.L[0].o;o.h=o.hh=1;ir(o.x+3.6,o.z+3);__g.w.torm.t=.05;__g.w.torm.b=null;__g.w.torm.t=.6;vivo(20)");f('n9_llena',"vivo(16)");f('n9_varios',"mata();const S=P().st.L[2];ir(S.o.x+1,S.o.z+5);vivo(6)")
+        f('n9_enemigos',"mata();const c=P().st.L[1].c;ir(c.x,c.z+2);P().salen(__g.w.p,['sacristan','sacristan','carnero','hermana'],3,4.5);vivo(92)");f('n9_puerta',"mata();const p=P().st.pu;ir(p.x-p.nx*4.5,p.z-p.nz*4.5+1);vivo(3)");f('n9_abierta',"P().n=2;P().suma();vivo(9)")
+        f('n9_capellan',"const S=P().st,m=S.m;m.dead=0;m.hp=m.mx;S.hp=m.hp;ir(m.x-2.5,m.z+3);m.awake=1;m.rayos=3;__g.w.torm.t=9;m.cd=0;for(let k=0;k<70&&!(m.w>0&&m.w<m.wm*.6);k++)vivo(1)");f('n9_traga',"const S=P().st;__g.w.torm.b=null;__g.w.torm.t=.6;S.m.hp=S.m.mx;vivo(20)");f('n9_suelta',"const S=P().st,o=S.P[0];o.h=o.hh=1;S.m.x=o.x+3;S.m.z=o.z+1.5;ir(o.x+1,o.z+5);__g.w.torm.t=.6;__g.w.torm.b=null;vivo(20)")
+        f('n9_escampa',"const S=P().st;S.m.rayos=0;mata();vivo(20);__g.R.esc=.995;mata();vivo(8)")
     while len(I)%3:I.append(I[0]*0)
     cv2.imwrite('/tmp/c.png',np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]))
 shot.run('site/index.html',None,W,Hh,js,500)

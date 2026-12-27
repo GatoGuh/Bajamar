@@ -44,7 +44,7 @@ Niveles 1 a 6. La experiencia del acto I va reducida (`xp` en `ACT`) para llegar
 Enemigos nuevos: Salado (coraza de sal que se rompe), Estibador (garfio y soga: te engancha y te arrastra; sustituye al Buzo de Embargos), Pujador (se queda con un lote y lo usa).
 
 ## Acto III: aprobado por Jan el 26-12-2026 (todo)
-**Construidas: La Esquila (`n7`) y El Reloj de Sol (`n8`).** Faltan `a7`, `a8`, `n9`, `a9` y las dos secundarias. La experiencia de `a7`–`a9` está rebajada de forma provisional; repartirla de verdad cuando estén las seis.
+**Construidas: La Esquila (`n7`), El Reloj de Sol (`n8`) y Los Pararrayos (`n9`).** Faltan `a7`, `a8`, `a9` y las dos secundarias. La experiencia de `a7`–`a9` está rebajada de forma provisional; repartirla de verdad cuando estén las seis.
 Al Claustro le embargaron el cielo por partes: el viento, la sombra y la tormenta. Orden de juego y principal de cada zona. Unos 38 enemigos por zona, como en el acto II.
 | # | Zona | Aspecto | Principal por fases | Qué cambia |
 |---|---|---|---|---|
