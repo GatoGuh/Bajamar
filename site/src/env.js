@@ -19,6 +19,7 @@ import { DECO7, EMI7, PIE7 } from './deco7.js';
 import { DECO8, EMI8, PIE8 } from './deco8.js';
 import { DECO9, EMI9, PIE9 } from './deco9.js';
 import { CASAS } from './casas.js';
+import { RESTOS } from './restos.js';
 const PI = Math.PI, H = PI / 2, sst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, gs = (x, w) => Math.exp(-(x / w) * (x / w));
 const ME = 0, LEA = 1, CLO = 2, BON = 5, WOO = 6, ENG = 8, RUS = 9, POL = 11, HAI = 12, SMO = 13;
 export const LOOK = {
@@ -115,7 +116,7 @@ export const DECO = {
   bones: g => { g.mat('#c4b490', 0, .65, 0, BON); for (let i = 0; i < 5; i++) { const a = i * 1.4, x = Math.cos(a) * .3, z = Math.sin(a) * .3; g.tube([[x - Math.cos(a * 2) * .3, .06, z - Math.sin(a * 2) * .3], [x, .09, z], [x + Math.cos(a * 2) * .3, .05, z + Math.sin(a * 2) * .3]], [.055, .03, .055], { seg: 6 }); } g.at(.35, .14, .25, 0, .6, .2, h => { h.ball(0, .02, 0, .13, .13, .15, { seg: 12, sh: (a, b) => 1 - .1 * Math.max(0, Math.sin(a)) }); h.mat('#0c0a08', 0, .9); for (const s of [1, -1]) h.ball(s * .05, .03, .125, .035, .032, .02, { seg: 7 }); h.mat('#c4b490', 0, .65, 0, BON).slab(0, -.09, .08, .1, .05, .09, 4); }); },
   vent: g => { g.mat('#2a2a30', 0, .85, 0, RUS).loft([{ y: -.1, x: .8, z: .75 }, { y: .4, x: .45, z: .45 }, { y: 1.1, x: .32, z: .33 }, { y: 1.7, x: .22, z: .24 }, { y: 1.75, x: .15, z: .16 }], { seg: 16, sub: 3, cap: 0, sh: (a, v) => 1 + .3 * noise(Math.cos(a) * 2, v * 5, Math.sin(a) * 2) + .07 * Math.sin(a * 6 + v * 8) }); g.mat('#ff6a2a', 0, .3, 1.7).ball(0, 1.68, 0, .16, .05, .16, { seg: 9 }); g.mat('#ff7a3a', 0, .4, 1); for (let i = 0; i < 4; i++) { const a = i * 1.7; g.tube([[Math.cos(a) * .26, 1.5, Math.sin(a) * .26], [Math.cos(a + .3) * .42, .9, Math.sin(a + .3) * .42], [Math.cos(a) * .6, .3, Math.sin(a) * .58]], [.012, .02, .004], { seg: 4, sub: 3 }); } },
 };
-Object.assign(DECO, DECO2, RELIEVE, DECO3, DECO4, DECO5, DECO6, DECO7, DECO8, DECO9, CASAS); for (const k in LOOK) LOOK[k].k = k;
+Object.assign(DECO, DECO2, RELIEVE, DECO3, DECO4, DECO5, DECO6, DECO7, DECO8, DECO9, CASAS, RESTOS); for (const k in LOOK) LOOK[k].k = k;
 // sol de los pueblos: lateral y algo por delante, para que las fachadas no queden en sombra y se lea su relieve
 const SOLP = { 1: [-11, 8, 4.5], 2: [-9, 10, 4.5], 3: [-11, 8.5, 4], 4: [-9, 9, 5] };
 const DC = {}; export const decoGeo = (k, L, b) => DC[k + (/^(rock|risc|s_|c_|mata|farallon|aguja|piedras|terraza|osamenta|setas|colada|basalt|vent|hoguera|isla\d|colgante|muro_h|costillas|espinazo)/.test(k) ? L.k : k === 'islet' ? b : '')] ||= (() => { const g = new G((k in DECO6 || k in DECO8 || k in DECO9) && k !== 'q_faro' && !/salmuro|tinajas2/.test(k) ? 1 : /^(st_|chest|salida|portal|hito|horcaviena|q_)/.test(k) ? .85 : /^(risc|farallon|muro_h|c_craneo)/.test(k) ? .8 : /^(s_|ar_)/.test(k) ? 1 : /^(casa|barraca|panteon|fragua|carro|c_|colada|nichos|casco|terraza|fachada|muro_c|colmenas|tendal|enseres)/.test(k) ? .7 : .58); g.deco = 1; if (PZ[k]) g.pieza(k, { pal: PIEDRA[L.k] || PIEDRA.paramo }); else DECO[k](g, L); const b = g.build(); b.hoja = g.hoja; return b; })();

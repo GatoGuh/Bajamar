@@ -4,7 +4,7 @@ import sys,importlib,pickle;from base import *
 import xatlas
 S=512
 # familia -> (primera capa, texeles por metro). Cada familia puede ocupar varias capas seguidas: apunta aquí las que gasta y sube CAPAS en mat.js
-HORNO={'marmol':(35,3,96),'obra':(38,5,120),'enseres':(43,3,120),'casas':(46,4,120)}
+HORNO={'marmol':(35,3,96),'obra':(38,5,120),'enseres':(43,3,120),'casas':(46,4,120),'restos':(50,5,115)}
 TEX={}
 def grano(k,P,G):
     """la textura repetida que llevaba el material, para no perder su grano: (tono, rugosidad, normal inclinada)"""

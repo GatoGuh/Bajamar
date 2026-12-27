@@ -1,5 +1,6 @@
 // Acto I de la 1.0: el Portazgo, la Aldea Precintada, la Cerería y las piezas de sus misiones.
 // Igual que en deco.js, la segunda forma (…_) es cómo queda la pieza después de usarla.
+import { RESTOS, torre as silleria } from './restos.js';
 import { fachadas } from './casas.js';
 import { hex, mix, noise } from './geo.js';
 import { DECO2, SCENES, DECO2_SMALL, DECO2_TALL, DECO2_BIG, H2 } from './deco.js';
@@ -62,10 +63,10 @@ export const DECO3 = {
   q_torno_: g => DECO3.q_torno(g),
   q_reja: g => reja(g, 0), q_reja_: g => reja(g, 1), q_verjon: g => verjon(g, 0), q_verjon_: g => verjon(g, 1),
   q_torre: g => torre(g, 0), q_torre_: g => torre(g, 1),
-  q_espanta: g => { DECO2.espanta(g); cuervo(g, -.72, 1.55, 0, .5); cuervo(g, .66, 1.58, 0, -.7, .92); cuervo(g, .55, 0, .75, 2.1, 1.05); cuervo(g, .05, 2.4, 0, .2, .8); cuervo(g, -.7, 0, .5, -1, .95, 1); },
+  q_espanta: g => { RESTOS.espanta(g); cuervo(g, -.72, 1.55, 0, .5); cuervo(g, .66, 1.58, 0, -.7, .92); cuervo(g, .55, 0, .75, 2.1, 1.05); cuervo(g, .17, 2.40, -.02, .2, .8); cuervo(g, -.7, 0, .5, -1, .95, 1); },
   q_espanta_: g => { beam(g, [0, -.1, 0], [.12, 1.0, .05], .1); g.at(.3, .06, .5, 0, .8, .06, q => beam(q, [-.9, 0, 0], [.9, .05, 0], .085)); for (const f of [1, 0]) g.mat('#5d4a3a', 0, .92, 0, CLO).grid(12, 8, (u, v) => [(u - .5) * 1.1, .05 + .09 * noise(u * 5, v * 5, 1), .1 + (v - .5) * .9], { flip: f, cf: (X, Y, Z, u, v, q) => sh(q, .5 + .6 * noise(u * 9, v * 9, 4)) }); g.mat('#c4a052', 0, .9, 0, HAI); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .2 + .7 * R(i, 61); g.tube([[Math.cos(a) * r, .03, Math.sin(a) * r], [Math.cos(a + .5) * (r + .3), .05, Math.sin(a + .5) * (r + .3)]], [.014, .003], { seg: 3, sub: 1 }); } },
   // el impostor: ni un cuervo, algo más alto, con botas y la cabeza vuelta
-  q_espanton: g => { g.at(0, 0, 0, .03, 0, -.04, [1.06, 1.1, 1.06], q => DECO2.espanta(q)); g.mat('#33251a', 0, .75, 0, LEA); for (const s of [1, -1]) { g.tube([[s * .14, .82, 0], [s * .16, .3, .02], [s * .17, .06, .02]], [.1, .085, .08], { seg: 8, sub: 2 }); g.ball(s * .18, .06, .1, .085, .07, .17, { seg: 8 }); } },
+  q_espanton: g => { g.at(0, 0, 0, .03, 0, -.04, [1.06, 1.1, 1.06], q => RESTOS.espanta(q)); g.mat('#33251a', 0, .75, 0, LEA); for (const s of [1, -1]) { g.tube([[s * .14, .82, 0], [s * .16, .3, .02], [s * .17, .06, .02]], [.1, .085, .08], { seg: 8, sub: 2 }); g.ball(s * .18, .06, .1, .085, .07, .17, { seg: 8 }); } },
   q_precinto: g => g.at(-.9, 0, .35, 0, 0, 0, () => fachada(g, 0, .9)),
   // abierta: la hoja de par en par, el hueco negro y el lacre roto en el umbral
   q_precinto_: g => g.at(-.9, 0, .35, 0, 0, 0, () => { fachadas[0](g); g.mat('#070605', 0, 1, 0, 0).grid(2, 2, (u, v) => [.9 + (u - .5) * 1.02, .14 + v * 1.86, .025]); g.at(1.44, 0, .10, 0, -1.95, 0, () => { g.madero(-.5, 1.06, 0, .98, 1.84, .06, 4, '#5a3f2b'); for (const y of [.5, 1.6]) g.madero(-.5, y, .05, .92, .12, .04, 7 + y, '#3f2b1d'); }); for (const [x, z, a, k] of [[.55, .62, .4, .16], [1.2, .85, 2.1, .12], [.9, 1.15, 4, .09]]) g.at(x, .05, z, -1.45, a, 0, () => lacre(g, 0, 0, 0, k)); g.at(.75, .03, .95, -1.5, .3, 0, () => cinta(g, [-.5, 0, 0], [.45, .12, .01], .14, 3)); }),
@@ -90,8 +91,7 @@ function verjon(g, ab) {
 const ME0 = 0;
 // torre del portazgo con una honda de contrapeso arriba; usada, la honda se ha venido abajo
 function torre(g, ro) {
-  const C = ['#77756d', '#8c8980', '#65635d']; for (let j = 0; j < 10; j++) { const r = 1.72 - .042 * j; for (let i = 0; i < 13; i++) { const a = (i + (j & 1) * .5) / 13 * TAU, k = i + j * 17; if (Math.sin(a) > .93 && j < 4) continue; if (ro && j > 7 && R(k, 5) < .5) continue; g.mat(C[R(k, 1) * 3 | 0], 0, .9, 0, RUS).at(Math.cos(a) * r, .25 + j * .5, Math.sin(a) * r, 0, -a + H, 0, q => q.caja(0, 0, 0, .84, .5, .5, 6, .045)); } }
-  g.mat('#0b0807', 0, 1).caja(0, .85, 1.55, .85, 1.65, .3, 9); beam(g, [-.55, 0, 1.92], [-.55, 1.9, 1.92], .16); beam(g, [.55, 0, 1.92], [.55, 1.9, 1.92], .16); beam(g, [-.72, 1.9, 1.92], [.72, 1.9, 1.92], .2); g.mat('#0b0807', 0, 1).caja(.5, 3.2, 1.5, .18, .7, .2, 9);
+  const C = ['#77756d', '#8c8980', '#65635d']; silleria(g, 1.88, 1.50, 4.95, 4, j => [.20 - .012 * j, .195 - .012 * j, .18 - .01 * j], ro ? (j, i) => j === 3 && (i === 1 || i === 2) : null); g.at(0, 0, 1.92, 0, 0, 0, .92, () => g.pieza('fa_puerta', { c: [.21, .205, .19] })); g.mat('#0b0807', 0, 1).caja(.62, 3.2, 1.52, .16, .8, .2, 9); g.encaja('losa1', .62, 2.74, 1.60, .56, .12, .30, { c: '#77756d' }); g.encaja('sillar4', .62, 3.70, 1.58, .60, .22, .26, { c: '#77756d' });
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; beam(g, [Math.cos(a) * 1.5, 4.85, Math.sin(a) * 1.5], [Math.cos(a) * 2.1, 5.2, Math.sin(a) * 2.1], .13); } for (let i = 0; i < 11; i++) { const X = -2 + i * .4, l = 2 * Math.sqrt(Math.max(.1, 4.7 - X * X)); if (ro && i > 6 && i < 9) continue; g.mat(['#5a4230', '#4b3626', '#6a5038'][i % 3], 0, .85, 0, WOO).caja(X, 5.24, 0, .37, .12, l, 9); } for (let i = 0; i < 12; i++) if (i % 3 || !ro) { const a = (i + .5) / 12 * TAU; g.mat(i % 2 ? '#5a4230' : '#4b3626', 0, .85, 0, WOO).at(Math.cos(a) * 2.12, 5.65, Math.sin(a) * 2.12, 0, -a + H, 0, q => q.caja(0, 0, 0, 1.0, .75, .08, 8)); }
   if (!ro) { beam(g, [-.45, 5.3, 0], [0, 7.0, 0], .16); beam(g, [.45, 5.3, 0], [0, 7.0, 0], .16); beam(g, [0, 6.35, 1.75], [0, 7.75, -2.3], .2, '#4a3626'); rope(g, [[0, 7.7, -2.25], [0, 6.5, -2.5], [0, 5.9, -2.3]], .03); g.mat('#6a5a44', 0, .9, 0, LEA).ball(0, 5.8, -2.25, .26, .16, .26, { seg: 8 });
     rope(g, [[0, 6.4, 1.72], [0, 4.4, 2.2], [0, 2.6, 2.2]], .045, '#a58c5e'); g.at(0, 2.0, 2.25, 0, .3, .05, q => { q.mat('#5a4230', 0, .85, 0, WOO).caja(0, 0, 0, .95, .8, .8, 9); q.mat('#33302f', .8, .5, 0, RUS); for (const y of [-.25, .25]) q.caja(0, y, 0, 1.0, .09, .85, 9); for (let i = 0; i < 6; i++) q.mat(C[i % 3], 0, .9, 0, RUS).ball(-.28 + (i % 3) * .28, .46, i < 3 ? -.18 : .18, .2, .17, .2, { seg: 7 }); }); }
