@@ -18,7 +18,7 @@ const VEST = { // tela y pelo lo llevan mucho menos que el metal (`te`); las gri
   dorado: 'float k=smoothstep(.48,.66,dt2.r+(mp.b-.5)*.30)*te; diffuseColor.rgb=mix(diffuseColor.rgb*.85,vec3(.86,.50,.14)*(.30+mp.b*.75),k*.92); mt=mix(mt,1.,k); rg=mix(rg,.27,k);',
 };
 // atlas de materiales: normal, albedo y rugosidad. Hasta la 34 se repiten; desde la 35 son el detalle horneado de las esculturas (tools/escultor/horno.py), con su sitio exacto en cada pieza
-export const CAPAS = 64;
+export const CAPAS = 66;
 export async function loadAtlas(base, size = 512, onp) {
   const n = CAPAS, d = new Uint8Array(size * size * 4 * n), cv = document.createElement('canvas'); cv.width = cv.height = size * 2; const x = cv.getContext('2d', { willReadFrequently: true });
   for (let k = 0; k < n; k++) { const im = new Image(); im.src = base + 'm' + k + '.webp'; await im.decode(); x.drawImage(im, 0, 0, size * 2, size * 2); const p = x.getImageData(0, 0, size * 2, size * 2).data, W = size * 2; for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const o = (k * size * size + j * size + i) * 4, a = (j * W + i) * 4, b = ((j + size) * W + i) * 4; d[o] = p[a]; d[o + 1] = p[a + size * 4]; d[o + 2] = p[b]; d[o + 3] = p[b + size * 4]; } onp?.((k + 1) / n); }

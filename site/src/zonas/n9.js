@@ -17,5 +17,5 @@ export default {
   cierre: { v: ['v_campana', 'v_cable', 'v_campana', 'lajas'], n: ['faldon', 'faldonb', 'chapitel', 'faldon', 'chimen', 'faldonb', 'pilarc'], s: ['pretil', 'gargola', 'pretil'], b: ['chapitel', 'faldona', 'faldona'], bs: .6, p: 3.2, c: 1, x: ['c_torre'], m: { s_lasca: .7, s_china: .3, s_mata: .12 } },
   escenas: [[['faldonb', 0, -1.7, 1, 0], ['carrete', -2.4, -.6, 1, .4], ['lajas', 2.3, -.5, 1, -.4]], [['chapitel', -2.0, -1.6, 1, 0], ['faldon', .7, -1.8, 1, 0], ['carrete', 2.9, -.5, 1, .7]], [['chimen', 0, -1.7, 1.1, 0], ['pilarc', -2.2, -1.3, 1, 0], ['pilarc', 2.2, -1.3, 1, 0]]],
   // ---- enemigos que solo son suyos ----
-  enemigos: { sacristan: { mob: { n: 'Sacristán de Cobre', hp: 1.25, dmg: 1.1, spd: 2.7, r: .5, range: 8, atk: 3.1, wind: .95, k: 'cast', el: 'l', xp: 1.5 }, detalle: .5, sangre: [.10, .30, .24], voz: 'ah' } },
+  enemigos: { sacristan: { mob: { n: 'Sacristán de Cobre', hp: 1.25, dmg: 1.1, spd: 2.7, r: .5, range: 8, atk: 3.1, wind: .95, k: 'cast', el: 'l', xp: 1.5 }, detalle: .5, sangre: [.035, .055, .05], voz: 'ah' } },
 };

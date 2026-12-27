@@ -135,7 +135,7 @@ export class Ataques {
   }
   // objeto que cae del cielo; h altura que le queda
   caida(a, u, dt) { const k = a.src?.k, h = (1 - u) * a.d * 15, F = this.R.fx; if (h > 13) return 1; const y = h + .4, x = a.x + h * .22, z = a.z, an = dt > .001, est = (c, n, s0) => { if (an && R1() < dt * n) F.s({ x: x + (R1() - .5) * .3, y: y + 1, z, vx: .6, vy: 2, L: .45, s0, s1: s0 * 2.1, ty: 8, no: 1, c, a: .34, r: R1() * 6 }); };
-    if (a.roca) { this.pon('fx_canto', x, y, z, u * 5 + a.id, u * 7, 0, 1.35); est([.4, .35, .3], 34, .5); return 1; }
+    if (a.roca) { this.pon('fx_canto', x, y, z, u * 5 + a.id, u * 7, 0, a.esc || 1.35); est([.4, .35, .3], 34, .5); return 1; }
     const m = CAE[k]; if (!m) return 0; if (k === 'rapero') { this.pon(m, x, y, z, a.id, 0, -.2, 1.15); est([.05, .05, .09], 46, .35); } else if (k === 'rape') { this.pon(m, x, y + .5, z, a.id, u * 9 + a.id, .2, 1.75); F.ad.add(x, y + .5, z, 2.4, 2.4, 0, 0, ...EC.c, .16); est([.72, .87, .97], 40, .7); if (an && R1() < dt * 40) F.s({ x, y: y + 1.2, z, vy: 2.4, L: .4, s0: 1, s1: .3, ty: 20, c: [.1, .32, .7], a: .42 }); } else if (k === 'almirante') { this.pon(m, x, y + .3, z, a.id, .25, -.2, 1.25); est([.34, .3, .27], 30, .5); } else { this.pon(m, x, y, z, u * 5 + a.id, u * 8, 0, .85); return 0; } return 1; }
   // ---------- lo que lanza el héroe ----------
   // Sentencia y sus lanzas de luz, y el Pararrayos

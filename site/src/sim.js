@@ -9,6 +9,7 @@ import { Terrain } from './world.js';
 import { compute, ESCO } from './stats.js';
 import { drop, makeSonda, rollUnique } from './items.js';
 import { anota } from './mision3.js';
+import { mazazo } from './mision5.js';
 import { rnd, ri, pick, chance, clamp, wpick } from './rng.js';
 const TAU = Math.PI * 2, D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), angd = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 let EID = 1;
@@ -79,7 +80,7 @@ export class World {
     if (F.has('furnace') && this.t > (p.fuT || 0)) { p.fuT = this.t + .5; for (const m of this.mobs) if (!m.dead && D(m, p) < 4.5) this.dot(m, 'f', (this.C.sk[0]?.tot || 5) * .22, 1.2, this.C.sk[0]); }
     // movimiento
     let mx = I.mx || 0, mz = I.mz || 0; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; } const act = p.act;
-    let sp = C.move * (1 + .04 * (p.swL || 0)) * (p.slow > 0 ? .65 : 1); if (act) sp *= act.mv; if (p.flk?.rec > 0) sp = 0; if (stun) sp = 0;
+    let sp = C.move * (1 + .04 * (p.swL || 0)) * (p.slow > 0 ? .65 : 1); if (p.hueso) sp *= .84; if (act) sp *= act.mv; if (p.flk?.rec > 0) sp = 0; if (stun) sp = 0;
     if (p.pull) { p.pull.t -= dt; const q = p.pull, d = D(q, p) || 1; p.x += (q.x - p.x) / d * q.f * dt; p.z += (q.z - p.z) / d * q.f * dt; if (q.t <= 0 || d < 1.5) p.pull = null; }
     if (p.dsh) { const q = p.dsh; q.t -= dt; p.x += q.x * q.v * dt; p.z += q.z * q.v * dt; if (q.vu) { p.y = Math.sin(Math.max(0, q.t) / q.T * Math.PI) * 1.15; const s = this.C.sk[0]; if (s) for (const m of this.mobs) if (!m.dead && !m.hid && !q.vu.has(m.id) && D(m, p) < m.r + 1) { q.vu.add(m.id); this.emit('plumazo', { x: m.x, z: m.z, r: m.r }); this.hit(m, s, 1.5, 1); } } if (q.t <= 0) { p.dsh = null; if (q.vu) { p.y = 0; p.vuL = this.t; this.emit('posa', { x: p.x, z: p.z }); } } } else if (p.leap) { const q = p.leap; q.t += dt / q.d; const u = Math.min(1, q.t); p.x = q.x0 + (q.x1 - q.x0) * u; p.z = q.z0 + (q.z1 - q.z0) * u; p.y = Math.sin(u * Math.PI) * 3; if (u >= 1) { p.y = 0; p.leap = null; this.blast(p.x, p.z, q.sk.area, q.sk, q.m, 'slam'); this.wave(q.sk, p.a, q.m); } } else if (ml > .12) { p.x += mx * sp * dt; p.z += mz * sp * dt; if (!act) p.a = Math.atan2(mz, mx); }
     p.mv = ml > .12 ? sp * Math.min(1, ml) : 0; p.dir = ml > .2 ? Math.atan2(I.mz, I.mx) : null; if (this.calm && (p.mv || p.act)) { this.calm = 0; p.inv = Math.max(p.inv, 1.5); } p.still = p.mv ? 0 : p.still + dt; if (!p.leap) for (let i = 0; i < 3 && T.push(p, .55); i++); if (T.sdf(p.x, p.z) < -1.5) { p.x = p.lx ?? T.start.x; p.z = p.lz ?? T.start.z; } else if (T.sdf(p.x, p.z) > .6) { p.lx = p.x; p.lz = p.z; }
@@ -87,7 +88,7 @@ export class World {
     if (I.dash && !stun) this.dash(mx, mz, ml); if (I.pot) this.potion();
     // acciones
     if (p.flk) this.flick(dt); else if (act) { act.t += dt; if (act.lun && act.t < act.at) { p.x += act.lun.x * dt; p.z += act.lun.z * dt; } if (!act.done && act.t >= act.at) { act.done = 1; act.sk = this.avivado(act.sk); this.fire(act.sk, act, act.m); if (act.sk.echo) this.later(.16, () => { if (!p.dead) this.fire(act.sk, act, act.m * .45); }); } if (act.t >= act.dur) p.act = null; }
-    if (!p.act && !p.flk && !p.dsh && !p.leap && !stun && !this.z.hub) for (const i of I.order || [0, 1, 2, 3]) if (I.held?.[i] && this.use(i, I.aim?.[i])) break;
+    if (!p.act && !p.flk && !p.dsh && !p.leap && !stun && !this.z.hub) for (const i of I.order || [0, 1, 2, 3]) if (I.held?.[i] && (p.hueso ? this.maza(I.aim?.[i]) : this.use(i, I.aim?.[i]))) break;
     this.world(dt); for (const m of this.mis) m.step(dt);
     // objetos del suelo
     for (const l of this.loot) if (!l.got && l.t < this.t) { const d = D(l, p); if (d < (l.mag || 1.5)) { if (this.onTake && this.onTake(l) === false) continue; l.got = 1; } }
@@ -119,6 +120,8 @@ export class World {
     // paso corto hacia el objetivo para que el golpe llegue
     if (mel && tg) { const g = D(tg, p) - tg.r - (k === 'cone' ? sk.area * .62 : 1.5); if (g > 0 && g < 2.6) p.act.lun = { x: Math.cos(a) * g / p.act.at, z: Math.sin(a) * g / p.act.at }; } this.emit('act', { k, dur, a, at: fr, n: p.act.n, id: sk.s.id, el: this.mainEl(sk), r: sk.area }); return true;
   }
+  // con un hueso a cuestas no hay habilidades: cualquier botón de ataque es un mazazo
+  maza(aim) { const p = this.p, t = aim ? null : this.near(p.x, p.z, 5), a = aim ? Math.atan2(aim.z, aim.x) : t ? Math.atan2(t.z - p.z, t.x - p.x) : p.a; p.a = a; p.act = { sk: { s: { k: 'mazo', id: 'mazo' }, tags: ['melee'], d: { p: 1 }, area: 3 }, i: 0, a, tg: t, n: 0, t: 0, dur: .92, at: .40, m: 1, mv: .2 }; this.emit('act', { k: 'slam', dur: .92, a, at: .43, n: 0, id: 'mazo', el: 'p', r: 3 }); return true; }
   pay(sk) { const p = this.p; p.br -= sk.cost; if (sk.lcost) { this.culpa(sk.lcost); if (this.C.life > 1) p.life = Math.max(1, p.life - sk.lcost); else p.sh = Math.max(0, p.sh - sk.lcost); } }
   // Paso Hondo: se dirige con el joystick (o arrastrando el botón). Enemigo más cercano dentro de un abanico hacia `dr`; sin dirección, el más cercano
   hacia(dr, r, skip) { const p = this.p; if (dr == null) return this.near(p.x, p.z, r, skip); let b = null, bd = 1e9; for (const m of this.mobs) { if (m.dead || m.hid || skip?.has(m.id)) continue; const d = D(m, p) - m.r, g = Math.abs(angd(Math.atan2(m.z - p.z, m.x - p.x), dr)); if (d > r || g > 1.15) continue; const v = d + g * 3.5; if (v < bd) { bd = v; b = m; } } return b; }
@@ -142,6 +145,7 @@ export class World {
   fire(sk, A, m) {
     const p = this.p, s = sk.s, el = this.mainEl(sk), F = this.C.F, ox = A.x ?? p.x, oz = A.z ?? p.z;
     switch (s.k) {
+      case 'mazo': mazazo(this, ox, oz, A.a); break;
       case 'cone': { const dr = (A.n || 0) % 2 ? 1 : -1; this.emit('cone', { x: ox, z: oz, a: A.a, r: sk.area, arc: s.arc, el, n: A.n || 0 }); this.cone(ox, oz, A.a, sk.area, s.arc, sk, m, dr, (A.dur || .5) * .085); if (F.has('aftershock') && chance(25)) this.later(.22, () => { this.emit('cone', { x: ox, z: oz, a: A.a, r: sk.area * 1.2, arc: s.arc, el, n: A.n || 0, gh: 1 }); this.cone(ox, oz, A.a, sk.area * 1.2, s.arc, sk, m, dr, .1); }); this.wave(sk, A.a, m); break; }
       case 'slam': { const seen = new Set(); for (let i = 0; i < 5; i++) this.later(i * .075, () => { const d = 1.5 + i * sk.area * .95; this.blast(ox + Math.cos(A.a) * d, oz + Math.sin(A.a) * d, sk.area * (1 + i * .09), sk, m * (i ? .8 : 1), 'slam', seen, i); }); this.wave(sk, A.a, m); break; }
       case 'spin': this.emit('spin', { x: ox, z: oz, r: sk.area, el }); this.blast(ox, oz, sk.area, sk, m, null); this.wave(sk, rnd(TAU), m * .6); break;

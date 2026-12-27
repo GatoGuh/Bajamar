@@ -31,7 +31,7 @@ export function fases4(FASE) {
         const w = this.w; this.st.pu = this.puerta(f.reja, f.rejaK); this.st.L = f.salas.map((s, i) => {
           const r = this.sala(s), e = this.fondo(r), c = this.centro(r), b = { x: e.x, z: Math.min(e.z + .6, c.z - 2.2) }; for (let k = 0; k < 8; k++) w.ter.push(b, 1.6); const S = { r, c, i, n: 0 };
           S.o = mastil(this, b, 0, { sala: S, bueno: 1 }); const q = { x: b.x + 2.0, z: b.z + .5 }; for (let k = 0; k < 8; k++) w.ter.push(q, 1); if (D(q, b) < 1.6) q.x = b.x - 2.0; S.bo = this.obj('q_botella', q, { r: 0, nb: 1, muda: 1 });
-          S.A = Array.from({ length: f.altos[i] || 0 }, () => mastil(this, this.sitio(r, 3, 4.8), 1, { sala: S, k2: 1.2 })); return S; }); w.torm.t = 5; },
+          S.A = Array.from({ length: f.altos[i] || 0 }, () => mastil(this, this.sitio(r, 3, 4.8), 1, { sala: S, k2: 1.2, ask: f.bajar })); S.o.ask = f.subir; return S; }); w.torm.t = 5; },
       usa(f, o) { const S = o.sala; if (!S || S.fin || !quieta(o)) return; this.toca(); gira(this, o, o.hh > .5 ? 0 : 1); S.tc = 7; if (!S.sal) { S.sal = 1; this.w.later(.6, () => { if (!this.fin) this.salen(S.c, f.sale.slice(0, 2 + (S.i > 0)), 4, 7); }); } },
       step(f, dt) {
         const w = this.w, p = w.p, L = this.st.L; if (!this.on) { if (L.some(S => D(S.r, p) < S.r.r + 2)) this.toca(); }
