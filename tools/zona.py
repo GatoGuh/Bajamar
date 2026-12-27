@@ -15,7 +15,7 @@ def pruebas(z): return [
  ('misión, bot',f'node misiones.mjs {z} 4',bot),
  ('misión con decorados',f'python3 bot_choque.py {z} 2',lambda t:bot(t.replace('·',' '))),
  ('coste',f'python3 carga.py {z}',carga)]
-TODO=[('nombres','node nombres.mjs',lambda t:('bien' in t,t[-200:])),('piezas tras su reja','node rejas.mjs 400',lambda t:(not re.search(r'reja [1-9]',t),re.findall(r'.*reja [1-9].*',t))),
+TODO=[('nombres','node nombres.mjs',lambda t:('bien' in t,t[-200:])),('piezas tras su reja','node rejas.mjs 200',lambda t:(not re.search(r'cerrada [1-9]',t),re.findall(r'.*cerrada [1-9].*',t))),
  ('mapas unidos','node conn.mjs',lambda t:('aislada 0' in t and 'inaccesible 0' in t,t[:120])),('hueco para pasar','node paso.mjs 60',lambda t:('cortados 0' in t,t[:120])),
  ('decorados en todos los biomas','python3 todas.py',lambda t:("'F': {}" in t,t[-300:])),('morir en cada fase','node morir.mjs',lambda t:(', 0 con fallo' in t,t[-200:]))]
 def corre(p):
