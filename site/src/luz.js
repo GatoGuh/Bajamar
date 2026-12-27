@@ -76,14 +76,14 @@ if(uLn.x>.5){ vec3 wp=worldPosition.xyz, vd=wp-cameraPosition; float ds=length(v
   const tela = q.suelo ? '0.' : q.hoja ? '(mi==27||mi==33?1.:0.)' : q.heroe || q.skel ? '(mi==2||mi==34?.55:0.)' : '0.';
   const tras = n && tela !== '0.' ? `{ float tl=${tela}*uLn.w; if(tl>0.){ float bk=saturate(${q.hoja ? '.62-.62*' : '-'}dot(geometryNormal,solD)), fw=pow(saturate(dot(geometryViewDir,-normalize(solD+geometryNormal*.4))),3.); vec3 cl=diffuseColor.rgb*(.75+.9*diffuseColor.rgb/(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))+.02)); reflectedLight.directDiffuse+=cl*${q.hoja ? 'mix(directionalLights[0].color*vNu,solC,.55)*(bk*.13+fw*.3)' : 'solC*(bk*.22+fw*.55)'}*tl; } }` : '';
   const con = n && !q.suelo ? `reflectedLight.directDiffuse+=solC*fr*uLn.z*${q.heroe ? '1.5' : pers ? '1.5' : q.hoja ? '0.' : '.30'}*(.25+.75*saturate(dot(geometryNormal,solD)*.6+.4))*(.35+diffuseColor.rgb);` : '';
-  f = f.replace('#include <fog_pars_fragment>', 'varying vec4 vNb; varying vec4 vLi; varying float vNu; uniform vec4 uLn;\n#ifdef USE_FOG\nuniform vec3 fogColor; uniform float fogNear,fogFar;\n#endif')
+  f = f.replace('#include <fog_pars_fragment>', 'varying mediump vec4 vNb; varying mediump vec4 vLi; varying mediump float vNu; uniform vec4 uLn;\n#ifdef USE_FOG\nuniform vec3 fogColor; uniform float fogNear,fogFar;\n#endif')
     .replace('#include <fog_fragment>', 'if(uLn.x>.5) gl_FragColor.rgb=gl_FragColor.rgb*(1.-vNb.a)+vNb.rgb;\n#ifdef USE_FOG\nelse gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vViewPosition.z));\n#endif')
     .replace('#include <lights_fragment_begin>', `vec3 solC=vec3(0.),solD=vec3(0.,1.,0.);\n${antes}\n${sol}
 #if NUM_DIR_LIGHTS > 1
 if(uLn.x>.5){ reflectedLight.directDiffuse+=max(0.,dot(geometryNormal,directionalLights[1].direction))*directionalLights[1].color*diffuseColor.rgb*(1.-metalnessFactor)*.3183; ${tras} ${con} }
 else { getDirectionalLightInfo( directionalLights[1], directLight ); ${RD} }
 #endif\n${B.slice(i1)}`)
-    .replace('#include <lights_fragment_maps>', 'if(uLn.x>.5){ irradiance=irradiance*vLi.a+vLi.rgb;' + (q.suelo ? ' irradiance*=1.-lz.a*.85;' : '') + ' } else irradiance+=getIBLIrradiance( geometryNormal );\nradiance+=getIBLRadiance( geometryViewDir, geometryNormal, material.roughness )*(uLn.x>.5?.25+.75*vLi.a:1.);');
+    .replace('#include <lights_fragment_maps>', 'if(uLn.x>.5){ irradiance=irradiance*vLi.a+vLi.rgb;' + (q.suelo ? ' irradiance*=1.-lz.a*.85;' : '') + ' } else irradiance+=getIBLIrradiance( geometryNormal );\n{ float ks=smoothstep(.62,.80,material.roughness)*(1.-smoothstep(.05,.2,metalnessFactor)); radiance+=irradiance*.16*ks; if(ks<.99) radiance+=getIBLRadiance( geometryViewDir, geometryNormal, material.roughness )*(1.-ks)*(uLn.x>.5?.25+.75*vLi.a:1.); }');
   // el suelo: la nube ya no ensucia el color, solo tapa el sol, y el pie de las piezas oscurece sobre todo la luz del cielo
   if (q.suelo) f = f.replace(/diffuseColor\.rgb\*=mix\(1\.,smoothstep\(\.36,\.6,texture2D\(uD,p\*\.017[^;]*;/, '').replace('diffuseColor.rgb*=1.-lz.a;', 'diffuseColor.rgb*=1.-lz.a*(uLn.x>.5?.40:1.);');
   s.vertexShader = v; s.fragmentShader = f;
