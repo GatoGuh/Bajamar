@@ -4,7 +4,7 @@ import { rnd, ri, pick, wpick, chance } from './rng.js';
 let uid = Date.now() % 1e9;
 const nid = () => (uid++).toString(36);
 const round = (v, k) => (k === 'leech' || k === 'lifeRegen') ? Math.round(v * 10) / 10 : Math.round(v);
-export const RAR = ['Normal', 'Mágico', 'Raro', 'Único'], RARC = ['#d9d4c7', '#7fa8ff', '#ffe066', '#ff9a4d'];
+export const RAR = ['Normal', 'Mágico', 'Raro', 'Único'], RARC = ['#c9c4ba', '#8aa9e0', '#dcc067', '#d9824a'];
 
 export function rollAff(slot, ilv, have = [], preOnly) {
   const pool = AFF.filter(a => a.s.includes(slot) && !have.some(h => h.id === a.id) && (preOnly === undefined || a.pre === preOnly)); if (!pool.length) return null;

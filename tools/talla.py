@@ -61,7 +61,40 @@ M=dict(
  armadura=[(D('M28 8L40 14C44 20 56 20 60 14L72 8L94 24L84 46L78 42L76 66C76 80 64 90 50 96C36 90 24 80 24 66L22 42L16 46L6 24Z'),1),(P((47,30),(53,30),(53,90),(47,90)),1.2)],
  joya=[(D('M50 34A30 30 0 1 0 50.1 34ZM50 43A21 21 0 1 1 49.9 43Z'),.9),(P((36,22),(42,8),(58,8),(64,22),(50,40)),1.2)],
  contrato=[(D('M20 6L72 6L84 18L84 94L20 94Z'),.7),(P((30,24),(66,24),(66,29),(30,29))+P((30,38),(74,38),(74,43),(30,43))+P((30,52),(58,52),(58,57),(30,57)),.2),('<circle cx="62" cy="76" r="14"/>',1.2)],
- vacio=[(D('M50 30L70 50L50 70L30 50Z'),.6)],
+ casco=[(D('M50 4C26 6 14 24 14 48L12 82L30 96L36 72L36 58L46 58L46 96L54 96L54 58L64 58L64 72L70 96L88 82L86 48C86 24 74 6 50 4Z'),1),(P((46,4),(54,4),(54,56),(46,56)),1.3),(P((22,44),(42,48),(42,55),(22,51))+P((78,44),(58,48),(58,55),(78,51)),.1)],
+ guantes=[(D('M30 4L70 4L66 40L34 40Z'),.8),(D('M32 44L68 44L72 62L70 90L62 96L58 72L56 98L48 98L47 72L44 96L36 94L35 72L30 82L18 68L26 56Z'),1),(P((28,38),(72,38),(70,46),(30,46)),1.3)],
+ botas=[(P((36,4),(66,8),(62,32),(38,30)),1),(P((37,33),(62,35),(60,54),(36,54)),.95),(P((35,57),(60,57),(68,70),(30,76)),.95),(D('M30 79L69 72L94 90L80 95L30 95Z'),1.05)],
+ amuleto=[(media(50,16,38,10,170,5),.6),(P((50,46),(74,68),(50,98),(26,68)),1),(P((50,58),(62,69),(50,84),(38,69)),1.4)],
+ mas=[(P((44,14),(56,14),(56,44),(86,44),(86,56),(56,56),(56,86),(44,86),(44,56),(14,56),(14,44),(44,44)),1)],
+ izq=[(P((70,6),(82,14),(40,50),(82,86),(70,94),(18,50)),1)],
+ der=[(P((30,6),(18,14),(60,50),(18,86),(30,94),(82,50)),1)],
+ # ---- apoyos
+ multi=[(ro(-34,lanza((50,96),(50,8),9,.42,2.4))+ro(34,lanza((50,96),(50,8),9,.42,2.4)),.7),(lanza((50,98),(50,2),10,.42,2.6),1)],
+ perfora=[('<path fill-rule="evenodd" d="M50 20A30 30 0 1 0 50.1 20ZM50 31A19 19 0 1 1 49.9 31Z"/>',.7),(lanza((4,96),(96,4),9,.32,3),1)],
+ cadena=[(''.join(f'<g transform="translate({x} {y}) rotate(45)"><path fill-rule="evenodd" d="M-11 -20H11A11 11 0 0 1 11 20H-11A11 11 0 0 1 -11 -20ZM-9 -9A9 9 0 0 0 -9 9H9A9 9 0 0 0 9 -9Z"/></g>' for x,y in((24,24),(76,76))),.8),('<g transform="translate(50 50) rotate(45)"><path fill-rule="evenodd" d="M-12 -14H12A14 14 0 0 1 12 14H-12A14 14 0 0 1 -12 -14ZM-11 -5A5 5 0 0 0 -11 5H11A5 5 0 0 0 11 -5Z"/></g>',1.2)],
+ eco=[(media(30,70,62,-88,-2,9),.4),(media(30,70,42,-86,-4,9),.7),(espada((8,92),(62,38),6,.27,13),1)],
+ fuego=[(hoja((30,84),(16,34),9,.7)+hoja((70,84),(86,30),9,.7),.7),(hoja((40,88),(34,14),11,.75)+hoja((62,88),(68,16),10,.75),.85),(hoja((51,94),(50,2),14,.72),1)],
+ frio=[(P((26,96),(10,60),(20,38),(36,62),(38,96)),.75),(P((74,96),(90,54),(78,30),(64,60),(62,96)),.75),(P((50,98),(30,66),(38,16),(52,2),(68,20),(70,66)),1)],
+ rayo=[(rayo([(66,2),(30,44),(54,48),(24,98)],14),1)],
+ brutal=[(vara((14,90),(52,46),4.4),.8),(''.join(P(pol(20,a-13,66,32),pol(36,a,66,32),pol(20,a+13,66,32)) for a in range(0,360,45)),.8),('<circle cx="66" cy="32" r="21"/>',1.1)],
+ critico=[(D('M50 92C18 66 8 50 12 32C16 14 38 12 50 30C62 12 84 14 88 32C92 50 82 66 50 92Z'),.8),(espada((92,4),(34,62),5.6,.3,13),1.3)],
+ area=[('<path fill-rule="evenodd" d="M50 28A22 22 0 1 0 50.1 28ZM50 39A11 11 0 1 1 49.9 39Z"/>',.9),(''.join(P(pol(27,a-11),pol(49,a),pol(27,a+11)) for a in range(0,360,45)),1)],
+ conc=[('<path fill-rule="evenodd" d="M50 2A48 48 0 1 0 50.1 2ZM50 11A39 39 0 1 1 49.9 11Z"/>',.8),(''.join(P(pol(40,a-12),pol(13,a),pol(40,a+12)) for a in range(0,360,45)),1),('<circle cx="50" cy="50" r="7"/>',1.3)],
+ veloz=[(media(76,96,86,195,268,12)+media(92,98,70,195,262,10),.6),(hoja((44,92),(96,8),9,.3),1)],
+ sangui=[(D('M50 6C60 30 80 48 80 68C80 86 66 96 50 96C34 96 20 86 20 68C20 48 40 30 50 6Z'),.8),(P((34,52),(44,52),(39,82))+P((56,52),(66,52),(61,82)),1.6)],
+ pacto=[(D('M18 8L82 8C82 38 70 50 57 54L56 78L76 88L76 96L24 96L24 88L44 78L43 54C30 50 18 38 18 8Z'),1),(P((26,16),(74,16),(70,28),(30,28)),.2)],
+ ejec=[(vara((20,96),(66,12),4),.8),(D('M54 8C74 4 92 16 97 36C88 34 82 40 78 52C64 50 52 44 42 34Z'),1.1),(D('M50 12L40 30L22 32C26 18 36 10 50 12Z'),1)],
+ espuma=[(D('M50 34C30 8 8 20 8 46C8 66 24 74 34 66C22 64 20 48 28 42C36 38 42 46 44 58Z')+D('M50 34C70 8 92 20 92 46C92 66 76 74 66 66C78 64 80 48 72 42C64 38 58 46 56 58Z'),.9),(P((38,34),(62,34),(60,74),(50,96),(40,74)),1.1)],
+ segundo=[(P((18,2),(82,2),(82,12),(18,12))+P((18,88),(82,88),(82,98),(18,98)),1.1),(D('M26 14L74 14C74 34 62 42 55 50C62 58 74 66 74 86L26 86C26 66 38 58 45 50C38 42 26 34 26 14Z'),.8),(P((36,84),(64,84),(50,66)),1.4)],
+ banco=[(D('M8 96L10 56C10 38 32 38 34 56L36 96Z')+D('M64 96L66 56C68 38 90 38 90 56L92 96Z'),.7),(D('M28 98L32 40C32 8 68 8 68 40L72 98Z'),1),(D('M42 46C42 28 58 28 58 46L55 56L45 56Z'),.1)],
+ corros=[(D('M50 4C24 4 12 22 14 44C15 56 22 60 24 66L26 80L38 84L40 94L60 94L62 84L74 80L76 66C78 60 85 56 86 44C88 22 76 4 50 4Z'),1),(D('M24 44C24 34 42 34 43 44C43 56 26 58 24 44Z')+D('M76 44C76 34 58 34 57 44C57 56 74 58 76 44Z')+P((50,56),(56,68),(44,68)),.05),(rayo([(62,4),(56,20),(66,28),(60,38)],3),.3)],
+ cadaver=[(''.join(P(pol(26,a-10,50,48),pol(50,a,50,48),pol(26,a+10,50,48)) for a in range(18,378,36)),.6),(D('M50 24C36 24 30 34 31 46C32 54 36 56 37 60L40 72L60 72L63 60C64 56 68 54 69 46C70 34 64 24 50 24Z'),1.1),('<circle cx="42" cy="47" r="5.5"/><circle cx="58" cy="47" r="5.5"/>',.2)],
+ gatillo=[(D('M4 40C22 10 78 10 96 40L88 44C72 24 28 24 12 44Z'),.9),(vara((50,20),(50,96),6),.8),(hoja((50,74),(50,2),5,.3),1.2),(P((36,60),(64,60),(62,70),(38,70)),1.3)],
+ # ---- árbol
+ clavo=[(P(*[pol(44+3*((i*7)%3-1),i*30) for i in range(12)]),1)],
+ flor=[(''.join(hoja(pol(8,a),pol(49,a),10,.45) for a in range(45,405,90)),.6),(''.join(hoja(pol(8,a),pol(49,a),13,.45) for a in range(0,360,90)),1),('<circle cx="50" cy="50" r="13"/>',1.4)],
+ sello=[('<path fill-rule="evenodd" d="M50 1A49 49 0 1 0 50.1 1ZM50 11A39 39 0 1 1 49.9 11Z"/>',1),(''.join(hoja(pol(6,a),pol(41,a),8,.45) for a in range(0,360,45)),.8),('<circle cx="50" cy="50" r="15"/>',1.3)],
+ lacre=[(P(*[pol(44+3.4*math.sin(i*.63+1)+2.4*math.sin(i*1.45),i*7.5) for i in range(48)]),1),('<path fill-rule="evenodd" d="M50 22A28 28 0 1 0 50.1 22ZM50 27A23 23 0 1 1 49.9 27Z"/>',.75),(P((34,62),(32,40),(42,50),(50,34),(58,50),(68,40),(66,62)),1.1)],
 )
 # metal por elemento: siempre hierro; solo cambia un poco el tono
 MET=dict(p=(.62,.60,.57),f=(.86,.44,.20),c=(.46,.60,.70),l=(.78,.68,.42),v=(.56,.48,.62),g=(.55,.56,.40),r=(.66,.28,.22))
@@ -79,28 +112,25 @@ def talla(k,i,met=None):
     c*=(1-hue)[...,None];ed=np.clip(1-nd.distance_transform_edt(A>.5)/2.2,0,1)*(A>.5);c*=(1-.45*ed)[...,None]
     c*=so[...,None];Y=np.linspace(1.12,.72,N)[:,None,None];c=np.clip(c*Y,0,1)**(1/1.55);al=A;sm2=cv2.GaussianBlur(A,(0,0),7)*.8;a2=np.maximum(al,sm2*(1-al));c=c*(al/np.maximum(a2,.01))[...,None];return np.dstack([c[...,::-1],a2])
 def pon(n,im,q=90): cv2.imwrite(O+n+'.webp',np.uint8(np.clip(im,0,1)*255),[cv2.IMWRITE_WEBP_QUALITY,q])
-K='cleave,slam,spin,flicker,leap,harpoon,fan,rain,mine,arc,fire,nova,orb,ink,fish,turret,cry,dash,pot,sent,rod'.split(',');Ui='bolsa,ajustes,pueblo,cerrar,todo,arma,armadura,joya,contrato'.split(',')
+K='cleave,slam,spin,flicker,leap,harpoon,fan,rain,mine,arc,fire,nova,orb,ink,fish,turret,cry,dash,pot,sent,rod'.split(',');Ui='bolsa,ajustes,pueblo,cerrar,todo,arma,armadura,joya,contrato,casco,guantes,botas,amuleto,mas,izq,der'.split(',');Ap='multi,perfora,cadena,eco,fuego,frio,rayo,brutal,critico,area,conc,veloz,sangui,pacto,ejec,espuma,segundo,banco,corros,cadaver,gatillo'.split(',')
+EA=dict(fuego='f',frio='c',rayo='l',sangui='r',pacto='r',corros='g',critico='r')
 red=lambda im,n:cv2.resize(im,(n,n),interpolation=cv2.INTER_AREA)
 if __name__=='__main__':
-    T=[red(talla(k,i),144) for i,k in enumerate(K)];pon('talla',np.hstack(T));U=[red(talla(k,i+40),96) for i,k in enumerate(Ui)];pon('uso',np.hstack(U))
+    pon('apoyo',np.hstack([red(talla(k,i+80,MET[EA.get(k,'p')]),104) for i,k in enumerate(Ap)]))
+    HI,LA=(.40,.39,.38),(.78,.13,.09);pon('nudo',np.hstack([red(talla(k,i+120,m),112) for i,(k,m) in enumerate((q,m) for q in('clavo','flor','sello') for m in(HI,LA))]),92)
+    l=talla('lacre',140,(1.,1.,1.));l[...,:3]=np.clip(l[...,:3]*1.25,0,1);pon('lacre',red(l,96))
+    # losa del árbol: pizarra negra que se repite, con vetas y golpes de cincel
+    q=512;h=fbm(q,q,2.6,2,40,51)*7+fbm(q,q,1.4,20,220,52)*1.0-sm(.72,1.0,fbm(q,q,1.8,6,40,53))*3;gx=np.roll(h,-1,1)-np.roll(h,1,1);gy=np.roll(h,-1,0)-np.roll(h,1,0);b=np.clip(.5-.55*gx*.5-.7*gy*.5,.05,1.2)*(.8+.35*fbm(q,q,2.4,1,8,54));pon('losa',np.dstack([b*.098,b*.090,b*.092])**(1/1.15),88)
+    T=[red(talla(k,i),184) for i,k in enumerate(K)];pon('talla',np.hstack(T));U=[red(talla(k,i+40),96) for i,k in enumerate(Ui)];pon('uso',np.hstack(U))
     # grano: casi negro, apenas visible
     g=fbm(256,256,.7,4,128,5)*.5+fbm(256,256,2,1,9,6)*.5;pon('grano',np.dstack([.052+g*.012,.050+g*.012,.054+g*.012]),92)
     # filo: una línea de metal gastado que se pierde a trozos (borde de 9 piezas, esquinas achaflanadas)
     S=144;y,x=np.mgrid[0:S,0:S].astype(float);d=np.minimum.reduce([x,y,S-1-x,S-1-y]);cx=np.minimum(x,S-1-x);cy=np.minimum(y,S-1-y);d=np.minimum(d,(cx+cy-13)*.72);w=fbm(S,S,1.6,2,40,9)
     li=np.clip(1.5-np.abs(d-3.2),0,1);br=np.clip(.62+w*.75,.10,1)*(1-.35*(y/S));c=np.array([.50,.56,.62])[None,None]*br[...,None];pon('filo',np.dstack([c,li*np.clip(.55+w*.9,.18,1)]),95)
     # engastes de los botones: disco y rombo hundidos, con su canto
-    for n,f in(('aro',lambda X,Y:1-np.hypot(X,Y)),('rombo',lambda X,Y:(1-np.abs(X)-np.abs(Y))*.7071)):
+    for n,f in(('aro',lambda X,Y:1-np.hypot(X,Y)),):
         S=224;y,x=np.mgrid[0:S,0:S].astype(float);X=(x-S/2+.5)/(S/2-3);Y=(y-S/2+.5)/(S/2-3);d=f(X,Y)*(S/2-3);w=fbm(S,S,1.7,2,50,31);an=(-X*.5-Y*.8)/np.maximum(np.hypot(X,Y),.05)
         al=np.clip(d+.5,0,1);can=np.clip(1-np.abs(d-3)/2.1,0,1);dep=sm(4,40,d);fo=np.array([.030,.028,.030])[None,None]*(1.0+dep[...,None]*1.3+w[...,None]*.3);c=fo+can[...,None]*np.array([.30,.34,.38])*np.clip(.45+.75*an+w*.6,.10,1.35)[...,None];c+=(np.clip(1-np.abs(d-7)/2,0,1)*np.clip(-an,0,1))[...,None]*np.array([.07,.08,.09])
         pon(n,np.dstack([c,al*np.where(d<5,.92,.68)]),93)
-    # ampolla partida: cerco de hierro forjado con cuatro uñas, tabique y sombra del cristal; y los dos líquidos
-    S=252;y,x=np.mgrid[0:S,0:S].astype(float);X=(x-S/2+.5)/(S/2);Y=(y-S/2+.5)/(S/2);R=np.hypot(X,Y);A=np.arctan2(Y,X);r0=.752;u=np.zeros_like(R)
-    for a0 in(-2.42,-.72,.72,2.42): da=np.abs((A-a0+np.pi)%(2*np.pi)-np.pi);u=np.maximum(u,np.clip(1-da/.20,0,1)**1.4)
-    out=.835+u*.10;inn=r0+.012-u*.055;d=np.minimum(out-R,R-inn)*S/2;tb=(3.0*(.75+.5*np.abs(Y))-np.abs(x-S/2+.5))+np.where(R<.80,0,-99);d=np.maximum(d,tb);h=np.minimum(np.maximum(d,0),7)*1.5+fbm(S,S,1.7,5,70,41)*1.1;h=cv2.GaussianBlur(h,(0,0),.7);gy,gx=np.gradient(h);n=np.stack([-gx,-gy,np.ones_like(h)],-1);n/=np.linalg.norm(n,axis=-1,keepdims=True);l=np.clip(n@Lz,0,1);hv=Lz+[0,0,1];hv/=np.linalg.norm(hv);sp=np.clip(n@hv,0,1)**18;c=np.array([.30,.32,.34])*(.05+1.1*l[...,None]**1.8)+sp[...,None]*.24;c=np.clip(c,0,1)**(1/1.5)
-    al=np.clip(d+.5,0,1);vi=sm(.30,.80,R)**1.5*.86*(R<.82);gl=np.clip(1-np.hypot((X+.27)/.30,(Y+.44)/.15),0,1)**1.5*.34;ext=np.clip(1-(R-.80)/.2,0,1)*.45*(R>=.80);a2=np.maximum(vi,ext);aa=al+(1-al)*a2;cc=c*al[...,None];cc=cc/np.maximum(aa,.01)[...,None];cc=np.clip(cc+(gl*(1-al))[...,None]*np.array([.95,.97,1.]),0,1);aa=np.maximum(aa,gl*(1-al));pon('anillo',np.dstack([cc,aa]),93)
-    W2,H2=192,204;L=[]
-    for k,(o,m,b2) in enumerate((((.05,.05,.14),(.07,.08,.42),(.16,.26,.74)),((.12,.06,.04),(.34,.21,.12),(.58,.42,.27)))):
-        f1=fbm(H2,W2,2.4,2,24,60+k);f2=1-np.abs(fbm(H2,W2,2.0,3,40,70+k))*3.2;t=np.linspace(1,0,H2)[:,None];v=np.clip(.40+.35*t+f1*.45,0,1)[...,None];q=np.array(o)*(1-v)+np.array(m)*v;q=q+np.array(b2)*np.clip(f2,0,1)[...,None]**3*.42;q[:7]=q[:7]*.4+np.array(b2)*.8;q[7:10]*=.75;L.append(q)
-    pon('liquido',np.hstack(L),90)
     if len(sys.argv)>1:
-        F=lambda im:np.uint8(np.clip(im[...,:3]*im[...,3:]+np.array([.06,.055,.06])*(1-im[...,3:]),0,1)*255);R1=np.hstack([F(t) for t in T[:11]]);R2=np.hstack([F(t) for t in T[11:]]+[np.full((144,144,3),14,np.uint8)]);R3=np.hstack([F(cv2.resize(u,(144,144))) for u in U]+[np.full((144,288,3),14,np.uint8)]);R4=np.hstack([F(red(t,44)) for t in T]+[F(red(t,24)) for t in U]and[np.pad(F(red(t,44)),((0,0),(0,8),(0,0))) for t in T]);Z=np.full((60,R1.shape[1],3),14,np.uint8);Z[8:52,:R4.shape[1]]=R4;cv2.imwrite(sys.argv[1],np.vstack([R1,R2,R3,Z]))
+        F=lambda im:np.uint8(np.clip(im[...,:3]*im[...,3:]+np.array([.06,.055,.06])*(1-im[...,3:]),0,1)*255);L=[F(red(talla(k,i+80,MET[EA.get(k,'p')]),104)) for i,k in enumerate(Ap)]+[F(red(talla(k,i+40),104)) for i,k in enumerate(Ui)]+[F(red(talla(k,120+i,m),104)) for i,(k,m) in enumerate((q,m) for q in('clavo','flor','sello') for m in(HI,LA))]+[F(red(l,104))];L+=[L[0]*0]*(-len(L)%15);cv2.imwrite(sys.argv[1],np.vstack([np.hstack(L[i:i+15]) for i in range(0,len(L),15)]))

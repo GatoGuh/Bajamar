@@ -1,0 +1,17 @@
+// Imagen de un objeto a la medida de su hueco, en 3D y con luz cálida de un lado: la misma pieza que lleva puesta el héroe. Se añade a Render
+import * as T from '../lib/three.module.js';
+import { BASE } from './data.js';
+import { piece, heroMat, trozo } from './hero.js';
+import { jewel } from './render.js';
+const PV = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', PF = 'varying vec2 u;uniform sampler2D a;void main(){vec4 t=texture2D(a,u);vec3 x=t.rgb*.72;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);gl_FragColor=vec4(pow(x,vec3(.4545)),t.a);}';
+export const OBJETOS = {
+  pieza(it, cls, W, H) {
+    const b = BASE[it.b], K = this.pzs ||= new Map(), key = [cls, it.b, it.v, it.q, it.r > 1 ? it.aff.map(a => a.t > 2 ? a.id : '').join() : '', W, H].join('|'); if (K.has(key)) return K.get(key);
+    const S0 = this.pS ||= (() => { const S = new T.Scene(); S.add(new T.HemisphereLight('#9aa6b4', '#2a201a', .75)); const k = new T.DirectionalLight('#ffe2bd', 4.6); k.position.set(-4, 5, 5); const r = new T.DirectionalLight('#86a4c4', 1.7); r.position.set(5, 1.5, -3); S.add(k, r); return S; })(), P = this.pP ||= new T.ShaderMaterial({ vertexShader: PV, fragmentShader: PF, uniforms: { a: { value: null } }, depthTest: false });
+    const g = new T.Group(), jo = b.slot === 'ring' || b.slot === 'amulet', o = jo ? null : piece(it, cls), geo = jo ? jewel(b, it) : b.slot === 'weapon' ? o.hand : o.geo, m = new T.Mesh(geo, heroMat(it.v)); g.add(m); if (it.q === 'aureola') { geo.computeBoundingBox(); const c = geo.boundingBox; for (let i = 0; i < 5; i++) { const q = new T.Mesh(trozo(), heroMat()); q.position.set((c.min.x + c.max.x) / 2, c.max.y - .13, c.min.z + .02); q.rotation.z = -(i * 1.2566 + .1 * (i === 3)); m.add(q); } }
+    if (b.slot === 'weapon') g.rotation.set(0, b.fam === 'lantern' ? .3 : .22, -Math.min(.5, Math.atan2(W, H) * .62)); else g.rotation.y = b.slot === 'gloves' ? .3 : b.slot === 'ring' ? .5 : .42; if (b.slot === 'ring') g.rotation.x = .25; S0.add(g); g.updateMatrixWorld(true);
+    const bx = new T.Box3().setFromObject(g, true); if (b.slot === 'gloves') { const w = bx.max.x - bx.min.x, h = bx.max.y - bx.min.y; if (w > h * 1.4) bx.min.x = bx.max.x - h * .98; } const c = bx.getCenter(new T.Vector3()), s = bx.getSize(new T.Vector3()), r = Math.max(s.y / 2, s.x / 2 * H / W) * 1.05, C = this.pC ||= new T.OrthographicCamera(-1, 1, 1, -1, .01, 40); C.top = r; C.bottom = -r; C.right = r * W / H; C.left = -C.right; C.position.set(c.x, c.y + r * .1, c.z + 8); C.lookAt(c.x, c.y, c.z); C.updateProjectionMatrix();
+    const k = W * H > 9000 ? 2 : 2.5, w = Math.round(W * k), h = Math.round(H * k), R = this.R, t = new T.WebGLRenderTarget(w, h, { samples: 4, type: T.HalfFloatType }), t2 = new T.WebGLRenderTarget(w, h); this.lamparas(0); R.setClearColor(0, 0); R.setRenderTarget(t); R.clear(); R.render(S0, C); P.uniforms.a.value = t.texture; this.q.material = P; R.setRenderTarget(t2); R.clear(); R.render(this.q, this.oc); const d = new Uint8Array(w * h * 4); R.readRenderTargetPixels(t2, 0, 0, w, h, d); R.setRenderTarget(null); R.setClearColor(0, 1); S0.remove(g); t.dispose(); t2.dispose();
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), im = x.createImageData(w, h); for (let j = 0; j < h; j++) im.data.set(d.subarray((h - 1 - j) * w * 4, (h - j) * w * 4), j * w * 4); x.putImageData(im, 0, 0); if (K.size > 320) K.delete(K.keys().next().value); const url = cv.toDataURL(); K.set(key, url); return url;
+  },
+};
